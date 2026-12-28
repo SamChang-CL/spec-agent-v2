@@ -2,7 +2,7 @@
  "_note": "The GM date of each app version per platform and its roadmap items (priority, category, title as on the sheet), read from the Kanban roadmap by scripts/roadmap.ts (user, 2026-12-02; the pages server re-reads it every few hours). Items are kept for releases whose GM is at most 90 days past, releases up to a year past. Do not edit by hand: the next read replaces it.",
  "source": "Kanban App Compiled Roadmap (Google Sheets 17ohWkcbvz9qhg-ZoYImtGWFcAxti4myKib4ePd1b74Q)",
  "tab": "PDRM Roadmap",
- "read": "2026-12-24",
+ "read": "2026-12-28",
  "releases": [
   {
    "platform": "android",
@@ -341,7 +341,7 @@
     },
     {
      "category": "Content",
-     "title": "Auto-edit Template: JPN template (7)"
+     "title": "Video Effect: Highlight (8)"
     },
     {
      "category": "Content",
@@ -373,6 +373,10 @@
     {
      "category": "Feature",
      "title": "Support foldable UI (EX: Samsung Fold) - Internal develop"
+    },
+    {
+     "category": "Server",
+     "title": "Image to Video Template改走新的 AppCMS type（I2V_Template）"
     },
     {
      "category": "UX",
@@ -421,10 +425,6 @@
     {
      "category": "MX",
      "title": "IAP Page Refinement: Price Cache"
-    },
-    {
-     "category": "Content",
-     "title": "Video Effect: Highlight (8)"
     },
     {
      "category": "Content",
@@ -889,6 +889,26 @@
    "gm": "2026-12-18",
    "items": [
     {
+     "category": "Feature",
+     "title": "AI Music Generator using Lyria3 (Portrait / Landscape)"
+    },
+    {
+     "category": "Feature",
+     "title": "Text to video inspiration with ref. image"
+    },
+    {
+     "category": "UX",
+     "title": "Redesigned \"My AI Music\" history"
+    },
+    {
+     "category": "UX",
+     "title": "Make Tasks in My Artwork Easier to Manage (batch delete)"
+    },
+    {
+     "category": "UX",
+     "title": "Add recommendation page for Cinematic Reel Creator"
+    },
+    {
      "category": "UX",
      "title": "Add AIGC (C2PA) for GenAI features"
     },
@@ -903,6 +923,14 @@
     {
      "category": "UX",
      "title": "拔掉Intro/Outro template的share功能"
+    },
+    {
+     "category": "MX",
+     "title": "Seedance 2.5 & 2.0 Exclusive to Subscribers"
+    },
+    {
+     "category": "MX",
+     "title": "Remove TBB Dialog when using premium features"
     },
     {
      "category": "MX",
