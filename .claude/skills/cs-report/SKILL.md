@@ -132,6 +132,13 @@ The view the tab's customer-support sections are built on (`lib/cs.ts` › `csVi
 
 `node scripts/cs.ts <product> show <platform>` prints the view.
 
+## The feedback sheet (2026-12-28)
+
+Where a product has one (`product.json` › `cs` › `feedback`), the support team's sheet of customer tickets with QA's
+check of each is read by script, not by an agent: `node scripts/cs.ts <product> feedback` (the pages server also reads
+it daily). The tab shows it per version as **Customer tickets**. Only the day, platform, version, verdict, QA's note
+and eBug codes are kept. Never copy a customer's words or a ticket number from it into a reading, a summary or a reply.
+
 ## CS eBug summaries (2026-12-23)
 
 Summarize the customer-service eBugs for each release in two or three plain sentences. The weekly report is

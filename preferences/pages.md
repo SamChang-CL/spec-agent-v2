@@ -54,6 +54,12 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
   NotReproducible is listed apart per version (a 「Not reproduced」 column on Compare releases, a list in the release
   brief, the ones on no roadmap version under No version specified) and counted in no other figure, the KPI and DRE
   included; NAB, New feature and Cancelled stay unlisted (`scripts/PAGES.md`, `lib/quality.ts` `notReproduced`).
+- **CS feedback sheet and not-a-bug CS eBugs (user, 2026-12-28).** CS issues also lists the CS eBugs eCL closed as NAB,
+  New feature or Cancelled (「Closed as not a bug」, in no figure), and shows the support team's feedback sheet per
+  version: tickets by QA's verdict, the ones QA could not reproduce grouped by QA's note (the 「Not reproduced」 column
+  counts these), and the eBugs tickets name that are not counted as CS eBugs. Only QA's note, the verdict, version, day
+  and eBug codes are kept: never the customer's words, ticket number or device (`scripts/PAGES.md`, `lib/cs.ts`
+  `feedbackView`).
 - **Release KPIs and CS summary (2026-12-24).** Require zero S1 CS eBugs and allow D+7 crash-free users to fall by up to 0.05 percentage points from the previous reading. Open tickets by default on Compare releases (`scripts/PAGES.md`, `lib/quality.ts`).
 - **CS issues (2026-12-23, formerly Released versions).** Compare releases opens versions from Version / GM.
   Use one CS eBug total, separate S1 and S2 counts and a fixed-size, scrollable version picker in the detail view.

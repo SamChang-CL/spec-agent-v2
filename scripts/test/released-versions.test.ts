@@ -268,3 +268,47 @@ test('CS eBugs that QA could not reproduce are listed per version and with no ve
   assert.match(render(full).html, /id="nr-none".*DRA250001-0009/s);
   assert.doesNotMatch(render({ ...full, not_reproduced_unversioned: [] }).html, /id="nr-none"/);
 });
+
+test('CS eBugs closed as not a bug are listed with their status, and the feedback sheet\'s tickets per version (2026-12-28)', () => {
+  const shut = (code: string, status: string) => ({ code, short: `PDR-A 2.9.0 - [CS003200002] ${code} title`, status, severity: 2, created: '2026-09-26', reported: '', named: '2.9.0' });
+  const q9 = { ...release('2.9.0'), not_reproduced: [shut('NR1', 'NotReproducible')], not_defect: [shut('ND1', 'NAB'), shut('ND2', 'NewFeature'), shut('ND3', 'Cancelled')] };
+  const none = { unreproducible: 0, reproducible: 0, account: 0, nmi: 0, nab: 0, checking: 0, other: 0, unchecked: 0 };
+  const notes = Array.from({ length: 10 }, (_, i) => ({ note: i ? `Note <${i}>` : '', n: i === 1 ? 3 : 1, first: '2026-09-22', last: i === 1 ? '2026-09-30' : '2026-09-22', bugs: i === 1 ? ['HOTFIX'] : [] }));
+  const feedback = { read_at: '2026-12-28T02:00:00Z', stale: false, url: 'https://example.com/sheet', since: '2026-01-01', older: 4, last_date: '2026-12-21', total: 30,
+    versions: [{ version: '2.9.0', total: 20, results: { ...none, unreproducible: 12, reproducible: 5, unchecked: 3 }, unreproduced: notes, bugs: [{ code: 'HOTFIX', n: 4 }, { code: 'QA', n: 2 }, { code: 'ELSE1', n: 1 }] }],
+    unversioned: { total: 10, results: { ...none, unreproducible: 1, account: 9 }, unreproduced: [notes[2]], bugs: [] } };
+  const q = { rows: [rows[0], q9, ...rows.slice(2)] };
+  const brief = render(q, 'release=2.9.0&brief=1&detail=reports').html;
+  assert.match(brief, /id="nd-2\.9\.0".*Closed as not a bug \(3\).*ND1 title.*<span class="badge">NAB<\/span>.*<span class="badge">New feature<\/span>.*<span class="badge">Cancelled<\/span>/s);
+  assert.doesNotMatch(brief, /id="fb-/);
+  assert.match(render(q, 'release=2.9.0&brief=1&detail=metrics').html, /Closed as not a bug \(not counted\)<\/dt><dd>3<\/dd>/);
+  // with a feedback sheet the column counts the tickets QA could not reproduce, and the brief lists them by QA's note
+  const withSheet = { ...q, feedback };
+  const compare = render(withSheet).html;
+  assert.match(compare, /title="Customer tickets on this version that QA checked and could not reproduce[^"]*">Not<br>reproduced/);
+  assert.match(compare, /<td class="rv-nr"><a class="cb-link" href="#fb-2\.9\.0" data-csv="2\.9\.0"[^>]*>12<\/a><\/td>/);
+  assert.equal(compare.match(/<td class="rv-nr">0<\/td>/g)?.length, 6);
+  const tickets = render(withSheet, 'release=2.9.0&brief=1&detail=reports').html;
+  assert.ok(tickets.indexOf('id="nd-2.9.0"') < tickets.indexOf('id="fb-2.9.0"'));
+  assert.match(tickets, /Customer tickets<\/h4>|Customer tickets \(20\)/);
+  assert.match(tickets, /Not reproduced <b>12<\/b>.*Reproduced <b>5<\/b>.*Not checked <b>3<\/b>/s);
+  assert.doesNotMatch(tickets, /Account or credit <b>/);
+  assert.match(tickets, /QA could not reproduce 12 tickets.*Note &lt;1&gt;.*3 tickets.*09-22 → 09-30.*HOTFIX ↗/s);
+  // eight notes, the rest folded; a group with no note says so
+  assert.match(tickets, /Show 2 more notes \(2 tickets\)/);
+  assert.match(tickets, /No note from QA/);
+  // the eBugs the tickets name, against the CS eBugs the tab counts (HOTFIX is one; QA is not a CS eBug; ELSE1 is unknown)
+  assert.match(tickets, /The tickets name 3 eBugs\. 2 are not counted as a CS eBug[^<]*<span class="cb-meta"><span><a[^>]*>QA ↗<\/a> × 2<\/span><span><a[^>]*>ELSE1 ↗<\/a> × 1<\/span>/);
+  assert.match(tickets, /newest ticket 12-21\. <a class="cb-link" href="https:\/\/example\.com\/sheet"/);
+  assert.match(render(withSheet, 'release=2.7.0&brief=1&detail=reports').html, /Customer tickets \(0\)/);
+  assert.match(render(withSheet, 'release=2.9.0&brief=1&detail=metrics').html, /Tickets QA could not reproduce<\/dt><dd>12<\/dd>/);
+  assert.match(render(withSheet, 'release=2.9.0&brief=1&detail=reports', 'zh').html, /客服單 \(20\).*QA 無法重現 12 件/s);
+  const cs = { product: 'example', platform: 'android', versions: [], incidents: [], concerns: [], periods: {},
+    reports: [{ id: 'mobile', unit: 'tickets', platforms: ['android'], latest: { week: '2026W50', period: { from: '2026-12-06', to: '2026-12-12' } } }] };
+  const full = { full: true, ...withSheet, cs, ecl_product: 'Example', read: { at: 1, complete: true }, trend: [], kpi: { escapes_s1_max: 0 }, kpi_set: true,
+    not_defect_unversioned: [shut('ND9', 'ProposeNAB')] };
+  const loose = render(full, 'issues=unversioned').html;
+  assert.match(loose, /id="fb-none".*Customer tickets \(10\).*4 older tickets are not shown.*Account or credit <b>9<\/b>/s);
+  assert.match(loose, /id="nd-none".*Closed as not a bug \(1\).*Proposed NAB/s);
+  assert.doesNotMatch(render(full).html, /id="fb-none"|id="nd-none"/);
+});

@@ -5,6 +5,8 @@
 //    crash rates, an agent reads the week's report and saves it here as a reading (scripts/cs.ts, the cs-report
 //    skill); the page shows what was saved, from which report and when;
 //  - the team's suggestion sheet (cumulative feature requests through the stated week), shared by link.
+// And a third, read by script (user, 2026-12-28; the end of this file): the feedback sheet, the customers' tickets with
+// QA's check of each.
 // A reading is one report of one week for one product. A report often covers several platforms at once (Android and
 // iOS, PC and Mac): each item says its platform, or 'all' when the report does not tell them apart, and such an item
 // is shown once as combined, never copied to each platform. Counts keep the report's own unit (tickets, cases,
@@ -449,4 +451,90 @@ export function suggestionsView(product: string, opts: { dir?: string; now?: num
     .sort((a, b) => (b.cumulative ?? -1) - (a.cumulative ?? -1) || a.title.localeCompare(b.title));
   return { read_at: j.read_at as string, latest_week: (j.latest_week ?? null) as string | null, url: cfg.url ?? null, platforms: cfg.platforms,
     stale: (opts.now ?? Date.now()) - Date.parse(j.read_at) > SHEET_STALE_DAYS * 86_400_000, rows };
+}
+
+// ---- the feedback sheet --------------------------------------------------------------------------------------------
+// The support team's log of customer tickets with QA's check of each (user, 2026-12-28: "here's another link to bugs";
+// the sheet the team means by 「the CS sheet」). One row per ticket: its day, the app version the customer was on
+// (「Build」; the column named 「Version」 holds the platform), QA's own note of what was tried (「QA Comments」), QA's
+// verdict (「Check Result」: Reproducible, Unreproducible, HQ NMI, NAB, Account/Credit issue, QA Checking, or empty while
+// nobody looked) and the eBug it led to. Shared by link, so a script reads it; columns are found by their header.
+// Kept: the day, platform, version, verdict, QA's note and the eBug codes. Never kept: the customer's own words, the
+// ticket number, the device, who checked it (a customer's details stay out of every reading; QA's note is scrubbed of
+// ticket numbers and addresses). ~/.spec-agent-v2/cs/<product>.feedback.json, never committed.
+export type FeedbackConfig = { sheet_id: string; gid: string; platforms: string[]; url?: string };
+export const RESULTS = ['unreproducible', 'reproducible', 'account', 'nmi', 'nab', 'checking', 'other', 'unchecked'] as const;
+export type Result = typeof RESULTS[number];
+export type FeedbackRow = { date: string; platform: string; version: string; result: Result; note: string; bugs: string[] };
+/** The feedback sheet is read again when its copy is older than this many days (it gains rows every day). */
+export const FEEDBACK_STALE_DAYS = 1;
+const feedbackFile = (product: string, dir = DIR) => join(dir, `${product}.feedback.json`);
+const resultOf = (s: string): Result => { const t = s.replace(/\s+/g, ' ').trim().toLowerCase();
+  return !t ? 'unchecked' : /^(unreproducible|not reproducible|cannot reproduce)/.test(t) ? 'unreproducible' : /^reproducible/.test(t) ? 'reproducible' : /account|credit/.test(t) ? 'account'
+    : /nmi|more info/.test(t) ? 'nmi' : /^nab\b/.test(t) ? 'nab' : /checking/.test(t) ? 'checking' : 'other'; };
+
+export function feedbackConfig(product: string): FeedbackConfig | null {
+  const f = productOk(product) ? readJson(join(LIBRARY, product, 'product.json'))?.cs?.feedback : null;
+  const plats = (Array.isArray(f?.platforms) ? f.platforms : []).filter((p: any) => PLATFORMS.includes(p));
+  return f && /^[\w-]{20,}$/.test(String(f.sheet_id ?? '')) && /^\d+$/.test(String(f.gid ?? '')) && plats.length
+    ? { sheet_id: String(f.sheet_id), gid: String(f.gid), platforms: plats, ...(f.url ? { url: String(f.url) } : {}) } : null;
+}
+
+export function parseFeedback(csv: string): FeedbackRow[] {
+  const [head, ...body] = parseCsv(csv);
+  const norm = (s: string) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase(), col = (re: RegExp) => (head ?? []).findIndex(h => re.test(norm(h)));
+  const date = col(/^date$/), build = col(/^build$/), plat = col(/^version$/), note = col(/^qa comments?$/), result = col(/^check result$/), bug = col(/^bug code$/);
+  if (date < 0 || build < 0 || plat < 0 || result < 0) throw new Error('feedback sheet: no 「Date」, 「Build」, 「Version」 or 「Check Result」 column (the sheet\'s layout changed?)');
+  const cell = (r: string[], i: number) => i < 0 ? '' : String(r[i] ?? '').replace(/\s+/g, ' ').trim();
+  const rows: FeedbackRow[] = [];
+  for (const r of body) { const d = cell(r, date).replace(/\//g, '-'); if (!DAY.test(d)) continue;
+    const p = cell(r, plat).toLowerCase(), v = cell(r, build).match(/^v?(\d+\.\d+(?:\.\d+)?)/)?.[1] ?? '';
+    rows.push({ date: d, platform: PLATFORMS.includes(p) ? p : '', version: v && v.split('.').length === 2 ? `${v}.0` : v, result: resultOf(cell(r, result)),
+      note: cell(r, note).replace(new RegExp(PRIVATE.source, 'gi'), '…').slice(0, 500), bugs: [...new Set((cell(r, bug).toUpperCase().match(/[A-Z]{2,5}\d{6}[A-Z0-9]?-?\d{4}/g) ?? []))] }); }
+  return rows;
+}
+
+/** Read the product's feedback sheet and keep it; the last good copy stays when the read fails. */
+export async function refreshFeedback(product: string, dir = DIR, now = new Date()) {
+  const cfg = feedbackConfig(product); if (!cfg) throw new Error(`${product} has no feedback sheet (product.json › cs › feedback)`);
+  const rows = parseFeedback(await fetchSuggestionsCsv({ ...cfg }));
+  if (!rows.length) throw new Error('feedback sheet: no rows read; the earlier copy is kept');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(feedbackFile(product, dir), JSON.stringify({ _note: 'The CS feedback sheet as last read (scripts/cs.ts <product> feedback): per ticket its day, platform, version, QA\'s verdict and note, and eBug codes. No customer text or ticket number. This computer only; never committed.', read_at: now.toISOString(), rows }), { mode: 0o600 });
+  return rows;
+}
+/** Every product with a feedback sheet: its last read and whether it should be read again. */
+export function feedbackStatus(dir = DIR, now = Date.now()) {
+  const products = (() => { try { return readdirSync(LIBRARY, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort(); } catch { return []; } })();
+  return products.flatMap(product => { const cfg = feedbackConfig(product); if (!cfg) return [];
+    const j = readJson(feedbackFile(product, dir)), last = Array.isArray(j?.rows) ? j.rows.reduce((m: string, r: FeedbackRow) => r.date > m ? r.date : m, '') : '';
+    return [{ product, platforms: cfg.platforms, read_at: (j?.read_at ?? null) as string | null, rows: Array.isArray(j?.rows) ? j.rows.length as number : 0, last_date: last, due: !j?.read_at || now - Date.parse(j.read_at) > FEEDBACK_STALE_DAYS * 86_400_000 }]; });
+}
+
+/** What the page shows of the feedback sheet for one product and platform: per version of `versions` (the released
+ *  ones of the roadmap, any order) the tickets by QA's verdict, the ones QA could not reproduce grouped by QA's note,
+ *  and the eBugs the tickets name; the tickets on no such version apart. A ticket belongs to the version its row
+ *  names, a patch off the roadmap to the roadmap version of the same minor below it; a row whose 「Build」 is no app
+ *  version (an OS version typed there, or nothing) is on no version. Rows from before `since` are only counted
+ *  (`older`). Null when the product has no feedback sheet for the platform. */
+export function feedbackView(product: string, platform: string, versions: string[], opts: { dir?: string; now?: number; since?: string; config?: FeedbackConfig | null } = {}) {
+  const cfg = opts.config === undefined ? feedbackConfig(product) : opts.config;
+  if (!cfg?.platforms.includes(platform)) return null;
+  const j = readJson(feedbackFile(product, opts.dir ?? DIR)), now = opts.now ?? Date.now();
+  const all: FeedbackRow[] = (Array.isArray(j?.rows) ? j.rows : []).filter((r: FeedbackRow) => r.platform === platform);
+  const rows = all.filter(r => !opts.since || r.date >= opts.since);
+  const sorted = [...versions].sort((a, b) => verKey(b).localeCompare(verKey(a))), minor = (v: string) => v.split('.').slice(0, 2).join('.');
+  const place = (v: string) => !v ? '' : versions.includes(v) ? v : sorted.find(x => minor(x) === minor(v) && verKey(x) < verKey(v)) ?? '';
+  type Group = { note: string; n: number; first: string; last: string; bugs: string[] };
+  const sum = (list: FeedbackRow[]) => { const results = Object.fromEntries(RESULTS.map(k => [k, 0])) as Record<Result, number>, groups = new Map<string, Group>(), bugs = new Map<string, number>();
+    for (const r of list) { results[r.result]++; for (const b of r.bugs) bugs.set(b, (bugs.get(b) ?? 0) + 1);
+      if (r.result !== 'unreproducible') continue;
+      const g = groups.get(r.note) ?? { note: r.note, n: 0, first: r.date, last: r.date, bugs: [] };
+      g.n++; if (r.date < g.first) g.first = r.date; if (r.date > g.last) g.last = r.date; g.bugs = [...new Set([...g.bugs, ...r.bugs])]; groups.set(r.note, g); }
+    return { total: list.length, results, unreproduced: [...groups.values()].sort((a, b) => Number(!a.note) - Number(!b.note) || b.n - a.n || b.last.localeCompare(a.last)),
+      bugs: [...bugs].map(([code, n]) => ({ code, n })).sort((a, b) => b.n - a.n || a.code.localeCompare(b.code)) }; };
+  const by = new Map<string, FeedbackRow[]>(); for (const r of rows) { const v = place(r.version); by.set(v, [...(by.get(v) ?? []), r]); }
+  return { read_at: (j?.read_at ?? null) as string | null, stale: !j?.read_at || now - Date.parse(j.read_at) > SHEET_STALE_DAYS * 86_400_000, url: cfg.url ?? null,
+    since: opts.since ?? null, older: all.length - rows.length, last_date: rows.reduce((m, r) => r.date > m ? r.date : m, ''), total: rows.length,
+    versions: sorted.filter(v => by.has(v)).map(v => ({ version: v, ...sum(by.get(v)!) })), unversioned: sum(by.get('') ?? []) };
 }

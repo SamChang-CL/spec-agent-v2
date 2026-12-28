@@ -1563,13 +1563,41 @@ function csEbugs(Q, r, bugs) {
     ${summary}${by}${bugs.length ? `<ul class="kbl">${bugs.map(item).join('')}</ul>` : `<p class="fx">${tx('No CS eBugs recorded for this release.', '此版本沒有客服 eBug 紀錄。')}</p>`}${add}</section>`;
 }
 // What customers reported and QA could not reproduce (user, 2026-12-28): the CS eBugs eCL closed as NotReproducible,
-// listed apart from the counted ones and in no figure.
-function notReproduced(bugs, id, lead, version = '') {
+// listed apart from the counted ones and in no figure. `closed` lists the ones eCL closed as no bug instead (NAB, New
+// feature, Cancelled), each under its own status.
+function notReproduced(bugs, id, lead, version = '', closed = false) {
+  const STATUS = { nab: 'NAB', proposenab: tx('Proposed NAB', '提議 NAB'), newfeature: tx('New feature', '新功能'), cancelled: tx('Cancelled', '已取消'), canceled: tx('Cancelled', '已取消') };
+  const mark = b => closed ? cbEsc(STATUS[b.status.replace(/\s+/g, '').toLowerCase()] ?? b.status) : tx('Not reproduced', '無法重現');
   const item = b => `<li class="kb"><div class="kt"><span class="t">${cbEsc(bugHeadline(b.short) || b.code)}</span>
     <span class="ks cb-meta"><span><a class="cb-link mono" href="https://ecl.cyberlink.com/IF3/ebug/BPM/FormView/${encodeURIComponent(b.code)}" target="_blank" rel="noopener">${cbEsc(b.code)} ↗</a></span>${b.severity ? `<span>S${b.severity}</span>` : ''}${b.created ? `<span>${tx(`filed ${liveDay(b.created)}`, `${liveDay(b.created)} 開立`)}</span>` : ''}${b.reported ? `<span>${tx(`reported by ${liveDay(b.reported)}`, `${liveDay(b.reported)} 前已回報`)}</span>` : ''}${b.named && b.named !== version ? `<span>${tx(`the eBug names ${cbEsc(b.named)}`, `eBug 標示版本 ${cbEsc(b.named)}`)}</span>` : ''}</span></div>
-    <span class="badge">${tx('Not reproduced', '無法重現')}</span></li>`;
-  return `<section class="cs-records" id="${id}" tabindex="-1"><div class="rel-header cb-cluster"><h4>${tx('Not reproduced by QA', 'QA 無法重現')} (${num(bugs.length)})</h4><span class="meta">eCL</span></div>
+    <span class="badge">${mark(b)}</span></li>`;
+  return `<section class="cs-records" id="${id}" tabindex="-1"><div class="rel-header cb-cluster"><h4>${closed ? tx('Closed as not a bug', '結案為非問題') : tx('Not reproduced by QA', 'QA 無法重現')} (${num(bugs.length)})</h4><span class="meta">eCL</span></div>
     <p class="fx">${lead}</p><ul class="kbl">${bugs.map(item).join('')}</ul></section>`;
+}
+// The support team's feedback sheet (user, 2026-12-28): the customers' tickets on one version (or on none) by QA's
+// verdict, the ones QA could not reproduce grouped by QA's own note, and the eBugs the tickets name that the tab does
+// not count as CS eBugs. No customer text, ticket number or name is in the data.
+const TICKET_NOTES = 8;
+function csTickets(Q, f, id, lead) {
+  const F = Q.feedback, n1 = (n, zh = '件') => tx(`${num(n)} ${n === 1 ? 'ticket' : 'tickets'}`, `${num(n)} ${zh}`);
+  const R = { unreproducible: tx('Not reproduced', '無法重現'), reproducible: tx('Reproduced', '可重現'), account: tx('Account or credit', '帳號或點數'), nmi: tx('Needs more info', '需更多資訊'), nab: 'NAB', checking: tx('QA checking', 'QA 確認中'), other: tx('Other', '其他'), unchecked: tx('Not checked', '尚未確認') };
+  const code = c => `<a class="cb-link mono" href="https://ecl.cyberlink.com/IF3/ebug/BPM/FormView/${encodeURIComponent(c)}" target="_blank" rel="noopener">${cbEsc(c)} ↗</a>`;
+  const facts = Object.keys(R).filter(k => f.results[k]).map(k => `<span>${R[k]} <b>${num(f.results[k])}</b></span>`).join('');
+  const group = g => `<li class="kb"><div class="kt"><span class="t">${g.note ? cbEsc(g.note) : tx('No note from QA', 'QA 未留備註')}</span>
+    <span class="ks cb-meta"><span>${n1(g.n)}</span><span>${g.first === g.last ? liveDay(g.first) : `${liveDay(g.first)} → ${liveDay(g.last)}`}</span>${g.bugs.map(c => `<span>${code(c)}</span>`).join('')}</span></div></li>`;
+  const groups = f.unreproduced, lost = f.results.unreproducible, rest = groups.slice(TICKET_NOTES);
+  const list = !lost ? `<p class="fx">${tx('QA marked none of them as not reproduced.', 'QA 未將任何一件標為無法重現。')}</p>`
+    : `<p class="fx"><b>${tx(`QA could not reproduce ${n1(lost)}`, `QA 無法重現 ${num(lost)} 件`)}</b> ${tx("Grouped by QA's note, the most tickets first.", '依 QA 備註分組，件數多者在前。')}</p>
+      <ul class="kbl">${groups.slice(0, TICKET_NOTES).map(group).join('')}</ul>${rest.length ? `<details data-k="${id}-more"><summary>${tx(`Show ${num(rest.length)} more notes (${n1(rest.reduce((n, g) => n + g.n, 0))})`, `再顯示 ${num(rest.length)} 則備註（${num(rest.reduce((n, g) => n + g.n, 0))} 件）`)}</summary><ul class="kbl">${rest.map(group).join('')}</ul></details>` : ''}`;
+  // the eBugs the tickets name, against the CS eBugs counted anywhere on the tab
+  const counted = new Set((Q.rows ?? []).flatMap(r => (r.escapes ?? []).filter(e => e.counted && e.source === 'cs').map(e => e.code)));
+  const out = f.bugs.filter(b => !counted.has(b.code));
+  const named = !f.bugs.length ? '' : `<p class="fx">${tx(`The tickets name ${num(f.bugs.length)} ${f.bugs.length === 1 ? 'eBug' : 'eBugs'}.`, `這些客服單對應 ${num(f.bugs.length)} 張 eBug。`)} ${out.length
+    ? `${tx(`${num(out.length)} ${out.length === 1 ? 'is' : 'are'} not counted as a CS eBug (no CS mark in eCL, or closed as no bug):`, `其中 ${num(out.length)} 張未計入客服 eBug（eCL 無客服標記，或已結案為非問題）：`)} <span class="cb-meta">${out.map(b => `<span>${code(b.code)} × ${num(b.n)}</span>`).join('')}</span>`
+    : tx('All are counted as CS eBugs.', '皆已計入客服 eBug。')}</p>`;
+  const source = `<p class="sgn">${F.read_at ? tx(`CS feedback sheet, read ${cbWhen(F.read_at)}; newest ticket ${liveDay(F.last_date) || '–'}.`, `客服回饋表，於 ${cbWhen(F.read_at)} 讀取；最新一筆為 ${liveDay(F.last_date) || '–'}。`) : tx('The CS feedback sheet has not been read yet.', '尚未讀取客服回饋表。')}${F.stale && F.read_at ? ` <span class="cb-warn">${tx('Over a week old.', '已超過一週。')}</span>` : ''}${F.url ? ` <a class="cb-link" href="${cbEsc(F.url)}" target="_blank" rel="noopener">${tx('Open the sheet', '開啟回饋表')} ↗</a>` : ''}</p>`;
+  return `<section class="cs-records" id="${id}" tabindex="-1"><div class="rel-header cb-cluster"><h4>${tx('Customer tickets', '客服單')} (${num(f.total)})</h4><span class="meta">${tx('CS feedback sheet', '客服回饋表')}</span></div>
+    <p class="fx">${lead}</p>${f.total ? `<div class="ks cb-meta">${facts}</div>${list}${named}` : ''}${source}</section>`;
 }
 const bugHeadline = text => text.replace(/^[A-Za-z]{2,5}-[A-Za-z]\s+\d+(?:\.\d+)+\s+-\s+/, '').replace(/^(?:\[(?:AIFound|AIAgent|CS[\d -]*)\]\s*)+/i, '');
 function releasePanel(Q, state) {
@@ -1577,6 +1605,8 @@ function releasePanel(Q, state) {
   if (!r) return `<p class="cnone">${tx('No released versions on the roadmap yet.', '路線圖尚無已發布版本。')}</p>`;
   const csN = new Map((Q.cs?.versions ?? []).map(v => [v.version, v]));
   const brief = !!active, version = cbEsc(r.version);
+  // the feedback sheet's tickets per version, where the product has one with tickets in the roadmap's reach
+  const fbOn = !!Q.feedback?.total, fbOf = v => Q.feedback?.versions.find(x => x.version === v);
   const detail = state.detail || (r.crit_open && !csN.has(r.version) ? 'unfixed' : 'reports');
   const more = count <= RECENT_RELEASES ? '' : `<button type="button" class="ghost" data-qall aria-controls="rel-versions" aria-expanded="${!!state.all}">${state.all ? tx('Show fewer', '收合版本') : tx(`Show all ${num(count)} releases`, `顯示全部 ${num(count)} 個已發布版本`)}</button>`;
   const breakdown = new Map((brief ? [r] : rows).map(x => [x, csBreakdown(x)]));
@@ -1614,7 +1644,9 @@ function releasePanel(Q, state) {
   function reports() {
     const known = Q.rows.filter(row => row.released).map(row => row.version);
     const lost = r.not_reproduced?.length ? notReproduced(r.not_reproduced, `nr-${version}`, tx('Customers reported these on this version and eCL closed them as not reproducible. They are not counted in CS eBugs, the KPI or DRE.', '客戶在此版本回報、eCL 以「無法重現」（NotReproducible）結案的問題，不計入客服 eBug、KPI 與 DRE。'), r.version) : '';
-    return `<div class="rel-reports">${csEbugs(Q, r, csBugs)}${lost}${csHtml(Q.cs, known, { version: r.version, gm: r.gm })}</div>`;
+    const shut = r.not_defect?.length ? notReproduced(r.not_defect, `nd-${version}`, tx('Customers reported these on this version and eCL closed them as NAB, New feature or Cancelled. They are not counted in CS eBugs, the KPI or DRE.', '客戶在此版本回報、eCL 以 NAB、New feature 或 Cancelled 結案的問題，不計入客服 eBug、KPI 與 DRE。'), r.version, true) : '';
+    const fb = Q.feedback?.total ? csTickets(Q, fbOf(r.version) ?? { total: 0, results: {}, unreproduced: [], bugs: [] }, `fb-${version}`, tx("Tickets from customers on this version, with QA's check of each. They are counted in no eBug figure, the KPI or DRE.", '客戶在此版本回報的客服單與 QA 的確認結果，不計入任何 eBug 數字、KPI 或 DRE。')) : '';
+    return `<div class="rel-reports">${csEbugs(Q, r, csBugs)}${lost}${shut}${fb}${csHtml(Q.cs, known, { version: r.version, gm: r.gm })}</div>`;
   }
   function unresolved() {
     const bugs = csBugs.filter(b => b.severity != null && b.severity <= 2 && b.fix === 'open');
@@ -1631,6 +1663,8 @@ function releasePanel(Q, state) {
     const pairs = [headline[0], [tx('Linked issues', '相關問題'), csN.has(r.version) ? num(csN.get(r.version).issues.length) : dash],
       ['S1', num(s1.count)], ['S2', num(s2.count)], ['S3', num(s3)], ['S4', num(s4)], ...(unrated ? [[tx('Unrated', '未分級'), num(unrated)]] : []),
       [tx('Not reproduced by QA (not counted)', 'QA 無法重現（不計入）'), num(r.not_reproduced?.length ?? 0)],
+      [tx('Closed as not a bug (not counted)', '結案為非問題（不計入）'), num(r.not_defect?.length ?? 0)],
+      ...(fbOn ? [[tx('Customer tickets', '客服單'), num(fbOf(r.version)?.total ?? 0)], [tx('Tickets QA could not reproduce', 'QA 無法重現的客服單'), num(fbOf(r.version)?.results.unreproducible ?? 0)]] : []),
       [tx('S1 share of CS eBugs', '客服 eBug 中 S1 占比'), share(s1.count)], [tx('S2 share of CS eBugs', '客服 eBug 中 S2 占比'), share(s2.count)],
       [tx('Unfixed S1', '未修正 S1'), num(s1.open)], [tx('Unfixed S2', '未修正 S2'), num(s2.open)],
       [tx('Critical bugs fixed by hotfix', 'Hotfix 修正的重大問題'), num(r.crit_hotfix)],
@@ -1660,7 +1694,8 @@ function releasePanel(Q, state) {
     ...[1, 2].map(n => th(`s${n}`, `S${n}`, tx(`S${n} CS eBugs by fix status`, `S${n} 客服 eBug，依修正狀態分組`))),
     th('other', other, hasUnrated ? tx('S3, S4 and unrated CS eBugs', 'S3、S4 及未分級的客服 eBug') : tx('S3 and S4 CS eBugs', 'S3 與 S4 客服 eBug')),
     th('open', tx('Unfixed<br>critical', '重大<br>未修正'), tx('S1 or S2 CS eBugs still awaiting a fix', '仍待修正的 S1 或 S2 客服 eBug')),
-    th('nr', tx('Not<br>reproduced', '無法<br>重現'), tx('CS eBugs that eCL closed as not reproducible: listed in the version\'s details, counted in no other column', 'eCL 以「無法重現」結案的客服 eBug：列在版本明細中，不計入其他欄位')),
+    th('nr', tx('Not<br>reproduced', '無法<br>重現'), fbOn ? tx('Customer tickets on this version that QA checked and could not reproduce (CS feedback sheet): listed in the version\'s details, counted in no other column', '此版本中 QA 確認後無法重現的客服單（客服回饋表）：列在版本明細中，不計入其他欄位')
+      : tx('CS eBugs that eCL closed as not reproducible: listed in the version\'s details, counted in no other column', 'eCL 以「無法重現」結案的客服 eBug：列在版本明細中，不計入其他欄位')),
     th('dre', 'DRE', tx('Found before GM ÷ (found before GM + CS eBugs)', 'GM 前發現 ÷（GM 前發現＋客服 eBug）')),
     th('crash', tx('Crash-free<br>D+7', '無當機<br>D+7'), tx('Users without a crash over the first seven days', '前七天無當機使用者占比')),
     Q.cs ? th('cs', tx('Linked<br>issues', '相關問題'), tx('Issues linked to this version in the CS email', '客服週報郵件歸於此版本的問題')) : ''
@@ -1669,7 +1704,9 @@ function releasePanel(Q, state) {
     const v = cbEsc(x.version), issue = csN.get(x.version), b = breakdown.get(x);
     const support = issue ? `<a class="cb-link" href="#csv-${v}" data-csv="${v}" title="${cbEsc(tx(`${issue.critical} raised by CS`, `客服提報 ${issue.critical} 項`))}">${num(issue.issues.length)}</a>` : dash;
     const bugs = b.bugs.length ? `<a class="cb-link" href="#bugs-${v}" data-csv="${v}" aria-label="${cbEsc(tx(`View ${num(b.bugs.length)} CS eBugs for ${v}`, `查看 ${v} 的 ${num(b.bugs.length)} 張客服 eBug`))}">${num(b.bugs.length)}</a>` : '0';
-    const nr = x.not_reproduced?.length ?? 0, lost = nr ? `<a class="cb-link" href="#nr-${v}" data-csv="${v}" aria-label="${cbEsc(tx(`View ${num(nr)} CS eBugs QA could not reproduce for ${v}`, `查看 ${v} 的 ${num(nr)} 張 QA 無法重現的客服 eBug`))}">${num(nr)}</a>` : '0';
+    const nr = fbOn ? fbOf(x.version)?.results.unreproducible ?? 0 : x.not_reproduced?.length ?? 0;
+    const lost = !nr ? '0' : fbOn ? `<a class="cb-link" href="#fb-${v}" data-csv="${v}" aria-label="${cbEsc(tx(`View ${num(nr)} customer tickets QA could not reproduce for ${v}`, `查看 ${v} 的 ${num(nr)} 件 QA 無法重現的客服單`))}">${num(nr)}</a>`
+      : `<a class="cb-link" href="#nr-${v}" data-csv="${v}" aria-label="${cbEsc(tx(`View ${num(nr)} CS eBugs QA could not reproduce for ${v}`, `查看 ${v} 的 ${num(nr)} 張 QA 無法重現的客服 eBug`))}">${num(nr)}</a>`;
     const severity = k => `<td class="rv-${k}"><div class="rel-parts">${num(b[k].count)}${criticalBar(b[k], limit)}</div></td>`;
     const split = `S3 × ${num(b.s3)}, S4 × ${num(b.s4)}${b.unrated ? tx(`, ${num(b.unrated)} unrated`, `，未分級 ${num(b.unrated)} 張`) : ''}`;
     return `<tr id="release-${v}">
@@ -1693,12 +1730,13 @@ function relHtml(Q, where, state) {
   const next = upcoming ? `<span class="rel-next"><span class="cb-meta"><span>${tx('Next GM', '下個 GM')} <b>${cbEsc(upcoming.version)}</b></span><span>${liveDay(upcoming.gm)}</span>${upcoming.before ? `<span>${tx(`${num(upcoming.before)} found before GM`, `GM 前發現 ${num(upcoming.before)} 張`)}</span>` : ''}</span></span>` : '';
   const head = (meta, showGM = false) => `<section class="rel"><div class="sec"><h2>${tx('Customer service issues', '客服問題')}</h2><span class="meta cb-meta">${meta}</span>${showGM ? next : ''}</div>`;
   // not reproduced, on no version of the roadmap: with the concerns that have no version, else under the comparison
-  const loose = Q.not_reproduced_unversioned ?? [];
-  const looseCard = loose.length ? `<article class="card vcard rel-panel rel-reports">${notReproduced(loose, 'nr-none', tx('Customers reported these and eCL closed them as not reproducible. They fall on no version of the roadmap, so no version lists them.', '客戶回報、eCL 以「無法重現」（NotReproducible）結案的問題；不屬於 roadmap 上的任何版本，因此未列在各版本下。'))}</article>` : '';
+  const loose = Q.not_reproduced_unversioned ?? [], looseShut = Q.not_defect_unversioned ?? [];
+  const looseCard = loose.length || looseShut.length ? `<article class="card vcard rel-panel rel-reports">${loose.length ? notReproduced(loose, 'nr-none', tx('Customers reported these and eCL closed them as not reproducible. They fall on no version of the roadmap, so no version lists them.', '客戶回報、eCL 以「無法重現」（NotReproducible）結案的問題；不屬於 roadmap 上的任何版本，因此未列在各版本下。')) : ''}${looseShut.length ? notReproduced(looseShut, 'nd-none', tx('Customers reported these and eCL closed them as NAB, New feature or Cancelled. They fall on no version of the roadmap, so no version lists them.', '客戶回報、eCL 以 NAB、New feature 或 Cancelled 結案的問題；不屬於 roadmap 上的任何版本，因此未列在各版本下。'), '', true) : ''}</article>` : '';
+  const looseTickets = Q.feedback?.total ? `<article class="card vcard rel-panel rel-reports">${csTickets(Q, Q.feedback.unversioned, 'fb-none', tx(`Tickets since ${liveDay(Q.feedback.since) || 'the start'} whose row names no version of the roadmap (an older version, an OS version typed as the build, or nothing).${Q.feedback.older ? ` ${num(Q.feedback.older)} older tickets are not shown.` : ''}`, `${liveDay(Q.feedback.since) || '起始'} 以來、未標示 roadmap 上任何版本的客服單（較舊的版本、Build 欄填了系統版本，或未填）。${Q.feedback.older ? `另有 ${num(Q.feedback.older)} 件更早的客服單未顯示。` : ''}`))}</article>` : '';
   const nav = on => Q.cs && hasVersions ? issueNav(on, '', true, comparison ? tx('Compare releases', '比較版本') : tx('By version', '依版本')) : '';
   if (Q.cs && (state.unversioned || !hasVersions)) {
     const only = hasVersions ? '' : `<span>${tx('No version specified', '未指明版本')}</span>${!Q.ecl_product || !Q.read?.at ? `<span>${tx('No eCL snapshot', '無 eCL 快照')}</span>` : ''}`;
-    return `${head(only)}<div id="rel-view">${nav(true)}${overview}${csHtml(Q.cs, known, { filters: state.cs })}${looseCard}</div></section>`;
+    return `${head(only)}<div id="rel-view">${nav(true)}${overview}${csHtml(Q.cs, known, { filters: state.cs })}${looseTickets}${looseCard}</div></section>`;
   }
   const cs = inTab ? '' : csHtml(Q.cs, comparison ? known : []);
   if (!comparison) {
@@ -1725,14 +1763,15 @@ function relHtml(Q, where, state) {
     `<b>${tx('KPI thresholds', 'KPI 門檻')}</b> ${kpiLine.map(cbEsc).join(tx('. ', '。'))}${tx('. Select a version to see each check.', '。選擇版本可查看各項檢核結果。')}`,
     tx('<b>Found before GM</b> bugs whose title names the version, filed up to its GM day, or later but fixed in a build of that same version.', '<b>GM 前發現</b> 標題為該版本、在 GM 日（含）以前開立的問題；之後開立但修正進了同一版 build 的也算在內。'),
     tx('<b>CS eBugs</b> counts all eCL bugs reported through customer service for the version the customer used. S1 and S2 are critical. Other severities include S3, S4 and any unrated bugs. The weekly CS report tracks issues separately.', '<b>客服 eBug</b> 計算客戶使用該版本時透過客服回報的所有 eCL 問題。S1 和 S2 屬重大問題，其他包含 S3、S4 及未分級的問題。客服週報問題另計。'),
-    tx(`<b>Not reproduced by QA</b> CS eBugs that eCL closed as 「NotReproducible」: customers reported the problem and QA could not make it happen. They are listed under the version they were reported on (the same rule as CS eBugs) and counted in no other figure, the KPI and DRE included.${loose.length ? ` ${num(loose.length)} on no version of the roadmap ${Q.cs ? 'are under 「No version specified」' : 'are listed below'}.` : ''} CS eBugs closed as NAB, New feature or Cancelled are not problems and are not listed.`, `<b>QA 無法重現</b> eCL 以「NotReproducible」結案的客服 eBug：客戶回報了問題，但 QA 無法重現。依與客服 eBug 相同的規則列在回報時的版本下，不計入其他數字（含 KPI 與 DRE）。${loose.length ? `另有 ${num(loose.length)} 張不屬於 roadmap 上的任何版本，${Q.cs ? '列在「未指明版本」' : '列於下方'}。` : ''}以 NAB、New feature 或 Cancelled 結案的客服 eBug 不是問題，不列出。`),
+    tx(`<b>Not reproduced by QA</b> CS eBugs that eCL closed as 「NotReproducible」: customers reported the problem and QA could not make it happen. They are listed under the version they were reported on (the same rule as CS eBugs) and counted in no other figure, the KPI and DRE included.${loose.length ? ` ${num(loose.length)} on no version of the roadmap ${Q.cs ? 'are under 「No version specified」' : 'are listed below'}.` : ''} <b>Closed as not a bug</b> lists the CS eBugs eCL closed as NAB, New feature or Cancelled the same way, with their status, and counts them nowhere either.`, `<b>QA 無法重現</b> eCL 以「NotReproducible」結案的客服 eBug：客戶回報了問題，但 QA 無法重現。依與客服 eBug 相同的規則列在回報時的版本下，不計入其他數字（含 KPI 與 DRE）。${loose.length ? `另有 ${num(loose.length)} 張不屬於 roadmap 上的任何版本，${Q.cs ? '列在「未指明版本」' : '列於下方'}。` : ''}<b>結案為非問題</b> 以相同方式列出 eCL 以 NAB、New feature 或 Cancelled 結案的客服 eBug 及其狀態，同樣不計入任何數字。`),
+    ...(Q.feedback?.total ? [tx(`<b>Customer tickets</b> come from the CS feedback sheet: one row per ticket with QA's check (reproduced, not reproduced, account or credit, needs more info, NAB, checking, or not checked yet). A ticket counts for the version its row names, a patch for the roadmap version before it; a row with no usable version is under ${Q.cs ? '「No version specified」' : 'the comparison'}. The 「Not reproduced」 column counts the tickets QA could not reproduce. Tickets are in no eBug figure; an eBug a ticket names is counted only when eCL marks it as customer service, or a person adds it.`, `<b>客服單</b> 取自客服回饋表：每件客服單一列，附 QA 的確認結果（可重現、無法重現、帳號或點數、需更多資訊、NAB、確認中、尚未確認）。客服單歸於該列標示的版本，patch 版本歸於前一個 roadmap 版本；沒有可用版本的列在${Q.cs ? '「未指明版本」' : '比較表下方'}。「無法重現」欄計算 QA 無法重現的客服單。客服單不計入任何 eBug 數字；客服單對應的 eBug 只有在 eCL 標為客服來源或有人手動加入時才計入。`)] : []),
     tx('<b>DRE</b> (defect removal efficiency) is the number found before GM divided by the sum of that number and CS eBugs. A dash means there were no recorded findings before GM.', '<b>DRE</b>（缺陷移除率）為 GM 前發現的問題數 ÷（GM 前發現的問題數＋客服 eBug 數）。GM 前沒有開立問題時顯示橫線。'),
     tx(`<b>Critical and its fix</b> critical = S1 or S2. Where a fix went is read from eCL\'s 「Close to build」: a version not on the Kanban is a hotfix, a later Kanban version is 「fixed in a later version」, a bug still open is 「not fixed yet」; a closed one with no build is for a person to say here. GM days come from the roadmap (Kanban), which keeps no FCS day.${Q.has_fix_builds ? '' : ' The bugs on this page were read before that field was kept: the fix shows after the next read (Monday 08:00).'}`, `<b>Critical 與修正版本</b> Critical＝S1、S2。修正版本取自 eCL 的「Close to build」：不在 Kanban 上的版本算 hotfix，之後的 Kanban 版本算「後續版本解掉」，未結案為「尚未修正」；已結案但沒有 build 的請在此標示。GM 日取自 roadmap（Kanban），其中沒有 FCS 日。${Q.has_fix_builds ? '' : '此頁的問題是在保存該欄位之前讀取的，下次讀取（週一 08:00）後才會顯示修正版本。'}`),
     tx('<b>Crash-free D+7 and D+30</b> users with no crash ÷ users over the first 7 and 30 days from the version\'s launch (the first day it had 1,000 users); empty until those days have passed or where no crash reading holds the version. Fatal crashes and ANRs cannot be told apart: the connected source (GA4) has no such field, and Crashlytics and Play Console are not connected.', '<b>無當機 D+7、D+30</b> 版本上線（首次達 1,000 位使用者之日）後前 7 天與 30 天，未遇當機的使用者 ÷ 使用者；天數未滿或當機讀數未含該版本時為空。無法區分 fatal crash 與 ANR：已連接的來源（GA4）沒有該欄位，Crashlytics 與 Play Console 尚未連接。')].map(t => `<p class="fx">${t}</p>`).join('');
   const meta = `<span>${tx('eCL snapshot', 'eCL 快照')} ${cbWhen(new Date(Q.read.at).toISOString())}</span>`
     + `${Q.read.complete ? '' : `<span class="cb-warn">${tx(`read back to ${liveDay(Q.read.reached)} only`, `僅讀到 ${liveDay(Q.read.reached)}`)}</span>`}${Q.read.error ? `<span class="cb-warn" title="${cbEsc(Q.read.error)}">${tx('last read failed', '上次讀取失敗')}</span>` : ''}`;
   const rest = inTab ? '' : `<article class="card vcard rel-rest"><details class="st rpl" data-k="rel-means"><summary>${tx('What each figure means', '各項數字的意義')}</summary><div class="ebox">${notes}</div></details>${cs}${trend ? `<details class="st rpl" data-k="rel-backlog"><summary>${tx('Product backlog trend (excludes CS projects)', '產品未結問題趨勢（不含客服專案）')}</summary><div class="lcs">${trend}</div></details>` : ''}</article>`;
-  return `${head(meta, !inTab)}<div id="rel-view">${releasePanel(Q, state)}</div>${overview}${rest}${inTab || Q.cs ? '' : looseCard}</section>`;
+  return `${head(meta, !inTab)}<div id="rel-view">${releasePanel(Q, state)}</div>${overview}${rest}${inTab || Q.cs ? '' : looseTickets + looseCard}</section>`;
 }
 function renderRel(prodName) {
   $('none').hidden = true; document.querySelector('.bar').hidden = true;

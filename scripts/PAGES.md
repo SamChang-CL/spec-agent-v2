@@ -291,6 +291,28 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   problems and stay unlisted; 「HQQANeedMoreInfo」 is an open CS eBug and is counted as before. A bug a person added
   by its code stays in the counted list. Read from the status, never set on the page (`lib/quality.ts`
   `notReproduced`, `not_reproduced`, `not_reproduced_unversioned`; `scripts/quality.ts … escapes` prints them).
+- **Closed as not a bug, and the CS feedback sheet (user, 2026-12-28:** "show the NAB, New feature and Cancelled CS
+  eBugs too", "here's another link to bugs"**).** This adds to the entry above. **Closed as not a bug:** a CS eBug eCL
+  closed as NAB, New feature, Cancelled (or proposed NAB) is listed like the not-reproduced ones, in its own list
+  「Closed as not a bug (n)」 after them in the brief, each with its status as the badge, the count in All metrics, the
+  ones on no roadmap version in the same card under No version specified; in no figure. **The feedback sheet**
+  (`product.json` › `cs` › `feedback`: sheet id, tab gid, platforms; `lib/cs.ts` `parseFeedback`, `feedbackView`;
+  `/quality.json` › `feedback`): the support team's log of customer tickets, one row per ticket with QA's verdict
+  (Reproducible, Unreproducible, Account/Credit issue, HQ NMI, NAB, QA Checking, empty = not checked). Shared by link:
+  the pages server reads it again once its copy is a day old (hourly check), `scripts/cs.ts <product> feedback` reads
+  it now. **Kept:** day, platform (the sheet's 「Version」 column), app version (「Build」), verdict, QA's own note
+  (ticket numbers and addresses cut out), eBug codes. **Never kept or shown:** the customer's words, the ticket number,
+  the device, who checked it. **Which version:** the one the row names; a patch off the roadmap counts for the roadmap
+  version of the same minor below it; a row whose build is no app version (an OS version, nothing) is on no version;
+  tickets from before the oldest released version's GM are only counted (「n older tickets are not shown」).
+  **Where:** with a sheet that has tickets in that reach, Compare releases › 「Not reproduced」 counts the tickets QA
+  could not reproduce (its tooltip says which of the two it counts; without a sheet it stays the eCL count) and opens
+  「Customer tickets (n)」 in the brief, placed after the eBug lists and before the weekly issues: the verdict counts on
+  one line (only the ones above zero), 「QA could not reproduce n tickets」 grouped by QA's note with the most tickets
+  first (tickets, first → last day, eBugs named), eight groups shown and the rest folded, then the eBugs the tickets
+  name with the ones the tab does not count as CS eBugs (no CS mark in eCL, or closed as no bug) listed by code × tickets
+  (add one with 「Add a CS eBug」 to count it), then when the sheet was read, its newest ticket and a link. Tickets with
+  no version are a card at the end of No version specified. Tickets are in no eBug figure, the KPI or DRE.
 - **Release KPIs and CS summary (user, 2026-12-24).** The severity check requires zero S1 CS eBugs, even if
   fixed. S2 stays in critical counts and fix lists. Compare D+7 crash-free users with the most recent earlier
   release with a complete reading for the same product and platform. Allow a drop of up to 0.05 percentage

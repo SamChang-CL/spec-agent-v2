@@ -58,7 +58,7 @@ import { crashView } from './lib/crash.ts';
 import { eclProduct, knownBugs, refreshKnownBugs, snapshotTargets, weekDue } from './lib/known-bugs.ts';
 import { token as eclToken } from './lib/ebug-status.ts';
 import { markHotfixes, qualityStore, qualityView, refreshQuality, setTag } from './lib/quality.ts';
-import { csPlatforms, csStatus, csView, refreshSuggestions, setCorrection } from './lib/cs.ts';
+import { csPlatforms, csStatus, csView, feedbackStatus, feedbackView, refreshFeedback, refreshSuggestions, setCorrection } from './lib/cs.ts';
 import { markChecked, roadmapChecked, roadmapConfig, updateRoadmap } from './lib/roadmap.ts';
 import { autoLinkAll } from './lib/roadmap-links.ts';
 import { COOKIE, attempts, hasSession, passcodeMatches, safeNext, sessionOf } from './lib/passcode.ts';
@@ -707,7 +707,10 @@ const liveData = (product: string, platform: string, week = '') => ({ product, p
 // suggestion sheet, read again with the Monday snapshot.
 // Working pages accept reader tags. On the hub the tagging route requires a local request.
 const mayTag = (req: import('node:http').IncomingMessage) => isLocal(req.socket.remoteAddress) || !hubMode.on;
-const qualityData = (product: string, platform: string, req: import('node:http').IncomingMessage) => ({ ...qualityView(product, platform), cs: csView(product, platform), can_set: mayTag(req) });
+// and the support team's feedback sheet (user, 2026-12-28; lib/cs.ts › feedbackView): the customers' tickets with QA's
+// check of each, under the released versions of the roadmap, counted from the oldest one's GM day.
+const qualityData = (product: string, platform: string, req: import('node:http').IncomingMessage) => { const q = qualityView(product, platform), gms = q.rows.filter(r => r.released).map(r => r.gm).sort();
+  return { ...q, cs: csView(product, platform), feedback: feedbackView(product, platform, q.versions, { since: gms[0] }), can_set: mayTag(req) }; };
 async function escapeTag(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) {
   const json = (status: number, body: unknown) => sendText(req, res, status, { 'content-type': 'application/json', 'cache-control': 'no-store' }, JSON.stringify(body));
   if (!mayTag(req)) { json(403, { error: 'Remote viewers cannot tag bugs on the hub. Use your team\'s working pages.' }); return; }
@@ -749,7 +752,9 @@ async function weeklySnapshots() {
 let sheetsReading = false;
 async function weeklySheets() {
   if (sheetsReading) return; sheetsReading = true;
-  try { for (const x of csStatus()) if (x.kind === 'sheet' && x.due) await refreshSuggestions(x.product).then(p => console.log(`suggestion sheet ${x.product}: ${p.rows.length} requests`), e => console.log(`suggestion sheet ${x.product}: ${(e as Error).message}`)); }
+  try { for (const x of csStatus()) if (x.kind === 'sheet' && x.due) await refreshSuggestions(x.product).then(p => console.log(`suggestion sheet ${x.product}: ${p.rows.length} requests`), e => console.log(`suggestion sheet ${x.product}: ${(e as Error).message}`));
+    // the feedback sheet gains tickets every day: read again once its copy is a day old (user, 2026-12-28)
+    for (const x of feedbackStatus()) if (x.due) await refreshFeedback(x.product).then(rows => console.log(`feedback sheet ${x.product}: ${rows.length} tickets`), e => console.log(`feedback sheet ${x.product}: ${(e as Error).message}`)); }
   finally { sheetsReading = false; }
 }
 setTimeout(weeklySheets, 40_000).unref(); setInterval(weeklySheets, 60 * 60_000).unref();
@@ -948,6 +953,15 @@ async function handle(req: import('node:http').IncomingMessage, res: import('nod
   const used = c.proc;
   const fwd = request({ host: '127.0.0.1', port: c.port, path: m[5], method: req.method, headers: { ...req.headers, host: `127.0.0.1:${c.port}`, 'x-spec-agent-v2-stamp': String(stampOf(ref.feature)) } }, up => {
     const html = /text\/html/.test(String(up.headers['content-type']));
+    // A page that cannot save here (opened from another computer, or on the hub, which saves nothing) must not be told
+    // it can by the data it takes in place either (user, 2026-12-28: 「Save answers」 came back enabled on the hub after
+    // the first in-place update, and the click was refused).
+    const noSave = (def.id === 'review' || def.id === 'design') && (hubMode.on || !isLocal(req.socket.remoteAddress));
+    if (!html && noSave && up.statusCode === 200 && !up.headers['content-encoding'] && /json/.test(String(up.headers['content-type'])) && /^\/data\.json/.test(m[5])) {
+      const parts: Buffer[] = []; up.on('data', x => parts.push(x));
+      up.on('end', () => { try { sendText(req, res, 200, up.headers, Buffer.concat(parts).toString('utf8').replace('"save":true', '"save":false')); } catch (e) { failed(res, e); } });
+      return;
+    }
     if (!html) {
       if (!gz(req) || !textType(up.headers['content-type']) || up.headers['content-encoding']) { res.writeHead(up.statusCode ?? 502, up.headers); up.pipe(res); return; }
       const h = { ...up.headers, 'content-encoding': 'gzip', vary: 'accept-encoding' }; delete h['content-length'];
@@ -965,7 +979,7 @@ async function handle(req: import('node:http').IncomingMessage, res: import('nod
       // first thing in the body (the plan page is a fragment with no <body> tag: after its <style>)
       body = /<body[^>]*>/i.test(body) ? body.replace(/<body[^>]*>/i, b => b + bar) : body.replace('</style>', b => b + bar);
       // a page opened from another computer cannot save: tell it so before it tries
-      if ((def.id === 'review' || def.id === 'design') && !isLocal(req.socket.remoteAddress)) body = body.replace('"save":true', '"save":false');
+      if (noSave) body = body.replace('"save":true', '"save":false');
       sendText(req, res, up.statusCode ?? 200, up.headers, body);
     } catch (e) { failed(res, e); } });
   });

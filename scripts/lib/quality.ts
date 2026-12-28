@@ -328,11 +328,15 @@ export function qualityView(product: string, platform: string, opts: { dir?: str
   // is listed apart under the version it would have counted for, by the same rule; one that falls on no version of the
   // roadmap (older than it, or before its first GM) is kept with the version the bug itself names. One a person added
   // by its code is already in that version's list.
+  // The customers' eBugs eCL closed as no bug (NAB, New feature, Cancelled; user, 2026-12-28: "show the NAB, New feature
+  // and Cancelled CS eBugs too") are listed the same way, in a list of their own (`not_defect`), each with its status.
   type Unrep = { code: string; short: string; status: string; severity: number | null; created: string; reported: string; named: string };
-  const unrep = new Map<string, Unrep[]>(), unrepLoose: Unrep[] = [];
-  for (const b of every) { if (!notReproduced(b) || escaped.has(b.code) || (tags[b.code]?.source ?? autoSource(b)) !== 'cs') continue;
+  const unrep = new Map<string, Unrep[]>(), unrepLoose: Unrep[] = [], nodef = new Map<string, Unrep[]>(), nodefLoose: Unrep[] = [];
+  for (const b of every) { const nr = notReproduced(b);
+    if (!(nr || NOT_A_DEFECT.test(b.status.replace(/\s+/g, '').toLowerCase())) || escaped.has(b.code) || (tags[b.code]?.source ?? autoSource(b)) !== 'cs') continue;
     const v = escapedFrom(b, 'cs'), day = reportedBy(b), e: Unrep = { code: b.code, short: b.short, status: b.status, severity: b.severity, created: b.created, reported: day < b.created ? day : '', named: b.seen || b.version };
-    if (v) unrep.set(v, [...(unrep.get(v) ?? []), e]); else unrepLoose.push(e); }
+    const by = nr ? unrep : nodef;
+    if (v) by.set(v, [...(by.get(v) ?? []), e]); else (nr ? unrepLoose : nodefLoose).push(e); }
   const bySeverity = (a: Unrep, b: Unrep) => (a.severity ?? 9) - (b.severity ?? 9) || b.created.localeCompare(a.created);
   const said = readSummaries(product, platform);
   // crash-free users over the first n days from launch: the days' users with no crash ÷ the days' users
@@ -370,7 +374,9 @@ export function qualityView(product: string, platform: string, opts: { dir?: str
       dre: released && finds.length ? pct(finds.length, finds.length + escapes.length) : null, s12_share: pct(all.filter(crit).length, all.length), ai_share: pct(all.filter(b => b.ai).length, all.length),
       d7: window(r.version, 7), d30: window(r.version, 30), escapes: list,
       // reported by customers, not reproduced by QA: listed, in no figure of this row
-      not_reproduced: (released ? unrep.get(r.version) ?? [] : []).sort(bySeverity) };
+      not_reproduced: (released ? unrep.get(r.version) ?? [] : []).sort(bySeverity),
+      // reported by customers, closed in eCL as no bug (NAB, New feature, Cancelled): listed, in no figure
+      not_defect: (released ? nodef.get(r.version) ?? [] : []).sort(bySeverity) };
   });
   // the light of each released version: every threshold met, missed, or not yet to be judged
   const lit = rows.map((r, i) => {
@@ -392,5 +398,5 @@ export function qualityView(product: string, platform: string, opts: { dir?: str
   const last = monday(today), trend = store ? Array.from({ length: TREND_WEEKS }, (_, i) => new Date(Date.parse(`${last}T00:00:00Z`) - (TREND_WEEKS - 1 - i) * 7 * 86_400_000).toISOString().slice(0, 10)).filter(d => d >= store.reached)
     .map(d => { const open = bugs.filter(b => !/^\s*\[CS\]/i.test(b.project) && b.created <= d && (!b.closed || b.closed > d)); return { monday: d, open: open.length, s12: open.filter(b => (b.severity ?? 9) <= 2).length }; }) : [];
   return { product, platform, ecl_product: eclProduct(product, platform), read: store ? { at: store.at, since: store.since, complete: store.complete, reached: store.reached, bugs: store.bugs.length, ...(store.error ? { error: store.error } : {}) } : null,
-    kpi, kpi_set: set, rows: lit.reverse(), not_reproduced_unversioned: unrepLoose.sort(bySeverity), trend, tables, versions: rels.filter(r => r.gm < today).map(r => r.version).reverse(), has_fix_builds: every.some(b => b.fixed != null), crash_source: crash?.source ?? '' };
+    kpi, kpi_set: set, rows: lit.reverse(), not_reproduced_unversioned: unrepLoose.sort(bySeverity), not_defect_unversioned: nodefLoose.sort(bySeverity), trend, tables, versions: rels.filter(r => r.gm < today).map(r => r.version).reverse(), has_fix_builds: every.some(b => b.fixed != null), crash_source: crash?.source ?? '' };
 }
