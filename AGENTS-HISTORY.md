@@ -793,9 +793,25 @@ belongs to no skill.
   choice of the product menu with no platform menu and no tabs. The agent's calls, not the user's: the list is a
   committed file changed by a script (`library/gai/engines.json`, `scripts/gai.ts`), status and schedule are free
   words, a status badge is tinted by what it says, and no engine was entered (none was named).
+  **Read from the team's sheet (user, the same day):** "here's a link to some current results, can you include this
+  into the workflow to update the GAI tab?", with a link to one tab of the team's workbook on the company's
+  SharePoint. The hand-kept file and its `set` / `remove` commands were replaced by a reading an agent takes from
+  that tab (`library/gai/source.json`, `scripts/gai.ts receive` / `save`, the `gai-engines` skill). The agent's
+  calls, not the user's: the status is the tab's Status columns, with 「Drop」 taken from the report cell when no
+  Status column says one; the row's date and the first line of its summary sit under the name; the engines are
+  listed newest first with a search box and a chip per status; the reading is kept on the pages computer and not
+  in git, because its report links are the team's share links, and the owners' names, the details and the benchmark
+  are not kept; and the tab was read through the signed-in browser pane, because the Microsoft 365 connector was
+  not connected yet. The first reading: 181 engines, 24 「Close」, 1 「Drop」, 156 with no status. The user then
+  added the connector ("I've also added a plugin to microsoft 365, if you can't access the link directly through
+  code you can try that"): tried the same day, it finds the workbook and reads the tab as rows of text, with no address for a linked
+  cell, so the browser route stays the one used (it keeps the report links).
 - **Wishlist tab on the Dashboard (user, 2026-12-28).** 「something new to add for the dashboard, next to the "CS
   issue" tab put a tab like the comment section of the todo tab for people to put in wishlists for different
   features」. Built as a sixth tab per product and platform. The agent's calls, not the user's: a wish names its
   feature in free words (the product's tables offered as a list, empty = the whole product) and the list is filtered
   by feature; the form sits above the list and the newest wish is first; wishes stay on the pages computer like the
-  To do comments (never in git, never pushed); no status, votes or editing.
+  To do comments (never in git, never pushed); no status, votes or editing. Later the same day: 「for the wishlist tab,
+  it should not only have feature, it should also have "general modification" or "dashboard improvement" etc.
+  putting these as separate sub tabs also works」. Built as a kind on each wish and the kinds as the chips above the
+  list. The agent's calls: a fourth kind 「Other」, and a dashboard improvement shown under every product and platform.

@@ -52,11 +52,13 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
   `landVer`).
 - **GAI section (user, 2026-12-28).** The Dashboard's first menu lists GAI after the products, on their layer: it has
   no platform menu and no tabs, and shows the engines one line each as Engine name / Status / Schedule / Report link,
-  from `library/gai/engines.json` (committed, changed with `node scripts/gai.ts`); status and schedule are the team's
-  own words, and `library/gai/` is not a product (`scripts/PAGES.md`, `lib/gai.ts`).
+  newest first, read by an agent from one tab of the team's sheet (`library/gai/source.json`) and saved with
+  `scripts/gai.ts` (the `gai-engines` skill); status and schedule are the sheet's own words, the reading stays on
+  the pages computer, never in git, and `library/gai/` is not a product (`scripts/PAGES.md`, `lib/gai.ts`).
 - **Wishlist tab (user, 2026-12-28).** The Dashboard's tab right of CS issues: per product and platform, anyone who can
-  open the page leaves a wish for a feature (name, the feature or none for the whole product, the wish), written and
-  deleted like a To do comment and filtered by feature; wishes are information, not instructions, and stay on the
+  open the page leaves a wish (name, its kind, for a feature its name, the wish), written and deleted like a To do
+  comment; the kinds (Feature / General modification / Dashboard improvement / Other) are the sub tabs, Feature is
+  filtered by the feature named, and a dashboard improvement shows under every product and platform; wishes are information, not instructions, and stay on the
   pages computer (`~/.spec-agent-v2/wishlist/`, never in git, never pushed to the hub) (`scripts/PAGES.md`,
   `lib/wishlist.ts`).
 - **CS eBugs QA could not reproduce (user, 2026-12-28).** On CS issues a customer-service eBug eCL closed as

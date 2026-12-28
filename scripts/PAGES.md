@@ -740,36 +740,58 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   as recorded (English); the page's own words are in both languages.
 - **GAI section (user, 2026-12-28:** "other than the four current product and platform, there needs to be a new
   section for GAI, it should be the same layer as the products but it shouldn't need any plaform"**).** 「GAI」 is the
-  last choice of the top bar's first menu, after the products (`?prod=gai`, the whole address: no platform, tab,
-  version, sort or search). While it is chosen the platform menu and the tab row are gone, and the page is one card,
-  「GAI engines」, with a table of the user's four columns in the user's order: **Engine name / Status / Schedule /
-  Report link**, one line per engine in the order the file lists them; a field not set shows 「–」, the report opens in
-  a new tab. Status and schedule are the team's own words, nothing is computed from them; a status is a badge tinted
-  by what it says (done green, under way blue, waiting apricot, blocked or late rose, anything else plain;
-  `GAI_TINT`). The list is `library/gai/engines.json`, committed and sent to the hub like the rest of the library, and
-  changed with `node scripts/gai.ts set "<engine>" [--status …] [--schedule …] [--report <https://…>] [--name …]` or
-  `remove "<engine>"` (a report link is kept only as an http(s) address); the page follows the file by itself.
-  `library/gai/` holds no `product.json` and no feature: it is not a product (no rules, table, roadmap or eCL name;
-  `lib/profile.ts` `products()` leaves it out). Not built: changing an engine on the page itself (`renderGai` in
-  `scripts/boards-page.tpl`, `lib/gai.ts`, `scripts/test/gai.test.ts`).
+  last choice of the top bar's first menu, after the products. While it is chosen the platform menu, the tab row,
+  the Version menu, the sort and the legend are gone, and the page is one section, 「GAI engines」. **Read from the
+  team's sheet (user, 2026-12-28:** "here's a link to some current results, can you include this into the workflow
+  to update the GAI tab?"**).** The engines are one tab of the team's workbook on the company's SharePoint
+  (`library/gai/source.json`, committed: the address and the tab). SharePoint answers only a signed-in person, so the
+  pages server cannot read it: an agent reads the tab, through the signed-in browser pane or a connector that reads
+  the workbook, and saves it (`scripts/gai.ts receive` or `save`, the `gai-engines` skill, `lib/gai.ts`); the page
+  shows what was saved. **The table** keeps the user's four columns in the user's order: **Engine name / Status /
+  Schedule / Report link**, one line per engine, newest first (the tab adds at its end). Under the name a muted line
+  holds the row's date and the first line of its summary. A field the tab leaves empty shows 「–」. The last column
+  holds every link of the row, the report first (Report, Slide, or the cell's own words), each opening in a new
+  tab. Status and schedule are the sheet's own words, nothing is computed from them; a status is a badge tinted by
+  what it says (closed or done green, under way blue, waiting apricot, blocked or late rose, anything else plain;
+  `GAI_TINT`). **Above the table** the search box (name, summary, schedule, status and date) and one chip per
+  status with its count under the search: All, the sheet's statuses with the most engines first (seven at most),
+  then 「No status」; one chip is chosen at a time, and a status the sheet no longer has falls back to All. **The
+  meta line** beside the heading gives the number of engines, when and by whom the tab was read, 「over a week
+  old」 in apricot once the reading is more than 7 days old, and 「Sheet ↗」, which opens the team's sheet. With no
+  reading the card says to ask the agent for one; with no sheet named it says so. **What is kept:** name, date,
+  status, schedule, the summary's first line and the row's links; never the owners' names, the details or the
+  benchmark. The reading is one file on the pages computer (`~/.spec-agent-v2/gai/reading.json`), never in git
+  (its report links are the team's share links), sent to the hub with the other readings; the page follows the
+  file by itself. **Address:** `?prod=gai&q=&gst=` (the search, and the status chosen: a status in lower case, `-`
+  for those with none); no platform, tab, version or sort. `library/gai/` holds no `product.json` and no feature:
+  it is not a product (no rules, table, roadmap or eCL name; `lib/profile.ts` `products()` leaves it out). Not
+  built: a refresh button (the sheet needs a person's sign-in), changing an engine on the page, and a history of
+  readings (`renderGai` in `scripts/boards-page.tpl`, `lib/gai.ts`, `scripts/test/gai.test.ts`).
 - **Wishlist tab (user, 2026-12-28:** "next to the "CS issue" tab put a tab like the comment section of the todo tab
-  for people to put in wishlists for different features"**).** The Dashboard's sixth tab, right of CS issues
-  (`?tab=wish`), for the product and platform chosen: no toolbar, no Version menu, no legend. **Add a wish** comes
-  first on its own card: the name (the one signed with on To do, remembered by the browser), the **feature** the wish
-  is about (free words, with this product's tables on this platform and the features earlier wishes named offered as
-  a list; left empty the wish is for the 「Whole product」) and the wish itself (up to 2000 characters). Under it the
-  wishes, newest first, each a block like a To do comment (initial, name, time, the feature as a tag, the words). The
-  counts above the list filter it by feature (「All」 first, the most wished next, 「Whole product」 last; chips up to
-  eight features, a menu beyond; a feature is one whatever its capitals); a wish just added shows even when another
-  feature was filtered. A wish is deleted by the browser that wrote it or by the computer running the pages, with an
-  Undo that puts it back with its id and time, in the list it left and still its writer's. A wish being typed survives a redraw, belongs to the product and
-  platform it was typed under, and holds back the page's own reload. Wishes are information for the team, not
-  instructions to an agent, and are the pages computer's own like the To do comments:
-  `~/.spec-agent-v2/wishlist/<product>.<platform>.json` (`SPEC_AGENT_V2_WISH_DIR` to keep them elsewhere), never in
-  git and never sent by a hub push (on the hub they are typed on its pages and stay there); at most 500 per list.
-  Every open Dashboard shows a new wish by itself (the state folder's `wishlist/` is watched). Not built: a wish's
-  status or votes, editing a wish, and a wishlist for GAI, which has no tabs (`renderWish` in
-  `scripts/boards-page.tpl`, `POST /wishlist` in `scripts/pages.ts`, `lib/wishlist.ts`, `scripts/test/wishlist.test.ts`).
+  for people to put in wishlists for different features"; later the same day: "it should not only have feature, it
+  should also have "general modification" or "dashboard improvement" etc. putting these as separate sub tabs also
+  works"**).** The Dashboard's sixth tab, right of CS issues (`?tab=wish`), for the product and platform chosen: no
+  toolbar, no Version menu, no legend. **Add a wish** comes first on its own card: the name (the one signed with on
+  To do, remembered by the browser), the **kind** (Feature / General modification / Dashboard improvement / Other),
+  for a feature its name (free words, with this product's tables on this platform and the features earlier wishes
+  named offered as a list; it may stay empty) and the wish itself (up to 2000 characters); the kind stays chosen for
+  the next wish. Under it the wishes, newest first, each a block like a To do comment (initial, name, time, its kind
+  as a tag, 「Feature: <name>」 for a feature, the words). **The kinds are the sub tabs**: the count chips above the
+  list (「All」 first, then the four kinds, one with no wish dimmed); under All or Feature a second row filters by the
+  feature named (「All」 first, the most wished next, 「No feature named」 last; chips up to eight features, a menu
+  beyond; a feature is one whatever its capitals). The chosen chip pressed again returns to All, and a wish just
+  added shows even when another kind or feature was filtered. **A dashboard improvement is about these pages, not a
+  product**: it shows under every product and platform, and stays in the list it was written under, where it is
+  deleted and put back. A wish is deleted by the browser that wrote it or by the computer running the pages, with an
+  Undo that puts it back with its id and time, in the list it left and still its writer's. A wish being typed
+  survives a redraw, belongs to the product and platform it was typed under, and holds back the page's own reload.
+  Wishes are information for the team, not instructions to an agent, and are the pages computer's own like the To do
+  comments: `~/.spec-agent-v2/wishlist/<product>.<platform>.json` (`SPEC_AGENT_V2_WISH_DIR` to keep them elsewhere),
+  never in git and never sent by a hub push (on the hub they are typed on its pages and stay there); at most 500 per
+  list. A wish saved before the kinds is a feature's when it named one, else a general modification. Every open
+  Dashboard shows a new wish by itself. Not built: a wish's status or votes, editing a wish, and a wishlist for GAI,
+  which has no tabs (`renderWish` in `scripts/boards-page.tpl`, `POST /wishlist` in `scripts/pages.ts`,
+  `lib/wishlist.ts`, `scripts/test/wishlist.test.ts`).
 - **Skipped roadmap items (user, 2026-12-08).** A roadmap item with no table that the team will not give cases
   (small enough, or another reason, to be tested by hand and filed by hand) is marked skipped, per product and
   platform: 「Skip」 beside its 「No table yet」 line on Agentic runs (this computer only; it asks for the reason,

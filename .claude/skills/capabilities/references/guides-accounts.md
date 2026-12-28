@@ -28,6 +28,7 @@ the hub's keys are in `guides.md` › *hub*.
 | AT results on the Dashboard | ReportPortal key where the suite reports there | Jenkins token, only if Jenkins asks for a sign-in |
 | Crash rates | iDelphiva connector | |
 | Weekly CS report | nothing (hand over the mail as a file) | a mail connector |
+| GAI engines | company SharePoint in the browser pane, or a connector that reads the workbook | |
 | Sending a PM question to Knowledge Center | Knowledge Center account and token | |
 | Getting the repo, pushing changes | GitHub (to push) | |
 
@@ -159,6 +160,17 @@ connector (the scripts use the eCL token; `ebug-tr-filer/references/if3_api.md` 
 - Finding nothing usually means your mailbox is not on the report's list. Have it forwarded, or hand over the mail as a
   file: then no connector is needed.
 
+## Workbook connector (GAI engines, optional)
+
+- The GAI engines sheet is a workbook on the company's SharePoint. The browser pane's sign-in is enough to read
+  it (*Sign-ins in the browser pane* below). A connector is the other route.
+- **Connect**: Claude Desktop › Customize › Connectors › Microsoft 365, and sign in. Your organization may need to
+  approve it first. Then start a new conversation.
+- **Test**: ask "Read the first row of the GAI engines tab" (`node scripts/gai.ts` prints the sheet's address). It
+  should answer with the column heads and change nothing.
+- A connector that cannot open the workbook, or gives no cell links, is not broken: the agent reads the sheet
+  through the browser pane instead.
+
 ## Knowledge Center (sending a PM question)
 
 - A dry run needs none of this.
@@ -185,6 +197,7 @@ once, and it goes on from there.
 |---|---|
 | eCL | filing on an old-ASP TR, the 「Create QA Report」 form |
 | Company OneDrive (Microsoft account) | the build in a TR's shared folder |
+| Company SharePoint (the same Microsoft account) | the GAI engines sheet (`gai-engines`) |
 | Jira | a ticket's attachments |
 | Figma | copying a board's link for a `Spec Link:` |
 

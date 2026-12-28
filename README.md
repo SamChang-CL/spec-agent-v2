@@ -475,7 +475,7 @@ of the repo. With the token copied, on a Mac:
 pbpaste | tr -d '[:space:]' > ~/.ecl_token && chmod 600 ~/.ecl_token
 ```
 
-The command that tests it, and the other accounts (AT results, crash rates, Knowledge Center), are in
+The command that tests it, and the other accounts (AT results, crash rates, GAI engines, Knowledge Center), are in
 [`guides-accounts.md`](.claude/skills/capabilities/references/guides-accounts.md).
 
 ### 7. Open the folder in your agent
@@ -527,6 +527,7 @@ For machine readiness, name a workflow or request a full setup check.
 | Run the MUI test | "Run the MUI phase for …" (only on request, never part of a full run) |
 | Review Android translations offline (`mui-strings`) | "Check this APK for missing translations and changed placeholders." |
 | Check the app against the Design | "Check this iOS build against the Design link, even without a test table." |
+| Refresh the GAI engines (`gai`) | "Update the GAI engines from the sheet." |
 | Teach it a fact | "Remember that …" or hand over notes (domain knowledge) |
 | See what it knows and is told | "Show me the knowledge page" (Settings › Rules and knowledge), or "What do you know about … on PowerDirector?" |
 | Add a standing rule | "From now on …" (every product) or "For PhotoDirector only …" (its profile) |
@@ -736,8 +737,9 @@ second start just prints the running server's address.
   the versions under way and for AT, with readers' comments; it opens on the next GM), **Agentic runs** (tested by the
   agent, waiting for AT conversion), **Regression (AT)** (converted, with their Jenkins results), **Crashes &
   known bugs** (crash rates an agent read from iDelphiva, and the eBug report as the team's weekly report counts it,
-  snapshotted every Monday at 08:00), **CS issues** and **Wishlist** (anyone who can open the page leaves a wish for a
-  feature, written and deleted like a To do comment, filtered by feature, kept on the pages computer). Under **CS issues**, **Compare releases**, select **Version / GM** to
+  snapshotted every Monday at 08:00), **CS issues** and **Wishlist** (anyone who can open the page leaves a wish: for a
+  feature, a general modification, a dashboard improvement or something else, each kind a sub tab; written and
+  deleted like a To do comment, kept on the pages computer). Under **CS issues**, **Compare releases**, select **Version / GM** to
   see a version's KPIs, critical fixes, linked issues and customer-service eBugs. The comparison shows the latest
   seven releases with separate S1 and S2 counts. **Show all** makes older versions available in the picker.
   The default KPIs require zero S1 CS eBugs and allow D+7 crash-free users to fall by up to 0.05 percentage
@@ -746,6 +748,10 @@ second start just prints the running server's address.
   any individual anonymized summaries. **Email source and coverage** shows the saved subject and totals.
   **No version specified** lists issues the team did not link to a release and shows cumulative feature requests
   through the latest week on the suggestion sheet where available.
+- **GAI**, the last choice of the first menu after the products, has no platform and no tabs: the engines the
+  team tests, newest first, with status, schedule and report link, a search box and a count per status. An agent
+  reads them from one tab of the team's sheet on SharePoint (the `gai-engines` skill, `node scripts/gai.ts`); the
+  page says when and by whom, and 「over a week old」 after 7 days.
 - Features are grouped by the **app version** the Kanban roadmap puts them in, newest first, then 「Not tested yet」.
   Only the next GM is open; the Version menu adds the next GMs. The roadmap is re-read every few hours, or now with
   `node scripts/roadmap.ts all fetch` (`--dry-run` to preview).
@@ -832,8 +838,8 @@ straight to the hub with rsync over SSH, so the hub's Dashboard is the complete 
   every start does); `node scripts/hub.ts autostart on` starts the hub at login and keeps the computer awake.
 - **Removed and read elsewhere**: a run or eBug folder its sender removed is moved to `removed/<date>/` in the hub's
   folder when eligible. Remote pushes also attempt to send eBug statuses, TR details, crash and known-bug
-  readings, release quality and saved CS data, including suggestion sheets. This applies to light and scoped
-  pushes too. See [data and sharing](.claude/skills/capabilities/references/data-and-sharing.md).
+  readings, release quality, saved CS data, including suggestion sheets, and the GAI engines' reading. This
+  applies to light and scoped pushes too. See [data and sharing](.claude/skills/capabilities/references/data-and-sharing.md).
 - `node scripts/hub.ts` shows the hub, whether it answers, and on the hub which computer sent files when.
 
 Not on the hub yet: AT and Skip marks, a way in from outside the office
@@ -884,7 +890,7 @@ has no Figma screenshot from its spec PDF; `--runs <folders>` limits the page to
 ├── at/<platform>/<product>/<feature>/  # AT conversion of a table: selection, flow, checklist, pytest code (at-conversion)
 └── library/
     ├── knowledge/            # Facts true of every CyberLink product (KC-…)
-    ├── gai/engines.json      # The Dashboard's GAI section: engine name, status, schedule, report link (gai.ts); not a product
+    ├── gai/source.json       # The sheet and tab the Dashboard's GAI section is read from (gai-engines, gai.ts); not a product
     └── <product>/            # pdr = PowerDirector, phd = PhotoDirector
         ├── product.json      # App ids per platform, ECL names, ticket prefixes, QR template, languages, roadmap sheet
         ├── profile/          # The product's own rules (preferences.md, <skill>.md, <skill>.<platform>.md;
@@ -1015,6 +1021,7 @@ current list.
 | `whats-next` | Refreshes the Dashboard's 「To do」 summary after every test on a device (run, recheck, MUI, design check, verification), Save, filing or AT conversion |
 | `crash-rate` | Crash rates from the connected iDelphiva account and open eBugs from eCL on Crashes & known bugs. CS issues shows the D+7 and D+30 readings by version and checks S1 CS eBugs and D+7 crash-free users. Hub sync can include these readings. |
 | `cs-report` | CS summary opens ticket groups by default. Browse store reviews, linked issues, CS eBugs, unassigned issues and cumulative feature requests. Hub sync can include these readings. |
+| `gai-engines` | Refreshes the Dashboard's GAI section from one tab of the team's engines sheet on SharePoint, through the signed-in browser pane or a connector: engine name, status, schedule, report link. Hub sync can include the reading. |
 | `capabilities` | [Ask anything about the repo](#what-to-ask-for), diagnose a problem, choose a workflow or check this computer. See the [guides](.claude/skills/capabilities/references/guides.md) for actions, phone setup and access. |
 | `install` | `/install`: installs the software this computer lacks (macOS and Windows), everything the repo can use on this OS or only what a named part needs; plan first, only what is missing, licences and anything with a password stay yours (`scripts/install.ts`) |
 
@@ -1122,7 +1129,7 @@ files by default. The internal helpers below are called by their owners.
 | `hub.ts [push [<product>[/<feature>]] \| on \| serve \| key [new] \| off \| address [<url>] \| pull]` | The hub: show it, send this checkout's files to it (rsync over SSH), become it, start its pages |
 | `plan-page.ts`, `results-page.ts`, `coverage-page.ts`, `design-page.ts` | Single pages, built or served alone |
 | `roadmap.ts <product\|all> fetch \| show` | Reads the Kanban roadmap into `releases.json` and each `release.json` |
-| `gai.ts [list] \| set "<engine>" [--status …] [--schedule …] [--report <url>] [--name …] \| remove "<engine>"` | The engines of the Dashboard's GAI section (`library/gai/engines.json`): name, status, schedule, report link |
+| `gai.ts [due] \| show \| receive --by <who> [--seconds <n>] \| save <grid.json> --by <who>` | The Dashboard's GAI engines, read by an agent from the team's sheet (`library/gai/source.json`): the last reading, whether it is missing or over a week old, a one-time receiver for the browser script's post, or a grid built from a connector. The reading stays in the state folder. Remote hub sync can copy it. |
 | `skip.ts [<product> <platform> "<item title>" [--note "<why>"] [--off]]` | Marks a roadmap item as skipped (no table, tested and filed by hand): listed apart on the Dashboard, left out of To do |
 | `crash.ts [due] \| <product> <platform> show \| template \| save <draft.json> --by <who>` | Check for missing or stale readings and save an iDelphiva snapshot. Remote hub sync can copy it. |
 | `cs.ts [due] \| <product> show <platform> \| keys <report> \| template <report> \| save <report> <draft.json> --by <who> \| sheet \| correct <report> <key> [--version …] [--category …] --by <who>` | Customer-support readings for the CS issues tab, including missing weekly reports, saved issue keys, draft format, saving a reading and reading the suggestion sheet. Remote hub sync can copy both. |

@@ -1,10 +1,10 @@
 // The Dashboard's 「Wishlist」 tab (user, 2026-12-28): the wishes kept on the pages computer (lib/wishlist.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addWish, allWishes, deleteWish, readWishes, wishFile } from '../lib/wishlist.ts';
+import { addWish, allWishes, deleteWish, readWishes, wishFile, WISH_KINDS } from '../lib/wishlist.ts';
 
 process.env.SPEC_AGENT_V2_WISH_DIR = mkdtempSync(join(tmpdir(), 'wish-'));
 const A = 'a'.repeat(20), B = 'b'.repeat(20);
@@ -52,4 +52,20 @@ test('what cannot be a wish is refused, and each platform keeps its own list', (
   addWish('pdr', 'android', { feature: 'x'.repeat(200), text: 'y'.repeat(3000), token: A });
   const a = allWishes().pdr.android;
   assert.deepEqual([a.length, a[0].feature.length, a[0].text.length, allWishes().pdr.ios.length], [1, 80, 2000, 1]);
+});
+
+test('a wish has a kind: a feature keeps its name, the other kinds have none, and an older wish gets one', () => {
+  const all = () => allWishes().pdr.android;
+  const d = addWish('pdr', 'android', { kind: 'dashboard', feature: 'ignored', text: 'a filter on To do', token: A });
+  assert.deepEqual([d.kind, d.feature], ['dashboard', '']);
+  assert.deepEqual([addWish('pdr', 'android', { kind: 'feature', text: 'names none', token: A }).kind, addWish('pdr', 'android', { text: 'no kind, no feature', token: A }).kind,
+    addWish('pdr', 'android', { feature: 'Reel', text: 'no kind', token: A }).kind], ['feature', 'general', 'feature']);
+  assert.throws(() => addWish('pdr', 'android', { kind: 'nonsense', text: 'x', token: A }), /kind is one of/);
+  // Undo keeps the kind
+  const gone = deleteWish('pdr', 'android', d.id, A, false);
+  assert.equal(addWish('pdr', 'android', { kind: gone.kind, text: gone.text, token: A, restore: gone }).kind, 'dashboard');
+  // a file written before the kinds
+  writeFileSync(wishFile('pdr', 'mac'), JSON.stringify({ wishes: [{ id: 'aaaaaa', at: '2026-12-28T00:00:00.000Z', by: '', feature: 'Reel', text: 'x' }, { id: 'bbbbbb', at: '2026-12-28T00:00:01.000Z', by: '', feature: '', text: 'y' }] }));
+  assert.deepEqual(allWishes().pdr.mac.map(w => w.kind), ['feature', 'general']);
+  assert.ok(all().every(w => WISH_KINDS.includes(w.kind)));
 });

@@ -80,6 +80,7 @@ underlying records. See the [release examples](../../../../scripts/test/released
 |---|---|
 | [Crash readings](../../../../scripts/lib/crash.ts) from iDelphiva | `node scripts/crash.ts due` flags missing or stale coverage by period end. Use `node scripts/crash.ts <product> <platform> show` for the period. |
 | [Support reports](../../../../scripts/cs.ts) and suggestion sheet | `node scripts/cs.ts due` lists gaps. `node scripts/cs.ts <product> show <platform>` shows saved figures. Check each source's cutoff. |
+| [GAI engines](../../../../scripts/lib/gai.ts) from the team's sheet | `node scripts/gai.ts due` says when the reading is missing or over 7 days old. `node scripts/gai.ts` shows when it was read, by whom and how many engines. |
 | [Weekly eBug report](../../../../scripts/lib/known-bugs.ts) | `node scripts/known-bugs.ts <product> <platform> --cached --json` shows the actual snapshot day. The pages server checks from Monday 08:00 Taipei and can catch up later. |
 
 Keep `--cached` for both quality and known-bug queries. Omitting it can contact eCL and replace local

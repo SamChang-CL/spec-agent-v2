@@ -23,13 +23,15 @@ state folder and falls back to `~/.casebook` when only that folder exists.
 ## Why is support data on the hub if Git ignores it?
 
 A successful remote push also attempts to send selected state, even for a light or scoped push. This includes
-eBug statuses, TR details, crash and known-bug readings, release quality, saved CS readings and suggestion
-sheets. The hub merges the newest entry per bug or TR and the newest file per snapshot. This state transfer
+eBug statuses, TR details, crash and known-bug readings, release quality, saved CS readings, suggestion
+sheets and the GAI engines' reading. The hub merges the newest entry per bug or TR and the newest file per snapshot. This state transfer
 excludes account settings, passcodes, credentials and To do discussions. A CS issue's manual overrides are
-separate records in `library/<product>/cs-corrections.json`.
+separate records in `library/<product>/cs-corrections.json`. The GAI engines' reading stays in the state
+folder (`gai/reading.json`) because its report links are the team's share links. Git holds only the
+sheet's address and tab (`library/gai/source.json`).
 
-See [sendState and mergeState](../../../../scripts/lib/hub.ts), [CS corrections](../../../../scripts/lib/cs.ts)
-and the [hub tests](../../../../scripts/test/hub.test.ts).
+See [sendState and mergeState](../../../../scripts/lib/hub.ts), [CS corrections](../../../../scripts/lib/cs.ts),
+[the GAI reading](../../../../scripts/lib/gai.ts) and the [hub tests](../../../../scripts/test/hub.test.ts).
 
 ## Who can save, comment or change settings?
 

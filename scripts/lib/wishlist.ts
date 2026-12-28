@@ -12,8 +12,13 @@ import { join } from 'node:path';
 import { LIBRARY, PLATFORMS, writeJson } from './library.ts';
 import { STATE_HOME } from './legacy-names.ts';
 
-/** `feature`: what the wish is about, in the writer's words (a feature's name, or empty for the product as a whole). */
-export type Wish = { id: string; at: string; by: string; feature: string; text: string; k?: string };
+/** What a wish is about (user, 2026-12-28: 「it should not only have feature, it should also have "general modification"
+ *  or "dashboard improvement" etc.」): a feature, a general modification, an improvement to these pages, or something else. */
+export const WISH_KINDS = ['feature', 'general', 'dashboard', 'other'] as const;
+export type WishKind = typeof WISH_KINDS[number];
+/** `feature`: for a wish about a feature, its name in the writer's words (may be empty); empty for the other kinds. */
+export type Wish = { id: string; at: string; by: string; kind: WishKind; feature: string; text: string; k?: string };
+const isKind = (v: unknown): v is WishKind => (WISH_KINDS as readonly unknown[]).includes(v);
 export const WISH_MAX = 500;
 
 const dir = () => process.env.SPEC_AGENT_V2_WISH_DIR || join(STATE_HOME, 'wishlist');
@@ -28,7 +33,8 @@ function readFile(file: string): Wish[] {
   const key = `${st.mtimeMs}|${st.size}`, was = memo.get(file);
   if (was?.key === key) return was.value;
   let value: Wish[] = [];
-  try { const j = JSON.parse(readFileSync(file, 'utf8')); if (Array.isArray(j?.wishes)) value = j.wishes.filter(isWish).map((w: any) => ({ ...w, by: String(w.by ?? ''), feature: String(w.feature ?? '') })); } catch {}
+  try { const j = JSON.parse(readFileSync(file, 'utf8')); if (Array.isArray(j?.wishes)) value = j.wishes.filter(isWish).map((w: any) => { const feature = String(w.feature ?? ''), kind: WishKind = isKind(w.kind) ? w.kind : feature.trim() ? 'feature' : 'general';   // (saved before the kinds: by whether it named a feature)
+      return { ...w, by: String(w.by ?? ''), kind, feature: kind === 'feature' ? feature : '' }; }); } catch {}
   memo.set(file, { key, value }); return value;
 }
 export const readWishes = (product: string, platform: string): Wish[] => readFile(wishFile(product, platform));
@@ -41,10 +47,12 @@ const goodToken = (t: unknown): t is string => typeof t === 'string' && /^[\w-]{
 /** The keys of the wishes just deleted, kept here (never sent to a page) so an Undo gives each back to its writer. */
 const gone = new Map<string, string>();
 /** Add a wish. `token`: the browser's own secret, kept hashed. `restore`: an undone delete puts the wish back as it was. */
-export function addWish(product: string, platform: string, body: { by?: unknown; feature?: unknown; text?: unknown; token?: unknown; restore?: any }): Wish {
+export function addWish(product: string, platform: string, body: { by?: unknown; kind?: unknown; feature?: unknown; text?: unknown; token?: unknown; restore?: any }): Wish {
   ok(product, platform);
   const all = readWishes(product, platform), words = String(body.text ?? '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 2000);
   if (!words) throw new Error('The wish is empty.');
+  if (body.kind != null && !isKind(body.kind)) throw new Error(`A wish's kind is one of ${WISH_KINDS.join(', ')}.`);
+  const feat = line(body.feature, 80), kind: WishKind = isKind(body.kind) ? body.kind : feat ? 'feature' : 'general';
   if (!goodToken(body.token)) throw new Error('This browser could not sign the wish; reload the page.');
   if (all.length >= WISH_MAX) throw new Error(`This wishlist is full (${WISH_MAX} wishes).`);
   // an id is a string and never one the list holds (2026-12-28 review: an id sent as a one-item list passed the check
@@ -53,7 +61,7 @@ export function addWish(product: string, platform: string, body: { by?: unknown;
   const back = /^[\w-]{6,40}$/.test(rid) && !all.some(w => w.id === rid) && !Number.isNaN(rat), gk = `${product}.${platform}.${rid}`;
   // an Undo pressed on the pages computer gives the wish back to the browser that wrote it, not to the one that undid it
   const w: Wish = { id: back ? rid : randomBytes(6).toString('hex'), at: new Date(back ? Math.min(rat, Date.now()) : Date.now()).toISOString(),
-    by: line(body.by, 60), feature: line(body.feature, 80), text: words, k: (back && gone.get(gk)) || keyOf(body.token) };
+    by: line(body.by, 60), kind, feature: kind === 'feature' ? feat : '', text: words, k: (back && gone.get(gk)) || keyOf(body.token) };
   if (back) gone.delete(gk);
   write(product, platform, [...all, w].sort((a, b) => a.at.localeCompare(b.at)));
   return w;

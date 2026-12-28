@@ -61,7 +61,7 @@ import { crashView } from './lib/crash.ts';
 import { eclProduct, knownBugs, refreshKnownBugs, snapshotTargets, weekDue } from './lib/known-bugs.ts';
 import { token as eclToken } from './lib/ebug-status.ts';
 import { markHotfixes, qualityStore, qualityView, refreshQuality, setTag } from './lib/quality.ts';
-import { readEngines } from './lib/gai.ts';
+import { gaiView } from './lib/gai.ts';
 import { csPlatforms, csStatus, csView, feedbackStatus, feedbackView, refreshFeedback, refreshSuggestions, setCorrection } from './lib/cs.ts';
 import { markChecked, roadmapChecked, roadmapConfig, updateRoadmap } from './lib/roadmap.ts';
 import { autoLinkAll } from './lib/roadmap-links.ts';
@@ -389,7 +389,7 @@ if (existsSync(AT_ROOT)) watch(AT_ROOT, { recursive: true }, debounce(1500, AT_R
   for (const n of names) { const [, product, feature] = n.split('/'); if (product && feature) touched.set(`${product}/${feature}`, now); }
   tell();
 }));
-const STATE_SHOWN = /^(?:(ebug-status|at-results|tr-cache|roadmap-checked)\.json|(summary|wishlist)\/|(crash|known-bugs)\/|(quality|cs)\/|(answers)\/)/;
+const STATE_SHOWN = /^(?:(ebug-status|at-results|tr-cache|roadmap-checked)\.json|(summary|wishlist|gai)\/|(crash|known-bugs)\/|(quality|cs)\/|(answers)\/)/;
 if (existsSync(STATE_HOME)) watch(STATE_HOME, { recursive: true }, (() => {
   const seen = debounce(1500, STATE_HOME, names => {
     const now = Date.now(); let any = false;
@@ -633,7 +633,7 @@ const boardsLists = () => {
 type Asking = import('node:http').IncomingMessage;
 const HUB_SAVES_NOTHING = 'The hub saves nothing. Make this change on your own computer\'s pages (node scripts/pages.ts), then send it with node scripts/hub.ts push.';
 const mayEdit = (req: Asking) => isLocal(req.socket.remoteAddress) && !hubMode.on;
-const boardsData = (req: Asking) => { const { products, summaries, wishes } = boardsLists(); return { products, gai: { engines: readEngines() }, cs: csPlatforms(), summaries, wishes, local: isLocal(req.socket.remoteAddress), edit: mayEdit(req), refreshing: [...refreshing.keys()], atRefreshing: [...atRefreshing.keys()], trPending: trPending(), live: live().length, idleMinutes: IDLE_MS / 60_000 }; };
+const boardsData = (req: Asking) => { const { products, summaries, wishes } = boardsLists(); return { products, gai: gaiView(), cs: csPlatforms(), summaries, wishes, local: isLocal(req.socket.remoteAddress), edit: mayEdit(req), refreshing: [...refreshing.keys()], atRefreshing: [...atRefreshing.keys()], trPending: trPending(), live: live().length, idleMinutes: IDLE_MS / 60_000 }; };
 // what the Dashboard starts from: the version of the list it was drawn with and the stamps of that moment
 const boardsJson = (req: Asking) => { const body = JSON.stringify(boardsData(req)); return { body, v: versionOf(body) }; };
 const loginPage = (next: string, error = '') => withShared(readFileSync(script('login-page.tpl'), 'utf8')).replace('__NEXT__', () => esc(next)).replace('__HIDE__', error ? '' : ' hidden').replace('__ERROR__', () => esc(error));

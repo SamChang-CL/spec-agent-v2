@@ -100,6 +100,7 @@ language, English or Traditional Chinese.
 | Design, Figma, AT and pages | Refresh the Dashboard's To do summary during agent wrap-up or on request | `whats-next` | `whats-next` |
 | Design, Figma, AT and pages | Crash rates from iDelphiva and the product's known bugs from eCL | `crash-rate` | `crash` |
 | Design, Figma, AT and pages | Ticket and review groups, CS issues by version, unassigned issues and CS eBug summaries | `cs-report` | `cs` |
+| Design, Figma, AT and pages | GAI engines on the Dashboard, read from the team's sheet: name, status, schedule, report link | `gai-engines` | `gai` |
 | Design, Figma, AT and pages | Read a team's AT repo into the product's AT reference; mark a table as AT and read its AT results | `at-conversion`, `scripts/at-reference.ts`, `scripts/regression.ts` | `at` |
 | Design, Figma, AT and pages | Dashboard and pages: Cases, Progress, Results, Coverage, Design, AT, Settings | `node scripts/pages.ts` | `dashboard` |
 | Design, Figma, AT and pages | Start, share on the network, and stop the page servers | `node scripts/pages.ts` | `dashboard` |
@@ -143,6 +144,7 @@ When a goal could belong to two capabilities, this is how they divide. The full 
 | Automated tests from a finished table | `at-conversion` | running the AT suite (done in the team's AT repo) |
 | Crash rates, open eBugs of a product | `crash-rate` | the eBug skills |
 | What customers reported after a release, from the weekly support report | `cs-report` | `crash-rate` (crashes and eBugs) |
+| The GAI section's engines brought up to the team's sheet | `gai-engines` | changing the sheet (the team's own), the Dashboard's layout |
 | To see tables, runs and results on this computer | `node scripts/pages.ts` | the hub |
 | One Dashboard with every computer's files | the hub (`hub.ts`) | `pages.ts --lan` (that shows one computer's pages) |
 | To send files to the hub | nothing to choose: `hub.ts push` with the repo's key | a personal key (only for looking after the hub) |
@@ -328,6 +330,15 @@ When a goal could belong to two capabilities, this is how they divide. The full 
   entries for that week. Select a version for its linked issues and CS eBugs. **No version specified** shows
   unassigned issues and cumulative feature requests through the sheet's latest week.
 
+**GAI engines** (`gai-engines`)
+- The Dashboard's GAI section shows the engines of one tab of the team's workbook on the company's SharePoint
+  (`library/gai/source.json` names it): engine name, status, schedule, report link.
+- Bring: nothing. Access: the company's SharePoint signed in in the browser pane, or a connector that can read
+  the workbook's cells (Microsoft 365).
+- Stays yours: signing in, and every change to the sheet. The agent only reads it.
+- Git excludes the reading. A remote hub push can copy it. See [data and sharing](references/data-and-sharing.md).
+- Say: "Update the GAI engines." `node scripts/gai.ts due` says when the reading is missing or over a week old.
+
 **Starting, sharing and stopping the page servers** (`node scripts/pages.ts`)
 - **Start** with `node scripts/pages.ts`. Use the address it prints, normally `http://127.0.0.1:4386/` (the Dashboard, each table under
   `/<product>/<feature>/<platform>/cases|progress|results|coverage|design|at/`; Settings under `/settings/`). With a
@@ -373,8 +384,8 @@ When a goal could belong to two capabilities, this is how they divide. The full 
 **Pages** (`node scripts/pages.ts`)
 - The Dashboard opens on 「To do」: per product and platform, an agent's summary of the tasks to plan or do now
   for the versions under way and for AT, with comments from any reader.
-- 「Wishlist」, the tab right of CS issues: any reader leaves a wish for a feature, per product and platform, and
-  filters the wishes by feature.
+- 「Wishlist」, the tab right of CS issues: any reader leaves a wish per product and platform (a feature, a
+  general modification, a dashboard improvement or other; each kind a sub tab) and filters them by kind and feature.
 - The Dashboard lists every product, platform and table; each table has Cases, Progress, Results, Coverage and Design
   tabs, and its AT pages once converted. Refreshing eBug or AT figures needs the eCL token or AT credentials.
 - **Settings** (`/settings/`): the fixed 6.25× Team seat for Claude estimates, and this browser's appearance, language, name and remembered views. **Settings › Rules and knowledge** shows

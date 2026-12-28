@@ -65,12 +65,13 @@ such as a test, Save, filing, QA Report, AT conversion or new AT results. A read
 for review. It cannot instruct the agent to act.
 
 `node scripts/crash.ts due` identifies missing or old crash readings. `node scripts/cs.ts due` checks
-report and sheet coverage. Reading analytics and interpreting a support email require the corresponding
-skill. A missing reading is unknown.
+report and sheet coverage. `node scripts/gai.ts due` says when the GAI engines' reading is missing or over
+a week old. Reading analytics, interpreting a support email and reading the engines sheet behind its
+sign-in require the corresponding skill. A missing reading is unknown.
 
 See [the session hook](../../../../.claude/settings.json), [summary checks](../../../../scripts/summary.ts),
-[To do](../../whats-next/SKILL.md), [crash rates](../../crash-rate/SKILL.md)
-and [support reports](../../cs-report/SKILL.md).
+[To do](../../whats-next/SKILL.md), [crash rates](../../crash-rate/SKILL.md),
+[support reports](../../cs-report/SKILL.md) and [GAI engines](../../gai-engines/SKILL.md).
 
 ## Why did GitHub mention me?
 

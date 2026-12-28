@@ -335,6 +335,23 @@ below). For one capability's software: `node scripts/install.ts <its id> --apply
   summaries. **Version / GM** opens linked issues and a separate CS eBug summary. **No version specified**
   lists unassigned concerns and cumulative feature requests.
 
+## gai: the Dashboard's GAI engines (`gai-engines`)
+
+- **Pick it when** you want the Dashboard's GAI section brought up to the team's engines sheet, or
+  `node scripts/gai.ts due` says its reading is missing or over a week old.
+  - A change to an engine's status, schedule or report is made in the sheet by its team, never here.
+  - How the section looks → `dashboard`.
+- **Set up once**: the company's SharePoint signed in in the desktop app's browser pane, or a connector that can
+  read the workbook's cells (`guides-accounts.md` › *Workbook connector*). `library/gai/source.json` names the
+  sheet and its tab.
+- **Use**: "Update the GAI engines." The agent opens the sheet in the browser pane, runs the script that
+  `node scripts/gai.ts receive --by "<who>"` prints in that page, and tells you how many engines were saved and
+  how many per status. With a connector it builds the tab's cells into a file and saves it with
+  `node scripts/gai.ts save <grid.json> --by "<who>"`.
+- **Kept**: engine name, date, status, schedule, the first line of the summary and the row's links. No owners'
+  names, details or benchmark. Git excludes the reading. A remote hub push can copy it to the hub. See
+  [data and sharing](data-and-sharing.md).
+
 ## dashboard: the pages (`node scripts/pages.ts`)
 
 - **Pick it when** you want to see anything: tables, a run's progress and results, coverage, the design check, AT,
