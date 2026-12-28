@@ -341,13 +341,11 @@ below). For one capability's software: `node scripts/install.ts <its id> --apply
   `node scripts/gai.ts due` says its reading is missing or over a week old.
   - A change to an engine's status, schedule or report is made in the sheet by its team, never here.
   - How the section looks → `dashboard`.
-- **Set up once**: the company's SharePoint signed in in the desktop app's browser pane, or a connector that can
-  read the workbook's cells (`guides-accounts.md` › *Workbook connector*). `library/gai/source.json` names the
-  sheet and its tab.
-- **Use**: "Update the GAI engines." The agent opens the sheet in the browser pane, runs the script that
-  `node scripts/gai.ts receive --by "<who>"` prints in that page, and tells you how many engines were saved and
-  how many per status. With a connector it builds the tab's cells into a file and saves it with
-  `node scripts/gai.ts save <grid.json> --by "<who>"`.
+- Connect Microsoft 365 MCP in the host that runs the task. It needs the original workbook named in
+  `library/gai/source.json`. See [Workbook connector](guides-accounts.md#workbook-connector-gai-engines).
+- Ask “Update the GAI engines using Microsoft 365 MCP.” The host pipes the original Excel file or the MCP
+  binary result to `node scripts/gai.ts xlsx`. Use `--dry-run` for counts without a save. The script extracts
+  cell values and hyperlink targets together. A text-only result leaves the last reading in place.
 - **Kept**: engine name, date, status, schedule, the first line of the summary and the row's links. No owners'
   names, details or benchmark. Git excludes the reading. A remote hub push can copy it to the hub. See
   [data and sharing](data-and-sharing.md).

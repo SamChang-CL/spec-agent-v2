@@ -3,9 +3,8 @@
 //   Engine name / Status / Schedule / Report link
 // The engines come from the team's own sheet (user, 2026-12-28: "here's a link to some current results, can you
 // include this into the workflow to update the GAI tab?"): one tab of a workbook on the company's SharePoint, named
-// in library/gai/source.json (committed: the address and the tab). SharePoint answers only a signed-in person, so no
-// script can read it: like the crash rates, an agent reads the tab (through the signed-in browser pane, or a
-// connector that can read the workbook) and saves it with scripts/gai.ts (the gai-engines skill); the Dashboard shows
+// in library/gai/source.json (committed: the address and the tab). A connected Microsoft 365 host retrieves the
+// original workbook and passes it to gai.ts xlsx. No Graph credentials reach the pages server. The Dashboard shows
 // what was saved, when and by whom. The reading is kept on the pages computer (~/.spec-agent-v2/gai/reading.json),
 // never in git (its report links are the team's share links), and goes to the hub with the other readings.
 //
@@ -19,7 +18,7 @@
 // empty stays empty.
 // library/gai/ holds no product.json and no feature folder: it is not a product, has no table, roadmap or eCL name.
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { STATE_HOME } from './legacy-names.ts';
@@ -112,13 +111,20 @@ export function enginesOf(grid: Grid, source: Source): Engine[] {
 }
 
 /** Check a grid and keep it as the reading. `by`: who read it (「Claude」, 「Codex」, a person's name). */
-export function saveGrid(grid: Grid, by: string, source = gaiSource()): Reading {
+export function saveGrid(grid: Grid, by: string, source = gaiSource(), options: { dryRun?: boolean; requireLinks?: boolean } = {}): Reading {
   if (!source) throw new Error('No sheet is named yet: library/gai/source.json needs "url" (https://…) and "tab".');
   const who = flat(by, 60); if (!who) throw new Error('Who read the sheet? Add --by "Claude" (or "Codex", or the person\'s name).');
   if (grid?.tab && flat(grid.tab, 80).toLowerCase() !== source.tab.toLowerCase()) throw new Error(`The grid is of the tab 「${flat(grid.tab, 80)}」, not 「${source.tab}」.`);
   const reading: Reading = { read_at: new Date().toISOString(), by: who, source, engines: enginesOf(grid, source) };
+  if (options.requireLinks && !reading.engines.some(e => e.links.length))
+    throw new Error('All report links are missing. The last reading was kept.');
+  if (options.dryRun) return reading;
   mkdirSync(dir(), { recursive: true });
-  writeFileSync(readingFile(), JSON.stringify(reading, null, 1) + '\n', { mode: 0o600 });
+  const tmp = readingFile() + '.' + randomBytes(8).toString('hex') + '.tmp';
+  try {
+    writeFileSync(tmp, JSON.stringify(reading, null, 1) + '\n', { mode: 0o600, flag: 'wx' });
+    renameSync(tmp, readingFile());
+  } finally { if (existsSync(tmp)) unlinkSync(tmp); }
   return reading;
 }
 
@@ -135,47 +141,130 @@ export function gaiView(): { source: Source | null; read_at: string; by: string;
   return { source: source ?? kept, read_at: j.read_at, by: flat(j.by, 60), stale: Date.now() - Date.parse(j.read_at) > STALE_DAYS * 86_400_000, engines };
 }
 
-/** The script an agent runs in the browser pane, on the workbook's own page while it is signed in: it asks SharePoint
- *  for the workbook as the page itself would, opens it in the page (an .xlsx is a zip of XML), takes the one tab's
- *  filled cells and links and posts them to `to`, this computer's own receiver (`receive` below). The workbook is
- *  never saved to disk and no row passes through the agent's own words. The value it returns says what it sent. */
+/** A connector can stream the original file, a Work IQ fetch_blob result, or an MCP embedded resource.
+ *  Never interpret extracted cell text as a workbook. Keep signed links, errors and base64 out of logs. */
+export async function mcpWorkbook(input: AsyncIterable<Uint8Array>): Promise<Buffer> {
+  const pieces: Uint8Array[] = [];
+  let size = 0;
+  for await (const part of input) {
+    size += part.length;
+    if (size > 90 * 1024 * 1024) throw new Error('The Microsoft 365 response exceeds 90 MiB.');
+    pieces.push(part);
+  }
+  const bytes = Buffer.concat(pieces, size);
+  if (bytes.length >= 4 && bytes.readUInt32LE(0) === 0x04034b50) return bytes;
+  const missing = 'Microsoft 365 must return the original .xlsx or the binary MCP result, not extracted rows.';
+  let message;
+  try { message = JSON.parse(bytes.toString('utf8')); } catch { throw new Error(missing); }
+  const result = message?.result ?? message, data = result?.structuredContent ?? result;
+  if (message?.error || result?.isError || (data?.statusCode != null && data.statusCode !== 200))
+    throw new Error('Microsoft 365 did not return the workbook. Check the connector and file access.');
+  // MCP resources/read returns contents, while tools/call wraps embedded resources in content.
+  const resources = Array.isArray(result?.contents) ? result.contents : Array.isArray(result?.content)
+    ? result.content.filter((c: any) => c?.type === 'resource').map((c: any) => c.resource) : [];
+  const blobs = resources.filter((r: any) => typeof r?.blob === 'string');
+  const base64 = data?.base64Content ?? (blobs.length === 1 ? blobs[0].blob : undefined);
+  if (typeof base64 !== 'string' || !base64.startsWith('UEsD') || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) throw new Error(missing);
+  const workbook = Buffer.from(base64, 'base64');
+  if (data?.sizeBytes != null && data.sizeBytes !== workbook.length) throw new Error('Incomplete workbook from Microsoft 365.');
+  return workbook;
+}
+
+/** A single reader for raw .xlsx bytes from Microsoft 365 and the signed-in page. Keep this function
+ *  self-contained: extractorJs embeds it in the browser. Only the requested worksheet is unpacked. */
+export async function workbookGrid(buf: Uint8Array, TAB: string): Promise<Grid> {
+  if (buf.length > 64 * 1024 * 1024) throw new Error('Workbook exceeds 64 MiB.');
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), td = new TextDecoder();
+  let e = buf.length - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Not an .xlsx file.');
+  // Read the ZIP directory without extracting the other sheets or their media.
+  type Entry = { method: number; size: number; off: number; raw: number };
+  const files = new Map<string, Entry>(), directory = dv.getUint32(e + 16, true);
+  const invalid = () => new Error('Incomplete or invalid .xlsx file.');
+  let p = directory;
+  for (let i = 0, n = dv.getUint16(e + 10, true); i < n; i++) {
+    if (p + 46 > e || dv.getUint32(p, true) !== 0x02014b50) throw invalid();
+    const nameLength = dv.getUint16(p + 28, true), extra = dv.getUint16(p + 30, true), comment = dv.getUint16(p + 32, true);
+    const name = td.decode(buf.subarray(p + 46, p + 46 + nameLength));
+    files.set(name, { method: dv.getUint16(p + 10, true), size: dv.getUint32(p + 20, true),
+      raw: dv.getUint32(p + 24, true), off: dv.getUint32(p + 42, true) });
+    p += 46 + nameLength + extra + comment;
+  }
+  const read = async (name: string) => {
+    const f = files.get(name);
+    if (!f) return '';
+    if (f.off + 30 > directory || dv.getUint32(f.off, true) !== 0x04034b50) throw invalid();
+    if (f.raw > 32 * 1024 * 1024 || (f.method !== 0 && f.method !== 8)) throw new Error('Unsupported or oversized workbook entry.');
+    const start = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true);
+    if (start + f.size > directory) throw invalid();
+    const data = buf.subarray(start, start + f.size);
+    if (f.method === 0) {
+      if (data.length !== f.raw) throw invalid();
+      return td.decode(data);
+    }
+    // Check the actual inflated size too. A declared entry size alone does not bound the stream.
+    const stream = new Blob([new Uint8Array(data)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    const reader = stream.getReader(), xml = new Uint8Array(f.raw);
+    let offset = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (offset + value.length > xml.length) { await reader.cancel(); throw invalid(); }
+      xml.set(value, offset);
+      offset += value.length;
+    }
+    if (offset !== xml.length) throw invalid();
+    return td.decode(xml);
+  };
+  const dec = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&amp;/g, '&');
+  const attr = (tag: string, name: string) => { const m = new RegExp('(?:^|\\s)' + name + '="([^"]*)"').exec(tag); return m ? dec(m[1]) : ''; };
+  const sheets = [...(await read('xl/workbook.xml')).matchAll(/<sheet\s[^>]*>/g)].map(m => ({ name: attr(m[0], 'name'), id: attr(m[0], 'r:id') }));
+  const sheet = sheets.find(s => s.name.trim().toLowerCase() === TAB.trim().toLowerCase());
+  if (!sheet) throw new Error('No tab named ' + TAB + '.');
+  const rels = (xml: string) => Object.fromEntries([...xml.matchAll(/<Relationship\s[^>]*>/g)].map(m => [attr(m[0], 'Id'), attr(m[0], 'Target')]));
+  const target = rels(await read('xl/_rels/workbook.xml.rels'))[sheet.id];
+  if (!target) throw new Error('The tab has no sheet file.');
+  const path = target.startsWith('/') ? target.slice(1) : 'xl/' + target, xml = await read(path);
+  const text = (x: string) => [...x.replace(/<t(?:\s[^>]*)?\/>/g, '').matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(t => t[1]).join('');
+  const shared = [...(await read('xl/sharedStrings.xml')).matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => dec(text(m[1].replace(/<rPh[\s\S]*?<\/rPh>/g, ''))));
+  const cells: Record<string, string> = {}, links: Record<string, string> = {};
+  for (const c of xml.matchAll(/<c\s([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+    const ref = attr(c[1], 'r'), t = attr(c[1], 't'), body = c[2] || '';
+    if (!ref) continue;
+    const v = /<v>([\s\S]*?)<\/v>/.exec(body)?.[1];
+    const val = t === 'inlineStr' ? dec(text(body)) : v == null ? '' : t === 's' ? shared[+v] : dec(v);
+    if (val == null) throw invalid();
+    if (val.trim()) cells[ref] = val;
+    // Read only literal URLs. Excel formulas are never evaluated.
+    const formula = /<f(?:\s[^>]*)?>([\s\S]*?)<\/f>/.exec(body)?.[1];
+    const link = formula && /^\s*=?\s*(?:_xlfn\.)?HYPERLINK\(\s*"([^"]+)"\s*[,;)]/i.exec(dec(formula));
+    if (link) links[ref] = link[1];
+  }
+  const lrel = rels(await read(path.replace(/([^/]+)$/, '_rels/$1.rels')));
+  const colNo = (a: string) => [...a].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0), colName = (n: number) => { let a = ''; for (; n > 0; n = Math.floor((n - 1) / 26)) a = String.fromCharCode(65 + (n - 1) % 26) + a; return a; };
+  for (const h of xml.matchAll(/<hyperlink\s[^>]*>/g)) {
+    const id = attr(h[0], 'r:id'), m = /^([A-Z]{1,3})(\d{1,7})(?::([A-Z]{1,3})(\d{1,7}))?$/.exec(attr(h[0], 'ref'));
+    if (!m || !id) continue;
+    if (!lrel[id]) throw invalid();
+    // a link set on a range of cells is every cell's link (at most 5000 cells of one range)
+    const c1 = colNo(m[1]), c2 = colNo(m[3] || m[1]), r1 = +m[2], r2 = +(m[4] || m[2]); let n = 0;
+    for (let r = r1; r <= r2 && n < 5000; r++) for (let c = c1; c <= c2 && n < 5000; c++, n++) links[colName(c) + r] = lrel[id];
+  }
+  return { tab: sheet.name, cells, links };
+}
+
+/** Compatibility for manual browser reads. The MCP command never starts this receiver or opens a page. */
 export function extractorJs(tab: string, to: string): string {
-  return `// Reads the tab ${JSON.stringify(tab)} of the workbook open in this page and posts its cells to this computer (scripts/gai.ts receive).
+  return `// Reads one tab of the open workbook and posts the cells to this computer (scripts/gai.ts receive).
 const TAB = ${JSON.stringify(tab)}, TO = ${JSON.stringify(to)};
 const from = new URL(location.href); from.hash = ''; from.searchParams.set('download', '1');
-const res = await fetch(from, { credentials: 'include' });
+const res = await fetch(from, { credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(45000) });
 if (!res.ok || !/spreadsheetml|octet-stream|zip/.test(res.headers.get('content-type') || '')) throw new Error('The workbook did not come back (' + res.status + ' ' + (res.headers.get('content-type') || '') + '): is this page the workbook, signed in?');
-const buf = new Uint8Array(await res.arrayBuffer()), dv = new DataView(buf.buffer), td = new TextDecoder();
-let e = buf.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
-if (e < 0) throw new Error('Not an .xlsx file.');
-const files = {}; let p = dv.getUint32(e + 16, true);
-for (let i = 0, n = dv.getUint16(e + 10, true); i < n; i++) { const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
-  files[td.decode(buf.subarray(p + 46, p + 46 + nl))] = { method: dv.getUint16(p + 10, true), size: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) }; p += 46 + nl + el + cl; }
-const read = async name => { const f = files[name]; if (!f) return ''; const s = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true), d = buf.subarray(s, s + f.size);
-  return f.method === 0 ? td.decode(d) : await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); };
-const dec = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&amp;/g, '&');
-const attr = (tag, name) => { const m = new RegExp('(?:^|\\\\s)' + name + '="([^"]*)"').exec(tag); return m ? dec(m[1]) : ''; };
-const sheets = [...(await read('xl/workbook.xml')).matchAll(/<sheet\\s[^>]*>/g)].map(m => ({ name: attr(m[0], 'name'), id: attr(m[0], 'r:id') }));
-const sheet = sheets.find(s => s.name.trim().toLowerCase() === TAB.trim().toLowerCase());
-if (!sheet) throw new Error('No tab named ' + TAB + ' (tabs: ' + sheets.map(s => s.name).join(', ') + ').');
-const rels = xml => Object.fromEntries([...xml.matchAll(/<Relationship\\s[^>]*>/g)].map(m => [attr(m[0], 'Id'), attr(m[0], 'Target')]));
-const target = rels(await read('xl/_rels/workbook.xml.rels'))[sheet.id]; if (!target) throw new Error('The tab has no sheet file.');
-const path = target.startsWith('/') ? target.slice(1) : 'xl/' + target, xml = await read(path);
-const text = x => [...x.replace(/<t(?:\\s[^>]*)?\\/>/g, '').matchAll(/<t(?:\\s[^>]*)?>([\\s\\S]*?)<\\/t>/g)].map(t => t[1]).join('');
-const shared = [...(await read('xl/sharedStrings.xml')).matchAll(/<si>([\\s\\S]*?)<\\/si>/g)].map(m => dec(text(m[1].replace(/<rPh[\\s\\S]*?<\\/rPh>/g, ''))));
-const cells = {}, links = {};
-for (const c of xml.matchAll(/<c\\s([^>]*?)(?:\\/>|>([\\s\\S]*?)<\\/c>)/g)) { const ref = attr(c[1], 'r'), t = attr(c[1], 't'), body = c[2] || '', v = (/<v>([\\s\\S]*?)<\\/v>/.exec(body) || [])[1];
-  const val = t === 's' ? shared[+v] : t === 'inlineStr' ? dec(text(body)) : v == null ? '' : dec(v); if (ref && val != null && String(val).trim() !== '') cells[ref] = String(val);
-  const f = /<f(?:\\s[^>]*)?>\\s*HYPERLINK\\(\\s*(?:"|&quot;)([\\s\\S]*?)(?:"|&quot;)\\s*[,)]/i.exec(body); if (ref && f) links[ref] = dec(f[1]); }
-const lrel = rels(await read(path.replace(/([^/]+)$/, '_rels/$1.rels')));
-const colNo = a => [...a].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0), colName = n => { let a = ''; for (; n > 0; n = Math.floor((n - 1) / 26)) a = String.fromCharCode(65 + (n - 1) % 26) + a; return a; };
-for (const h of xml.matchAll(/<hyperlink\\s[^>]*>/g)) { const id = attr(h[0], 'r:id'), m = /^([A-Z]+)(\\d+)(?::([A-Z]+)(\\d+))?$/.exec(attr(h[0], 'ref')); if (!m || !id || !lrel[id]) continue;
-  // a link set on a range of cells is every cell's link (at most 5000 cells of one range)
-  const c1 = colNo(m[1]), c2 = colNo(m[3] || m[1]), r1 = +m[2], r2 = +(m[4] || m[2]); let n = 0;
-  for (let r = r1; r <= r2 && n < 5000; r++) for (let c = c1; c <= c2 && n < 5000; c++, n++) links[colName(c) + r] = lrel[id]; }
-const body = JSON.stringify({ tab: sheet.name, cells, links });
+const grid = await (${workbookGrid.toString()})(new Uint8Array(await res.arrayBuffer()), TAB);
+const body = JSON.stringify(grid);
 await fetch(TO, { method: 'POST', mode: 'no-cors', body });
-JSON.stringify({ tab: sheet.name, cells: Object.keys(cells).length, links: Object.keys(links).length, bytes: body.length, sent_to: TO })`;
+JSON.stringify({ tab: grid.tab, cells: Object.keys(grid.cells).length, links: Object.keys(grid.links).length, bytes: body.length, sent_to: TO })`;
 }
 
 /** Wait on this computer alone for one grid posted by the browser script, save it and stop. `onReady` gets the script to

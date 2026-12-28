@@ -100,7 +100,7 @@ language, English or Traditional Chinese.
 | Design, Figma, AT and pages | Refresh the Dashboard's To do summary during agent wrap-up or on request | `whats-next` | `whats-next` |
 | Design, Figma, AT and pages | Crash rates from iDelphiva and the product's known bugs from eCL | `crash-rate` | `crash` |
 | Design, Figma, AT and pages | Ticket and review groups, CS issues by version, unassigned issues and CS eBug summaries | `cs-report` | `cs` |
-| Design, Figma, AT and pages | GAI engines on the Dashboard, read from the team's sheet: name, status, schedule, report link | `gai-engines` | `gai` |
+| Design, Figma, AT and pages | Refresh GAI engines and report links from the original Excel file using Microsoft 365 MCP | `gai-engines` | `gai` |
 | Design, Figma, AT and pages | Read a team's AT repo into the product's AT reference; mark a table as AT and read its AT results | `at-conversion`, `scripts/at-reference.ts`, `scripts/regression.ts` | `at` |
 | Design, Figma, AT and pages | Dashboard and pages: Cases, Progress, Results, Coverage, Design, AT, Settings | `node scripts/pages.ts` | `dashboard` |
 | Design, Figma, AT and pages | Start, share on the network, and stop the page servers | `node scripts/pages.ts` | `dashboard` |
@@ -333,8 +333,8 @@ When a goal could belong to two capabilities, this is how they divide. The full 
 **GAI engines** (`gai-engines`)
 - The Dashboard's GAI section shows the engines of one tab of the team's workbook on the company's SharePoint
   (`library/gai/source.json` names it): engine name, status, schedule, report link.
-- Bring: nothing. Access: the company's SharePoint signed in in the browser pane, or a connector that can read
-  the workbook's cells (Microsoft 365).
+- Use a Microsoft 365 connector that can return the original workbook. Pipe it to `node scripts/gai.ts xlsx`
+  on the pages computer. A text preview loses the hyperlinks. Add `--dry-run` to check without saving.
 - Stays yours: signing in, and every change to the sheet. The agent only reads it.
 - Git excludes the reading. A remote hub push can copy it. See [data and sharing](references/data-and-sharing.md).
 - Say: "Update the GAI engines." `node scripts/gai.ts due` says when the reading is missing or over a week old.

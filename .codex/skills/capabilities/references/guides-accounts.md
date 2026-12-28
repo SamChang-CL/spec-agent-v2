@@ -28,7 +28,7 @@ the hub's keys are in `guides.md` › *hub*.
 | AT results on the Dashboard | ReportPortal key where the suite reports there | Jenkins token, only if Jenkins asks for a sign-in |
 | Crash rates | iDelphiva connector | |
 | Weekly CS report | nothing (hand over the mail as a file) | a mail connector |
-| GAI engines | company SharePoint in the browser pane, or a connector that reads the workbook | |
+| GAI engines | Microsoft 365 MCP with access to the original SharePoint workbook | A connector with every cell and its link |
 | Sending a PM question to Knowledge Center | Knowledge Center account and token | |
 | Getting the repo, pushing changes | GitHub (to push) | |
 
@@ -160,16 +160,14 @@ connector (the scripts use the eCL token; `ebug-tr-filer/references/if3_api.md` 
 - Finding nothing usually means your mailbox is not on the report's list. Have it forwarded, or hand over the mail as a
   file: then no connector is needed.
 
-## Workbook connector (GAI engines, optional)
+## Workbook connector (GAI engines)
 
-- The GAI engines sheet is a workbook on the company's SharePoint. The browser pane's sign-in is enough to read
-  it (*Sign-ins in the browser pane* below). A connector is the other route.
-- **Connect**: Claude Desktop › Customize › Connectors › Microsoft 365, and sign in. Your organization may need to
-  approve it first. Then start a new conversation.
-- **Test**: ask "Read the first row of the GAI engines tab" (`node scripts/gai.ts` prints the sheet's address). It
-  should answer with the column heads and change nothing.
-- A connector that cannot open the workbook, or gives no cell links, is not broken: the agent reads the sheet
-  through the browser pane instead.
+- Connect Microsoft 365 in the host that runs the task. The company must allow the connector to read the
+  original SharePoint file. A connection in another host does not transfer. No separate Graph app is needed.
+- Test by piping the original file or a [Work IQ fetch_blob result](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/tool-reference#fetch_blob)
+  to `node scripts/gai.ts xlsx --dry-run`. Check the engine and report link counts. The script only reads stdin.
+- If the connector offers only text or refuses the file, leave the current reading alone. See
+  [GAI engines](../../gai-engines/SKILL.md) for the file handoff and supported inputs.
 
 ## Knowledge Center (sending a PM question)
 
@@ -197,7 +195,7 @@ once, and it goes on from there.
 |---|---|
 | eCL | filing on an old-ASP TR, the 「Create QA Report」 form |
 | Company OneDrive (Microsoft account) | the build in a TR's shared folder |
-| Company SharePoint (the same Microsoft account) | the GAI engines sheet (`gai-engines`) |
+| Company SharePoint (the same Microsoft account) | optional manual GAI browser read, only if explicitly requested |
 | Jira | a ticket's attachments |
 | Figma | copying a board's link for a `Spec Link:` |
 

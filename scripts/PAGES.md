@@ -744,10 +744,11 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   the Version menu, the sort and the legend are gone, and the page is one section, 「GAI engines」. **Read from the
   team's sheet (user, 2026-12-28:** "here's a link to some current results, can you include this into the workflow
   to update the GAI tab?"**).** The engines are one tab of the team's workbook on the company's SharePoint
-  (`library/gai/source.json`, committed: the address and the tab). SharePoint answers only a signed-in person, so the
-  pages server cannot read it: an agent reads the tab, through the signed-in browser pane or a connector that reads
-  the workbook, and saves it (`scripts/gai.ts receive` or `save`, the `gai-engines` skill, `lib/gai.ts`); the page
-  shows what was saved. **The table** keeps the user's four columns in the user's order: **Engine name / Status /
+  (`library/gai/source.json` holds the address and the tab). **Microsoft 365 MCP (2026-12-28).** The connected host
+  supplies the original workbook to `node scripts/gai.ts xlsx`. It reads the tab and hyperlink targets in memory
+  and saves the reading. An unsuccessful import leaves the last reading in place. The pages server watches the
+  file without needing its own Microsoft credentials (`gai-engines`, `lib/gai.ts`).
+  **The table** keeps the user's four columns in the user's order: **Engine name / Status /
   Schedule / Report link**, one line per engine, newest first (the tab adds at its end). Under the name a muted line
   holds the row's date and the first line of its summary. A field the tab leaves empty shows 「–」. The last column
   holds every link of the row, the report first (Report, Slide, or the cell's own words), each opening in a new
@@ -758,14 +759,31 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   then 「No status」; one chip is chosen at a time, and a status the sheet no longer has falls back to All. **The
   meta line** beside the heading gives the number of engines, when and by whom the tab was read, 「over a week
   old」 in apricot once the reading is more than 7 days old, and 「Sheet ↗」, which opens the team's sheet. With no
-  reading the card says to ask the agent for one; with no sheet named it says so. **What is kept:** name, date,
+  reading the card says to ask the agent for one; with no sheet named it says so. **The saved copy and the
+  refresh button (user, 2026-12-28:** "Server watches folder"**).** Another app that holds the Microsoft 365
+  connector saves the original .xlsx into a folder of the pages computer; `node scripts/gai.ts file "<path>"`
+  names it (`~/.spec-agent-v2/gai-file.json`: this computer only, not in git, not sent to the hub). The pages
+  server imports it by itself: shortly after it starts, every 5 minutes, and a few seconds after the copy's
+  folder changes; only when the copy is newer than the reading shown, so an older copy never replaces a newer
+  reading and a copy is imported once; the reading is signed 「Microsoft 365 (saved copy)」, and the copy is only
+  read, never moved or deleted. **The refresh button** (`#gaire`, the Kanban roadmap's refresh icon) sits right
+  of 「Sheet ↗」 in the meta line and shows only when a copy is named. It reads the **saved copy** again, not the
+  live sheet (its label and tooltip say so, with when the copy was saved), so the tab is as fresh as the last
+  save. It posts `/gai/refresh`, redraws, keeps the focus on the button and says the outcome in a toast: read (N
+  engines from the copy saved then), nothing newer (that copy is already shown), the copy is not on the pages
+  computer, no copy is set up, or 「Not read」 with the reason. Any computer that reached the page may press it,
+  the hub included, like the roadmap's refresh: it saves a reading, not the library. A copy that was refused
+  (not the engines' tab, no links, still being written) keeps the old reading, and the meta line shows 「saved
+  copy not read」 with the reason in its tooltip until a newer copy is read (`lib/gai-file.ts`, `gaiCopy` in
+  `pages.ts`, `scripts/test/gai-file.test.ts`). **What is kept:** name, date,
   status, schedule, the summary's first line and the row's links; never the owners' names, the details or the
   benchmark. The reading is one file on the pages computer (`~/.spec-agent-v2/gai/reading.json`), never in git
   (its report links are the team's share links), sent to the hub with the other readings; the page follows the
   file by itself. **Address:** `?prod=gai&q=&gst=` (the search, and the status chosen: a status in lower case, `-`
   for those with none); no platform, tab, version or sort. `library/gai/` holds no `product.json` and no feature:
   it is not a product (no rules, table, roadmap or eCL name; `lib/profile.ts` `products()` leaves it out). Not
-  built: a refresh button (the sheet needs a person's sign-in), changing an engine on the page, and a history of
+  built: a refresh of the live sheet (it needs a person's sign-in; the button reads the saved copy), changing an
+  engine on the page, and a history of
   readings (`renderGai` in `scripts/boards-page.tpl`, `lib/gai.ts`, `scripts/test/gai.test.ts`).
 - **Wishlist tab (user, 2026-12-28:** "next to the "CS issue" tab put a tab like the comment section of the todo tab
   for people to put in wishlists for different features"; later the same day: "it should not only have feature, it

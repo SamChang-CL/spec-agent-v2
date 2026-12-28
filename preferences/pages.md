@@ -54,7 +54,10 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
   no platform menu and no tabs, and shows the engines one line each as Engine name / Status / Schedule / Report link,
   newest first, read by an agent from one tab of the team's sheet (`library/gai/source.json`) and saved with
   `scripts/gai.ts` (the `gai-engines` skill); status and schedule are the sheet's own words, the reading stays on
-  the pages computer, never in git, and `library/gai/` is not a product (`scripts/PAGES.md`, `lib/gai.ts`).
+  the pages computer, never in git, and `library/gai/` is not a product; where another app saves the workbook into
+  a folder of the pages computer, the server imports that saved copy by itself when it is newer than the reading,
+  and the refresh button beside the sheet link reads the saved copy again, not the live sheet (`scripts/PAGES.md`,
+  `lib/gai.ts`, `lib/gai-file.ts`).
 - **Wishlist tab (user, 2026-12-28).** The Dashboard's tab right of CS issues: per product and platform, anyone who can
   open the page leaves a wish (name, its kind, for a feature its name, the wish), written and deleted like a To do
   comment; the kinds (Feature / General modification / Dashboard improvement / Other) are the sub tabs, Feature is

@@ -62,6 +62,7 @@ import { eclProduct, knownBugs, refreshKnownBugs, snapshotTargets, weekDue } fro
 import { token as eclToken } from './lib/ebug-status.ts';
 import { markHotfixes, qualityStore, qualityView, refreshQuality, setTag } from './lib/quality.ts';
 import { gaiView } from './lib/gai.ts';
+import { gaiFileFolder, gaiFileState, importGaiFile } from './lib/gai-file.ts';
 import { csPlatforms, csStatus, csView, feedbackStatus, feedbackView, refreshFeedback, refreshSuggestions, setCorrection } from './lib/cs.ts';
 import { markChecked, roadmapChecked, roadmapConfig, updateRoadmap } from './lib/roadmap.ts';
 import { autoLinkAll } from './lib/roadmap-links.ts';
@@ -287,6 +288,30 @@ if (!hubMode.on && !inHubFolder && hubAddress() && (hubSetting().on || hubSsh())
 // The Dashboard's reload button beside the Kanban link (user, 2026-12-03): read one product's sheet now, from any
 // computer that reached the page (the sheet is read without a sign-in); a second click joins the read under way.
 const roadmapReading = new Map<string, Promise<unknown>>();
+// The GAI engines' saved copy of the workbook (user, 2026-12-28; lib/gai-file.ts): another app with the Microsoft 365
+// connector saves the original .xlsx into a folder of this computer, and this server imports it by itself: when the
+// file changes, every 5 minutes, and when a reader presses the refresh button beside the sheet link (any computer
+// that reached the page, the hub included: it reads this computer's own file and saves a reading, not the library).
+const gaiCopy = async (why: string) => { const r = await importGaiFile({ quietRepeat: true });
+  if (r.status === 'imported') console.log(`GAI engines: ${r.reading!.engines.length} engines from the saved copy (${why})`);
+  else if (r.status === 'failed' && why !== 'timer') console.log(`GAI engines: the saved copy was not read (${r.error})`); };
+setTimeout(() => gaiCopy('start'), 8_000).unref(); setInterval(() => gaiCopy('timer'), 5 * 60_000).unref();
+{ let watched = '', ino = 0, w: import('node:fs').FSWatcher | null = null, t: NodeJS.Timeout | undefined;
+  // the folder is watched, not the file: a copy saved over the old one is often a new file under the same name.
+  // One watcher at a time: closed when the setting names another folder or the folder went, made again when the
+  // folder was deleted and created anew (another inode under the same name)
+  const drop = () => { try { w?.close(); } catch {} w = null; watched = ''; ino = 0; };
+  const follow = () => { const d = gaiFileFolder(); let now = 0; try { now = d ? statSync(d).ino : 0; } catch {}
+    if (w && (d !== watched || now !== ino)) drop();
+    if (!d || w) return;
+    try { w = watch(d, () => { clearTimeout(t); t = setTimeout(() => gaiCopy('the file changed'), 3_000); }); w.on('error', drop); watched = d; ino = now; } catch { drop(); } };
+  follow(); setInterval(follow, 60_000).unref(); }
+async function reloadGai(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) {
+  const json = (status: number, body: unknown) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
+  for await (const _ of req) { /* the request names nothing */ }
+  const r = await importGaiFile();
+  json(r.status === 'failed' ? 502 : 200, { ...boardsData(req), gaiRefreshed: { status: r.status, at: r.at ?? '' }, ...(r.status === 'failed' ? { error: r.error } : {}) });
+}
 async function reloadRoadmap(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) {
   const json = (status: number, body: unknown) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
   let raw = ''; for await (const c of req) { raw += c; if (raw.length > 1024) break; }
@@ -633,7 +658,7 @@ const boardsLists = () => {
 type Asking = import('node:http').IncomingMessage;
 const HUB_SAVES_NOTHING = 'The hub saves nothing. Make this change on your own computer\'s pages (node scripts/pages.ts), then send it with node scripts/hub.ts push.';
 const mayEdit = (req: Asking) => isLocal(req.socket.remoteAddress) && !hubMode.on;
-const boardsData = (req: Asking) => { const { products, summaries, wishes } = boardsLists(); return { products, gai: gaiView(), cs: csPlatforms(), summaries, wishes, local: isLocal(req.socket.remoteAddress), edit: mayEdit(req), refreshing: [...refreshing.keys()], atRefreshing: [...atRefreshing.keys()], trPending: trPending(), live: live().length, idleMinutes: IDLE_MS / 60_000 }; };
+const boardsData = (req: Asking) => { const { products, summaries, wishes } = boardsLists(); return { products, gai: { ...gaiView(), file: gaiFileState() }, cs: csPlatforms(), summaries, wishes, local: isLocal(req.socket.remoteAddress), edit: mayEdit(req), refreshing: [...refreshing.keys()], atRefreshing: [...atRefreshing.keys()], trPending: trPending(), live: live().length, idleMinutes: IDLE_MS / 60_000 }; };
 // what the Dashboard starts from: the version of the list it was drawn with and the stamps of that moment
 const boardsJson = (req: Asking) => { const body = JSON.stringify(boardsData(req)); return { body, v: versionOf(body) }; };
 const loginPage = (next: string, error = '') => withShared(readFileSync(script('login-page.tpl'), 'utf8')).replace('__NEXT__', () => esc(next)).replace('__HIDE__', error ? '' : ' hidden').replace('__ERROR__', () => esc(error));
@@ -919,7 +944,7 @@ const server = createServer((req, res) => {
 });
 const hand = () => handOver({ port, plans: [...plans] } satisfies Carry);
 // the Dashboard's own writes, each sent by its page as JSON (boards-page.tpl, at-page.tpl)
-const JSON_POSTS = new Set(['/regression', '/skipped', '/ebugs/refresh', '/escapes/tag', '/cs/correct', '/roadmap/refresh', '/summary/comment', '/summary/ask', '/summary/step', '/wishlist', '/at/source', '/at/refresh']);
+const JSON_POSTS = new Set(['/regression', '/skipped', '/ebugs/refresh', '/escapes/tag', '/cs/correct', '/roadmap/refresh', '/gai/refresh', '/summary/comment', '/summary/ask', '/summary/step', '/wishlist', '/at/source', '/at/refresh']);
 async function handle(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) {
   const url = req.url ?? '/', write = req.method !== 'GET' && req.method !== 'HEAD';
   const refuse = (status: number, error: string, more: object = {}) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(write ? { connection: 'close' } : {}) }); res.end(JSON.stringify({ error, ...more })); };
@@ -956,6 +981,7 @@ async function handle(req: import('node:http').IncomingMessage, res: import('nod
   if (url.startsWith('/live.json')) { const u = new URL(url, 'http://x'), pr = u.searchParams.get('prod') ?? '', pl = u.searchParams.get('plat') ?? '';
     sendText(req, res, 200, { 'content-type': 'application/json', 'cache-control': 'no-store' }, JSON.stringify(/^[a-z0-9-]+$/.test(pr) && (PLATFORMS as readonly string[]).includes(pl) ? (liveData(pr, pl, /^\d{4}W\d{2}$/.test(u.searchParams.get('week') ?? '') ? u.searchParams.get('week')! : '')) : { error: 'No such product or platform.' })); return; }
   if (url === '/roadmap/refresh' && req.method === 'POST') { await reloadRoadmap(req, res); return; }
+  if (url === '/gai/refresh' && req.method === 'POST') { await reloadGai(req, res); return; }
   if (url === '/summary/comment' && req.method === 'POST') { await summaryPost(req, res, 'comment'); return; }
   if (url === '/summary/ask' && req.method === 'POST') { await summaryPost(req, res, 'ask'); return; }
   if (url === '/summary/step' && req.method === 'POST') { await summaryPost(req, res, 'step'); return; }

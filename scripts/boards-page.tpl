@@ -301,6 +301,8 @@ h3 { margin: 0; font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.03
 /* GAI: its four columns keep their places whatever a line holds; a long schedule wraps */
 .qt.gai { margin-top: 0; table-layout: fixed; min-width: 640px } .qt.gai th:first-child { width: 44% } .qt.gai th:nth-child(2) { width: 14% } .qt.gai th:nth-child(4) { width: 20% } .qt.gai :is(tbody th, tbody td) { white-space: normal; overflow-wrap: anywhere } .qt.gai .badge { height: auto; min-height: 22px; padding-block: 2px; white-space: normal; line-height: 1.3 } .qt.gai td { vertical-align: top }
 .qt.gai .gsub { margin-top: 2px; color: var(--muted); font-size: var(--fs-sm); font-weight: 400 } .qt.gai .gsub > span { white-space: normal } .qt.gai .gl .cb-cluster { --cb-gap: 4px 12px } .gfacets { margin: 0 0 12px }
+/* the refresh button is the meta line's last thing: room for its focus ring inside the line's clipped edge */
+.gsheet { padding-right: 4px } @media (pointer: coarse) { .gsheet { padding-right: 10px } }
 .qt th:first-child, .qt td:first-child { padding-left: 0 } .qt th:last-child, .qt td:last-child { padding-right: 0 }
 .lcs { --cb-min: 320px; --cb-gap: 16px 32px; margin-top: 20px } .lc { margin: 0; min-width: 0 } .lc figcaption { color: var(--muted); font-size: var(--fs-sm) }
 .lr { display: inline-flex; gap: 2px; margin-top: 8px; padding: 2px; border-radius: var(--r-md); background: var(--sel) } .lr button { min-height: 24px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: none; color: var(--muted); font: inherit; font-size: var(--fs-xs); cursor: pointer } .lr button[aria-pressed="true"] { background: var(--panel); color: var(--ink); font-weight: 600 }
@@ -2077,12 +2079,35 @@ function renderGai() {
   const meta = [all.length ? `<span>${tx(`${num(all.length)} ${all.length === 1 ? 'engine' : 'engines'}`, `${num(all.length)} 個引擎`)}</span>` : '',
     G.read_at ? `<span>${tx(`read ${cbWhen(G.read_at)} by ${cbEsc(G.by)}`, `${cbWhen(G.read_at)} 由 ${cbEsc(G.by)} 讀取`)}</span>` : '',
     G.stale ? `<span class="cb-warn">${tx('over a week old', '已超過一週')}</span>` : '',
-    G.source ? `<a class="cb-link" href="${cbEsc(G.source.url)}" target="_blank" rel="noopener" title="${cbEsc(tx(`The team's sheet, tab ${G.source.tab}`, `團隊的試算表，「${G.source.tab}」分頁`))}">${tx('Sheet', '試算表')} ↗</a>` : ''].join('');
+    // the refresh button (user, 2026-12-28), as beside the Kanban roadmap's link: it reads again the copy of the workbook
+    // saved on the pages computer (lib/gai-file.ts), shown only where such a copy is set up
+    G.source ? `<span class="gsheet"><a class="cb-link" href="${cbEsc(G.source.url)}" target="_blank" rel="noopener" title="${cbEsc(tx(`The team's sheet, tab ${G.source.tab}`, `團隊的試算表，「${G.source.tab}」分頁`))}">${tx('Sheet', '試算表')} ↗</a>${G.file?.set ? `<button type="button" class="cb-iconbtn${GAI_READING ? ' cb-busy' : ''}" id="gaire"${GAI_READING ? ' disabled' : ''} aria-label="${cbEsc(tx('Read the saved copy of the sheet again now', '立即重新讀取已儲存的試算表'))}" title="${cbEsc(tx(`Read the saved copy of the sheet again now${G.file.at ? ` (copy saved ${cbWhen(G.file.at)})` : ''}`, `立即重新讀取已儲存的試算表${G.file.at ? `（儲存於 ${cbWhen(G.file.at)}）` : ''}`))}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg></button>` : ''}</span>` : '',
+    G.file?.error ? `<span class="cb-warn" title="${cbEsc(G.file.error)}">${tx('saved copy not read', '已儲存的試算表未讀取')}</span>` : ''].join('');
   const body = !all.length ? `<p class="cnone">${!G.source ? tx('No sheet is named yet (library/gai/source.json).', '尚未指定試算表（library/gai/source.json）。') : tx('The sheet has not been read yet. Ask the agent: 「Update the GAI engines」.', '尚未讀取試算表。請對 Agent 說：「更新 GAI 引擎」。')}</p>`
     : !shown.length ? `<p class="cnone" role="status">${tx('No engine matches.', '沒有符合的引擎。')}</p>`
     : `<div class="cb-scroll" tabindex="0" role="region" aria-label="${cbEsc(label)}"><table class="qt gai"><thead><tr><th scope="col">${tx('Engine name', '引擎名稱')}</th><th scope="col">${stLabel}</th><th scope="col">${tx('Schedule', '時程')}</th><th scope="col">${tx('Report link', '報告連結')}</th></tr></thead><tbody>${shown.map(tr).join('')}</tbody></table></div>`;
   $('list').innerHTML = `<section><div class="sec"><h2>${label}</h2><span class="meta cb-meta">${meta}</span></div>${facets}<div class="card vcard">${body}</div></section>`;
 }
+// the refresh button: the pages computer reads its saved copy of the workbook again; what came of it is said in a toast
+let GAI_READING = false;
+$('list').addEventListener('click', async e => {
+  const b = e.target.closest('#gaire'); if (!b || GAI_READING) return;
+  GAI_READING = true; b.disabled = true; b.classList.add('cb-busy');
+  let said = '';
+  try {
+    const r = await fetch('/gai/refresh', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }), j = await r.json();
+    if (j.products) D = j;
+    if (!r.ok) throw new Error(j.error ?? r.status);
+    const g = j.gaiRefreshed ?? {}, n = (j.gai?.engines ?? []).length, when = g.at ? cbWhen(g.at) : '';
+    said = g.status === 'imported' ? tx(`Read: ${num(n)} engines from the copy saved ${when}.`, `已讀取：${when} 儲存的試算表，共 ${num(n)} 個引擎。`)
+      : g.status === 'same' ? tx(`Nothing newer: the copy saved ${when} has been read already.`, `沒有更新：${when} 儲存的試算表已讀取過。`)
+      : g.status === 'older' ? tx(`Not read: the copy saved ${when} is older than the reading shown (${cbWhen(j.gai?.read_at)} by ${cbEsc(j.gai?.by ?? '')}).`, `未讀取：${when} 儲存的試算表比目前顯示的讀取（${cbWhen(j.gai?.read_at)}，${cbEsc(j.gai?.by ?? '')}）舊。`)
+      : g.status === 'missing' ? tx('The saved copy is not on the pages computer.', '提供頁面的電腦上沒有已儲存的試算表。') : tx('No saved copy is set up.', '尚未設定已儲存的試算表。');
+  } catch (err) { said = tx(`Not read: ${cbEsc(err.message)}`, `未讀取：${cbEsc(err.message)}`); }
+  // the button keeps the keyboard's place unless the reader moved on while waiting
+  const at = document.activeElement, mine = !at || at === document.body || at === b;
+  GAI_READING = false; render(); if (mine) $('gaire')?.focus(); toast(said);
+});
 // a status chip: one choice, kept in the address; a chip that would list nothing is off; the chip chosen keeps the keyboard's place
 // (the chosen chip pressed again: back to All)
 $('list').addEventListener('click', e => { const b = e.target.closest('[data-gst]'); if (!b) return;

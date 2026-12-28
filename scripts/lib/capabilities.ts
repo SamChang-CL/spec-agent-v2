@@ -26,7 +26,7 @@ export const CAPS: Capability[] = [
   { id: 'whats-next', name: 'Refresh the Dashboard\'s To do summary (whats-next)', need: ['node'] },
   { id: 'crash', name: 'Crash rates from iDelphiva, the weekly eBug report and release KPIs for S1 CS eBugs and D+7 crash-free users (crash-rate, crash.ts, known-bugs.ts, quality.ts)', need: ['node'], optional: ['ecl'] },
   { id: 'cs', name: 'CS summary with tickets expanded by default, store reviews, linked and unassigned issues, CS eBugs and cumulative suggestions (cs-report, cs.ts, quality.ts)', need: ['node'] },
-  { id: 'gai', name: 'GAI engines on the Dashboard, read from the team\'s sheet: engine name, status, schedule, report link (gai-engines, gai.ts)', need: ['node'] },
+  { id: 'gai', name: 'Refresh Dashboard GAI engines and report links from Microsoft 365 MCP workbook bytes or a saved copy the pages server imports (gai-engines, gai.ts xlsx, gai.ts file)', need: ['node'] },
   { id: 'dashboard', name: 'Page servers: Dashboard, each table\'s pages, Settings, Rules and knowledge (pages.ts)', need: ['node', 'deps'], optional: ['ecl', 'atCreds'] },
   { id: 'hub', name: 'The hub: send this computer\'s files to it, or host it (hub.ts, pages.ts --hub)', need: ['node', 'hubNamed', 'hubSend'], optional: ['hubPages'] },
   { id: 'rules', name: 'Rules and product profiles: see them, add one, add a product (AGENTS.md, preferences/, profile.ts)', need: ['node'] },
@@ -44,7 +44,7 @@ const CONFIRM: Record<string, string> = {
   figmaToken: 'the Figma REST token still works', atCreds: 'the ReportPortal / Jenkins keys still work',
   eclWeb: 'eCL is signed in in the browser pane (old-ASP TRs, the QA Report form)', onedrive: 'company OneDrive is signed in in the browser pane (builds from a TR)',
   idelphiva: 'the iDelphiva connector is connected in Claude (crash rates)', mail: 'a mail connector is connected in Claude (optional: a report can be handed over as a file)',
-  sharepoint: 'company SharePoint is signed in in the browser pane, or a connector that reads the workbook is connected (the GAI engines sheet)',
+  sharepoint: 'Microsoft 365 MCP in the task host can return the original SharePoint workbook. Test with node scripts/gai.ts xlsx --dry-run on its output',
   kc: 'Knowledge Center account, token and network (only to send a question)',
 };
 const SIGNINS: Record<string, string[]> = { 'pm-questions': ['kc'], 'run-android': ['onedrive'], 'run-ios': ['onedrive'], ebugs: ['eclWeb'], qr: ['eclWeb', 'onedrive'], crash: ['idelphiva'], cs: ['mail'], gai: ['sharepoint'] };

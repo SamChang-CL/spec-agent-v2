@@ -527,7 +527,7 @@ For machine readiness, name a workflow or request a full setup check.
 | Run the MUI test | "Run the MUI phase for …" (only on request, never part of a full run) |
 | Review Android translations offline (`mui-strings`) | "Check this APK for missing translations and changed placeholders." |
 | Check the app against the Design | "Check this iOS build against the Design link, even without a test table." |
-| Refresh the GAI engines (`gai`) | "Update the GAI engines from the sheet." |
+| Refresh the GAI engines (`gai`) | "Update the GAI engines using the original Excel file from Microsoft 365 MCP." |
 | Teach it a fact | "Remember that …" or hand over notes (domain knowledge) |
 | See what it knows and is told | "Show me the knowledge page" (Settings › Rules and knowledge), or "What do you know about … on PowerDirector?" |
 | Add a standing rule | "From now on …" (every product) or "For PhotoDirector only …" (its profile) |
@@ -749,9 +749,15 @@ second start just prints the running server's address.
   **No version specified** lists issues the team did not link to a release and shows cumulative feature requests
   through the latest week on the suggestion sheet where available.
 - **GAI**, the last choice of the first menu after the products, has no platform and no tabs: the engines the
-  team tests, newest first, with status, schedule and report link, a search box and a count per status. An agent
-  reads them from one tab of the team's sheet on SharePoint (the `gai-engines` skill, `node scripts/gai.ts`); the
-  page says when and by whom, and 「over a week old」 after 7 days.
+  team tests, newest first, with status, schedule and report link, a search box and a count per status. The
+  [GAI engines workflow](.claude/skills/gai-engines/SKILL.md) uses Microsoft 365 MCP to retrieve the original
+  SharePoint workbook. The connected host pipes the Excel bytes or the binary MCP result to
+  `node scripts/gai.ts xlsx`. The script reads the configured tab and its hyperlink targets in memory.
+  A scheduled task needs connector access in its own host and access to the local script. The pages server
+  watches the saved reading. The page shows its age and who read it, with a warning after seven days.
+  Where another app saves the workbook into a folder of the pages computer (`node scripts/gai.ts file "<path>"`
+  names it, on that computer only), the pages server imports that saved copy by itself, and the refresh button
+  beside the sheet link reads the copy again: the saved copy, not the live sheet.
 - Features are grouped by the **app version** the Kanban roadmap puts them in, newest first, then 「Not tested yet」.
   Only the next GM is open; the Version menu adds the next GMs. The roadmap is re-read every few hours, or now with
   `node scripts/roadmap.ts all fetch` (`--dry-run` to preview).
@@ -1021,7 +1027,7 @@ current list.
 | `whats-next` | Refreshes the Dashboard's 「To do」 summary after every test on a device (run, recheck, MUI, design check, verification), Save, filing or AT conversion |
 | `crash-rate` | Crash rates from the connected iDelphiva account and open eBugs from eCL on Crashes & known bugs. CS issues shows the D+7 and D+30 readings by version and checks S1 CS eBugs and D+7 crash-free users. Hub sync can include these readings. |
 | `cs-report` | CS summary opens ticket groups by default. Browse store reviews, linked issues, CS eBugs, unassigned issues and cumulative feature requests. Hub sync can include these readings. |
-| `gai-engines` | Refreshes the Dashboard's GAI section from one tab of the team's engines sheet on SharePoint, through the signed-in browser pane or a connector: engine name, status, schedule, report link. Hub sync can include the reading. |
+| `gai-engines` | Microsoft 365 MCP supplies the original SharePoint workbook. The script extracts engine names, status, schedules and report links without opening a browser or registering a Graph app. Hub sync can include the reading. |
 | `capabilities` | [Ask anything about the repo](#what-to-ask-for), diagnose a problem, choose a workflow or check this computer. See the [guides](.claude/skills/capabilities/references/guides.md) for actions, phone setup and access. |
 | `install` | `/install`: installs the software this computer lacks (macOS and Windows), everything the repo can use on this OS or only what a named part needs; plan first, only what is missing, licences and anything with a password stay yours (`scripts/install.ts`) |
 
@@ -1129,7 +1135,7 @@ files by default. The internal helpers below are called by their owners.
 | `hub.ts [push [<product>[/<feature>]] \| on \| serve \| key [new] \| off \| address [<url>] \| pull]` | The hub: show it, send this checkout's files to it (rsync over SSH), become it, start its pages |
 | `plan-page.ts`, `results-page.ts`, `coverage-page.ts`, `design-page.ts` | Single pages, built or served alone |
 | `roadmap.ts <product\|all> fetch \| show` | Reads the Kanban roadmap into `releases.json` and each `release.json` |
-| `gai.ts [due] \| show \| receive --by <who> [--seconds <n>] \| save <grid.json> --by <who>` | The Dashboard's GAI engines, read by an agent from the team's sheet (`library/gai/source.json`): the last reading, whether it is missing or over a week old, a one-time receiver for the browser script's post, or a grid built from a connector. The reading stays in the state folder. Remote hub sync can copy it. |
+| `gai.ts [due] \| show \| xlsx [--dry-run] [--by <who>] \| file ["<path>" \| --off] \| import \| receive --by <who> [--seconds <n>] \| save <grid.json> --by <who>` | Show the last reading or its age. Pipe raw workbook bytes, a Work IQ fetch_blob result or an embedded MCP file to `xlsx`. Preview with `--dry-run`. `file` names (or shows, or with `--off` forgets) the saved copy of the workbook on this computer, which the pages server imports by itself when it is newer than the reading; `import` does that by hand. Manual receiver and complete grid imports remain available. Remote hub sync can copy the reading. |
 | `skip.ts [<product> <platform> "<item title>" [--note "<why>"] [--off]]` | Marks a roadmap item as skipped (no table, tested and filed by hand): listed apart on the Dashboard, left out of To do |
 | `crash.ts [due] \| <product> <platform> show \| template \| save <draft.json> --by <who>` | Check for missing or stale readings and save an iDelphiva snapshot. Remote hub sync can copy it. |
 | `cs.ts [due] \| <product> show <platform> \| keys <report> \| template <report> \| save <report> <draft.json> --by <who> \| sheet \| correct <report> <key> [--version …] [--category …] --by <who>` | Customer-support readings for the CS issues tab, including missing weekly reports, saved issue keys, draft format, saving a reading and reading the suggestion sheet. Remote hub sync can copy both. |

@@ -806,6 +806,17 @@ belongs to no skill.
   added the connector ("I've also added a plugin to microsoft 365, if you can't access the link directly through
   code you can try that"): tried the same day, it finds the workbook and reads the tab as rows of text, with no address for a linked
   cell, so the browser route stays the one used (it keeps the report links).
+  **The saved copy and the refresh button (user, the same day).** The user asked whether the tab updates in real
+  time like the other sheets: "if so add the same refresh button next to the sheet link". It did not: the sheet
+  answers only a signed-in person, and the browser sign-in, in the user's words, "gets logged out easily".
+  OneDrive was installed, but a single shared file cannot be added as a shortcut (folders only). The Microsoft
+  365 connector in the user's other Claude app (Cowork) could save the original .xlsx into a local folder, and
+  that copy was verified to parse to the same reading as the browser route (190 engines, 168 with report links).
+  Offered the ways on, the user chose "Server watches folder": the pages server imports the saved file by itself
+  and the GAI tab has the refresh button (`lib/gai-file.ts`, `gai.ts file` / `import`, `/gai/refresh`). The
+  agent's calls, not the user's: a copy is imported only when it is newer than the reading shown; the copy's path
+  is kept per computer, outside git and the hub sync; and the button is labelled as reading the saved copy, not
+  the live sheet, because the tab is only as fresh as the last save.
 - **Wishlist tab on the Dashboard (user, 2026-12-28).** 「something new to add for the dashboard, next to the "CS
   issue" tab put a tab like the comment section of the todo tab for people to put in wishlists for different
   features」. Built as a sixth tab per product and platform. The agent's calls, not the user's: a wish names its

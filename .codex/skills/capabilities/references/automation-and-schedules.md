@@ -69,6 +69,14 @@ report and sheet coverage. `node scripts/gai.ts due` says when the GAI engines' 
 a week old. Reading analytics, interpreting a support email and reading the engines sheet behind its
 sign-in require the corresponding skill. A missing reading is unknown.
 
+The engines sheet can be read every day without anyone asking (user, 2026-12-28): a scheduled task of the Claude
+desktop app on the pages computer runs the `gai-engines` skill's browser route each morning. The task is the
+app's own (its Scheduled list), not a file of this repo. It runs while the app is open, and when the SharePoint
+sign-in in the browser pane has expired it stops and says so: sign in there and run it again.
+The route that needs no browser sign-in is a saved copy: an app that holds the Microsoft 365 connector saves the
+workbook into a folder of the pages computer (a scheduled task of that app), and the pages server imports that
+copy by itself when it is newer than the reading (`node scripts/gai.ts file "<path>"` names it once).
+
 See [the session hook](../../../../.claude/settings.json), [summary checks](../../../../scripts/summary.ts),
 [To do](../../whats-next/SKILL.md), [crash rates](../../crash-rate/SKILL.md),
 [support reports](../../cs-report/SKILL.md) and [GAI engines](../../gai-engines/SKILL.md).
