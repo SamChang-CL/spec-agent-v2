@@ -598,6 +598,14 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   a table's Open questions sit on Cases above the table with answer boxes, applied as rulings (`SKILL.md` step 4,
   Question answers). PM questions show their local Knowledge Center delivery state or verified question number
   here (2026-12-22). A page load or Save never sends a question to Knowledge Center.
+  **Anyone who has the page open may save an answer (user, 2026-12-28)**, from another computer and on the hub; the
+  table's Save stays with the computer running the server. A saved answer is read as text with an **Edit** button
+  (the box returns with Cancel; saved empty, the answer is removed; an applied answer that is changed is open again).
+  An edit started from an answer somebody else has changed since is not written: the page says so and keeps the text.
+  On the hub an answer goes to the hub's state folder (`answers/<product>/<feature>.json`), never into the pushed
+  `library/`; every reader merges the two by the time saved (`lib/questions.ts`), and working computers fetch the
+  hub's from `GET /__answers` (`lib/hub.ts` fetchHubAnswers). A hub with a passcode does not give them to a computer
+  that has not signed in.
   Open pages update only when what they show changed (user, 2026-11-05): Progress, Results, Coverage and
   Design redraw in place, patching only what differs; Cases offers a Reload button (`scripts/pages.ts` header).
   **The server starts again by itself (user, 2026-12-18).** A running server holds `pages.ts` and every lib file it
@@ -666,7 +674,8 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   **A computer marks itself** (`hub.ts on`: its own `settings.json`, a passcode only if its owner chose one; nothing in git can make a
   hub); **where the hub is, is committed** (`hub.json`: address, SSH account, folder; never a passcode or key).
   `hub.ts serve` runs `pages.ts --hub` from the folder: `--lan` (with that passcode, if any) on the address's port, and
-  table saves are refused there. The hub stores its own To do comments, requests and step marks. A plain `pages.ts` on the same
+  table saves are refused there. The hub stores its own To do comments, requests and step marks, and the answers
+  readers save to Open questions (Live pages, above). A plain `pages.ts` on the same
   computer stays that checkout's own server on the next port.
   **One start for both, and while a run is going (user, 2026-12-17).** `node scripts/pages.ts --hub` from a working
   checkout on the hub computer keeps that checkout's own pages and starts the hub's beside them (`hub.ts on
@@ -740,3 +749,76 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   leaves it out:** it is not in a card's 「Roadmap items without a table」 figure nor in the facts' `uncovered_items`
   (`skipped_items` names them, so the writer knows not to write a step for them), and marking one makes a summary
   that counted it out of date (「1 roadmap item marked skipped」).
+
+## Audit fixes of 2026-12-28
+
+Standing behaviour set by the pages audit the user asked to have fixed in full (2026-12-28). One rule per line; the
+code named in each is where it lives.
+
+- Coverage keeps its built page while the feature's stamp is unchanged, however old (2026-12-28; it was rebuilt after
+  30 s); on its own with --serve, with no stamp, it rebuilds when the copy is over 30 s old. One build runs at a time
+  beside the page process, shared by every request for the same stamp, so board images are served during a build.
+- The page data carries only the first 400 unmatched taps (`unmatched`, without window size and time) and their count
+  in `unmatched_total` (2026-12-28); the Taps matched tile counts from the total.
+- On Coverage an element's `data-al` names the string its aria-label takes in the reader's language (2026-12-28).
+- **Progress carries only the current run's rows (2026-12-28).** Served, the cases of every round that is not current
+  come as id, result and why Blocked only; a segment's rows are fetched when it is opened, picked at the top or
+  reached by a case link (`segment.json?phase=&seg=`, `plan-page.ts` `slim`), and again only when they changed. The
+  static `plan.html` keeps every row inline.
+- **Progress asks again by itself only while a run is going (2026-12-28).** Every 10 seconds while the newest run
+  activity (recorded steps and the transcript messages counted for the run) is under 15 minutes old, once a minute
+  while the current run still has cases to run, otherwise not at all; a change of the files still arrives at once by
+  the stamp (`plan-page.tpl`, the live part).
+- **Results: screenshots and the viewer (2026-12-28).** A case's screenshots are one row of 220 px small copies (180
+  px on a phone) that scrolls sideways; a press opens the viewer, a modal `<dialog>` over the whole window, dark in
+  both themes: ← → step through the case's screenshots, Esc or a click beside the picture closes it, and focus goes
+  back to the thumbnail of the screenshot last shown. The rules had been dropped by mistake on 2026-11-25.
+- **Results: a redraw keeps keyboard focus (2026-12-28).** A result chip changes in place and only the list is
+  redrawn; any redraw (a filter, new results, the language) puts focus back on the same chip or the same control of
+  the same case's card; search redraws 120 ms after the last key; the names a screen reader reads for the filters, the
+  search field and the viewer follow the page's language.
+- **Cases keeps the control in use (2026-12-28).** An edit, a filter chip and Keep / Delete change only what they
+  touch (`chipCounts` and the row itself in `templates/table.html`): the filter bar is never rebuilt on a cell's blur,
+  a pressed chip or Keep / Delete button keeps the keyboard focus (a row the filters now hide hands it to the next
+  row's button), and the search box redraws the list 120 ms after the last key.
+- **Cases footer height (2026-12-28).** The fixed footer's measured height is the CSS variable `--foot`; the sheet's
+  scroll box, the page's bottom padding and the toast are sized from it, and under 600px the three buttons share one
+  row. ID and Decision stay sticky at every width (user, 2026-11-06).
+- The static cases.html's own English / 中文 switch sits beside the title and uses the page tokens (no fixed white);
+  text on an accent or status fill is `var(--on-accent)`.
+- A tab that cannot open (no run plan yet, or a page that failed to start) is a greyed name that takes keyboard focus
+  and shows its reason as text of the bar on hover, focus and tap, in English and 中文 and in plain words; file names,
+  flags and a failed start's error go to the server's log, never to a hover title (2026-12-28).
+- On the hub no mark kept in the library is saved, from the hub's own computer either: AT mark, Not AT-capable,
+  Confirm AT, Skip, Link job, a CS issue's version and category, and the escaped bugs' tags are refused with 「The hub
+  saves nothing」, and the pages are told so (`edit` in boards.json, `local` in the AT pages' data, `can_set` in
+  quality.json); `local` alone still means the pages computer, which may delete any To do comment (2026-12-28).
+- Every request that is not a GET or HEAD is refused when it comes from a page of another site (Sec-Fetch-Site other
+  than same-origin, or an Origin whose host is not the Host asked; `crossSite` in lib/local.ts), on the pages server
+  and on review.ts and design-page.ts alone; requests with neither header (curl, scripts, agents) pass as before. The
+  Dashboard's POST routes and a table's Save are taken as application/json only (415 otherwise); a new POST route is
+  added to JSON_POSTS in pages.ts and its page sends that header. A run plan is handed to a running server (GET
+  /__hub?feature=…) only with the x-spec-agent-v2-hand-over header (2026-12-28).
+- A page told it cannot save (the hub, another computer) is told so in all three places its data comes from: the page,
+  data.json and the in-place update's data (__check?data=1) (2026-12-28).
+- Once a sign-in has ended, background requests answer 401 as JSON ({error, signin:true}); the Dashboard then shows
+  「Signed out · Sign in again / 已登出 · 重新登入」 in its top bar, which opens the sign-in in a new tab so typed text is kept
+  (2026-12-28).
+- A page's process that sends nothing for 120 s, stops before its answer is whole, or does not start within 60 s is an
+  error for the request (one retry for a page load), never a wait without end; a page answering a request is not
+  stopped to make room for another; page processes start with Node's compile cache
+  (node_modules/.cache/spec-agent-v2-compile) (2026-12-28).
+- /quality.json is built once per product and platform for everyone and kept until the quality, dash or crash stamp
+  moves, a minute at most; `can_set` is added per request (2026-12-28).
+- Text on an accent or status fill (2026-12-28): a rule that puts text on a token background (`--accent`, a status or
+  verdict colour, `--new` / `--rem` / `--edit`) writes `color: var(--on-accent, #fff)`, never `#fff`; `--on-accent` is
+  defined in `scripts/page-shared.css.tpl` (white in the light palette, the dark page background `#111a1b` in both
+  dark blocks, 4.5:1 or more (AA) on every dark fill), and a page with a palette of its own (the QA Report page)
+  defines its own. White stays only on fixed dark backgrounds.
+- The scope button, like the decisions button, saves only when the page can (`canSave`: served live and `save` not
+  false); on the hub and from another computer it copies the DESIGN SCOPE block instead, and the page's `save` flag is
+  kept when its data is updated in place (2026-12-28).
+- Every page sets `document.documentElement.lang` (`zh-Hant` / `en`) when the language changes, and the aria-labels of
+  unlabelled menus follow the language; Design and the sign-in page do so since 2026-12-28.
+- Coverage's unmatched-taps list ends with 「The first 400 of N are listed.」 when the page carries fewer than the
+  total.

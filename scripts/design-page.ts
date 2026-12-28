@@ -41,7 +41,7 @@ import { createServer } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { join, relative } from 'node:path';
 import { readRecords } from './lib/csv.ts';
-import { isLocal } from './lib/local.ts';
+import { crossSite, isLocal } from './lib/local.ts';
 import { thumbnail } from './lib/thumbs.ts';
 import { sendFile } from './lib/send-file.ts';
 import { designEbugs, uiFromRuns } from './lib/design-ebugs.ts';
@@ -207,6 +207,8 @@ if (serve) {
         const local = isLocal(req.socket.remoteAddress);
         const json = (code: number, o: unknown) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
         if (!local) { json(403, { error: 'Save works only on the computer running the page.' }); return; }
+        // nor for a page of another site (2026-12-28; lib/local.ts › crossSite): the block is plain text, which any page can send
+        if (crossSite(req)) { json(403, { error: 'This request came from another site. Use the page itself.' }); return; }
         const chunks: Buffer[] = [];
         req.on('data', c => chunks.push(c)).on('end', () => {
           // a block sent from a feature a design home serves is the home's (its header names the feature shown)

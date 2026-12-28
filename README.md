@@ -757,7 +757,7 @@ second start just prints the running server's address.
 
 | Tab | What it shows |
 | --- | --- |
-| **Cases** | The review page: every row, its change, the open and settled questions, **+ Add case** (describe it in your words). Save works only on the computer running the server. |
+| **Cases** | The review page: every row, its change, the open and settled questions, **+ Add case** (describe it in your words). Save works only on the computer running the server; anyone who has the page open can save an answer to a question, and change a saved one with **Edit**. |
 | **Progress** | The run plan: phases, segments, every case, time and token use, live during a run. |
 | **Results** | Each run case by case: what happened, screenshots (arrow keys step through), linked eBugs. Filter by result, segment or disposition. |
 | **Coverage** | Figma boards with every control and arrow marked, and tap screenshots as proof. `…/coverage/#case=TC-012` opens one case. |
@@ -822,7 +822,11 @@ straight to the hub with rsync over SSH, so the hub's Dashboard is the complete 
   changed): without them a page that needs one does not start.
   `node scripts/hub.ts serve` starts the hub's pages from that folder: shared on the network (no passcode unless one is set),
   on the address's port, following `origin/main` for its code every 5 minutes. Save table edits in the working
-  checkout and push them. The hub keeps its own To do comments, step marks and requests for an update.
+  checkout and push them. The hub keeps its own To do comments, step marks and requests for an update. Answers to a
+  table's questions can be saved on the hub by anyone: it keeps them in its own state folder, the working computers
+  read them back from its pages (at each `hub.ts push` and when `scripts/questions.ts` is run), and they enter
+  `question-answers.json` where the agent applies them. A hub that asks for a passcode does not hand them to the
+  other computers yet: `hub.ts push` says so, and those answers are then read on the hub's own page.
   `node scripts/pages.ts --hub` starts this checkout's own pages and the hub's in one go (`hub.ts on --with-pages`:
   every start does); `node scripts/hub.ts autostart on` starts the hub at login and keeps the computer awake.
 - **Removed and read elsewhere**: a run or eBug folder its sender removed is moved to `removed/<date>/` in the hub's
@@ -1164,7 +1168,7 @@ files by default. The internal helpers below are called by their owners.
 - Before changing a page, read [`scripts/PAGES.md`](scripts/PAGES.md).
 - Never edit an approved `cases.csv` by hand; go through a draft and the review page.
 - Keep spec files only under `library/<product>/<feature>/specs/`.
-- People who forked the repo are told of changes by GitHub: every weekday at 08:00 Taipei, when `main` changed, the *Fork digest*
+- People who forked the repo are told of changes by GitHub: every weekday at 08:00 Taipei (GitHub starts scheduled runs late when it is busy, so it can come later), when `main` changed, the *Fork digest*
   workflow ([`.github/workflows/fork-digest.yml`](.github/workflows/fork-digest.yml)) comments on one pinned issue
   with the new commits and an @mention of every fork's owner. To stop the mail, unsubscribe from that issue.
 

@@ -26,7 +26,7 @@
 //   node scripts/hub.ts pull [--quiet]          fast-forward this checkout's code to origin/main (the hub's server does it)
 import { ROOT, arg } from './lib/library.ts';
 import { DEFAULT_PORT, PUSH_KEY, SYNCED, freeSpace, hubAddress, hubFile, hubFolder, hubPort, hubSetting, hubSsh, installPushKey, isOwnAddress, lastPull, newPushKey, pushKeyInstalled, pushKeyPrint, lastPush, mergeState, ownAddress, pullLine, pullOnce, pushLine, pushMarks, pushOnce,
-  recordPull, recordPush, setHub, setupHubFolder, hubPackages, size, tidy, writeHubAddress } from './lib/hub.ts';
+  recordPull, recordPush, setHub, fetchHubAnswers, setupHubFolder, hubPackages, size, tidy, writeHubAddress } from './lib/hub.ts';
 import { settingsFile } from './lib/settings.ts';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { supervise, supervised } from './lib/supervise.ts';
@@ -121,6 +121,8 @@ if (!cmd) {
   const p = pushOnce({ scope: run ? undefined : value, run, tier: has('--light') ? 'light' : 'full', dryRun, check: !quiet, progress: !quiet && !!process.stderr.isTTY });
   const before = lastPush(), what = `${run ?? value ?? 'everything'}${has('--light') ? ' (light)' : ''}`;
   if (!dryRun && !p.busy) recordPush(p, what);
+  // and the one thing read back: the answers readers saved on the hub's pages (lib/hub.ts fetchHubAnswers)
+  if (!dryRun && !run) { const got = await fetchHubAnswers(); if (!got.ok && !quiet) console.log(`Hub: answers saved on its pages were not fetched (${got.why}).`); }
   // in the background a failure is said once, not at every recorded case
   if (!quiet || (!p.ok && !p.busy && before?.line !== pushLine(p))) console.log(`Hub: ${pushLine(p)}`);
   if (!p.ok && !quiet) process.exit(1);

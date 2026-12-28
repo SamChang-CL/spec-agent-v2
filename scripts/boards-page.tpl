@@ -570,7 +570,7 @@ footer { color: var(--muted); font-size: var(--fs-sm); margin-top: 24px }
 </style>
 </head>
 <body>
-<nav class="cb-tabs" aria-label="Spec Agent v2"><a class="cb-brand" id="brand" href="/?tab=next"><b>Spec Agent v2</b></a><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="prods"></select></span><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="plats"></select></span><span class="cb-note">__NOTE__</span><a class="cb-set" href="/settings/" data-en="Settings" data-zh="設定">Settings</a><span class="cb-lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="zh">中文</button></span></nav>
+<nav class="cb-tabs" aria-label="Spec Agent v2"><a class="cb-brand" id="brand" href="/?tab=next"><b>Spec Agent v2</b></a><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="prods"></select></span><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="plats"></select></span><button type="button" class="cb-upd" id="signin" hidden data-en="Signed out · Sign in again" data-zh="已登出 · 重新登入">Signed out · Sign in again</button><span class="cb-note">__NOTE__</span><a class="cb-set" href="/settings/" data-en="Settings" data-zh="設定">Settings</a><span class="cb-lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="zh">中文</button></span></nav>
 <div class="nav2"><div class="tabs" id="tabs" role="tablist"></div></div>
 <h1 id="t"></h1>
 <div class="bar"><input id="q" type="search" autocomplete="off"><select id="fver"></select><select id="sort"></select></div>
@@ -587,6 +587,14 @@ let D = __DATA__;
 const LIVE0 = __LIVE__; let D_V = LIVE0.v;
 let L = 'en'; try { if (localStorage.getItem('spec-agent-v2-lang') === 'zh') L = 'zh'; } catch (e) {}
 const $ = id => document.getElementById(id), tx = (en, zh) => L === 'zh' ? zh : en;
+// `D.local`: this page is open on the pages computer. `D.edit`: the marks kept in the library (AT, Skip, Link job, a CS
+// issue's version and category) may be set from here: the pages computer, and never the hub (2026-12-28).
+// A sign-in that ended (the passcode changed, or 30 days passed; 2026-12-28): every request then answers 401, the page
+// stopped updating without a word and a button press ended in an error. A 401 shows 「Sign in again」 in the top bar,
+// which opens the sign-in in a new tab, so a comment being typed here is kept; the next answer that is not a 401
+// takes the button away again.
+{ const ask = window.fetch.bind(window); window.fetch = async (...a) => { const r = await ask(...a); $('signin').hidden = r.status !== 401; return r; }; }
+$('signin').onclick = () => window.open('/', '_blank');
 const PAGES = [['cases', 'Cases', '案例'], ['progress', 'Progress', '進度'], ['results', 'Results', '結果'], ['coverage', 'Coverage', '覆蓋率'], ['design', 'Design', '設計比對']];
 // Products and platforms the Dashboard offers (user, 2026-11-26), in this order; one without a table yet shows dimmed.
 const CATALOG = [['pdr', 'PowerDirector'], ['phd', 'PhotoDirector'], ['promeo', 'Promeo'], ['myedit-web', 'MyEdit Web']], PLATS = ['pc', 'mac', 'android', 'ios'];
@@ -650,11 +658,11 @@ const converted = p => !!(p.conversion && p.version), awaiting = p => converted(
 const atHref = (f, p) => `/${f.id}/${p.platform}/at/`;
 function atMenu(f, p) {
   if (awaiting(p)) { const c = p.conversion, tip = tx(`Converted ${c.made} (${c.priorities.join(' + ')}): ${c.steps} steps, ${c.cases.in_steps} cases. Confirm once the checklist is accepted: the table moves to Regression (AT).`, `${c.made} 已轉換（${c.priorities.join(' + ')}）：${c.steps} 個步驟、${c.cases.in_steps} 個案例。清單確認後按下：表格會移到「回歸測試（AT）」。`);
-    return D.local ? `<button type="button" class="atb atconfirm" data-f="${cbEsc(f.id)}" data-p="${p.platform}" data-t="${cbEsc(`${f.title} · ${platName(p.platform)}`)}" title="${cbEsc(tip)}">${tx('Confirm AT', '確認 AT')}</button>`
+    return D.edit ? `<button type="button" class="atb atconfirm" data-f="${cbEsc(f.id)}" data-p="${p.platform}" data-t="${cbEsc(`${f.title} · ${platName(p.platform)}`)}" title="${cbEsc(tip)}">${tx('Confirm AT', '確認 AT')}</button>`
       : `<a href="${atHref(f, p)}" title="${cbEsc(tip)}">${tx('To confirm', '待確認')}</a>`; }
   const st = atState(p), tip = p.at ? [st === 'na' ? tx(`Marked not AT-capable on ${p.at.since}`, `${p.at.since} 標為無法轉 AT`) : tx(`In regression (AT) since ${p.at.since}`, `${p.at.since} 起納入回歸（AT）`), p.at.note].filter(Boolean).join('\n') : tx('Waiting for its conversion to AT', '待轉成 AT');
   const named = st === 'at' ? tx(`In AT since ${md(p.at.since)}`, `${md(p.at.since)} 起已轉 AT`) : AT_NAMES()[st];
-  if (!D.local) return `<span class="${st === 'na' ? '' : 'no'}" title="${cbEsc(tip)}">${named}</span>`;
+  if (!D.edit) return `<span class="${st === 'na' ? '' : 'no'}" title="${cbEsc(tip)}">${named}</span>`;
   const opts = [['', tx('Waiting', '待轉')], ['at', tx('Mark as AT', '標為已轉 AT')], ['na', tx('Not AT-capable', '無法轉 AT')]];
   return `<select class="atsel${st === 'na' ? ' na' : ''}" data-f="${cbEsc(f.id)}" data-p="${p.platform}" data-t="${cbEsc(`${f.title} · ${platName(p.platform)}`)}" aria-label="${cbEsc(tx(`AT state of ${f.title}`, `${f.title} 的 AT 狀態`))}" title="${cbEsc(tip)}">${opts.map(([v, l]) => `<option value="${v}"${v === st ? ' selected' : ''}>${st === 'at' && v === 'at' ? named : l}</option>`).join('')}</select>`;
 }
@@ -709,7 +717,7 @@ function atSubLine(f, p) {
   const folder = p.at_job?.folder ? `<span title="${cbEsc(r?.allure ? tx(`Its tests are the sub-suite ${p.at_job.folder} of ${suiteName ?? 'the suite'}${own}`, `其測試為 ${suiteName ?? '套件'} 的子套件 ${p.at_job.folder}${own}`) : tx(`Its tests are the folder tests/${p.at_job.folder} of ${suiteName ?? 'the suite'}`, `其測試為 ${suiteName ?? '套件'} 的 tests/${p.at_job.folder} 資料夾`))}">${cbEsc(suiteName ?? '')} › ${cbEsc(p.at_job.folder)}</span>` : '';
   const ran = when ? `<span>${tx('ran', '執行於')} ${cbEsc(when)}</span>` : '';
   // the AT mark and its date are one item: the menu (or, on a shared page, its text) says 「In AT since 12-04」
-  const mark = D.local || p.at ? atMenu(f, p) : '';
+  const mark = D.edit || p.at ? atMenu(f, p) : '';
   // the converted checklist (opens the table's AT pages), and whether it still waits for its confirmation
   const c = p.conversion, list = c ? `<a href="${atHref(f, p)}" title="${cbEsc(tx(`The AT checklist converted ${c.made} from table v${c.table_version} (${c.priorities.join(' + ')}): ${c.cases.in_steps} of ${c.cases.chosen} chosen cases`, `${c.made} 由表格 v${c.table_version} 轉換的 AT 清單（${c.priorities.join(' + ')}）：選取 ${c.cases.chosen} 個案例中的 ${c.cases.in_steps} 個`))}">${tx(`Checklist · ${num(c.steps)} steps`, `清單 · ${num(c.steps)} 個步驟`)}</a>` : '';
   // its AT results page (user, 2026-12-04: the Dashboard had no way to it): the latest launch test by test
@@ -725,7 +733,7 @@ function atLine(f, p) {
   const bugs = bugsCell(p.at_bugs);
   const report = r ? reportLink(r)
     : p.at_job ? `<a class="x" href="${cbEsc(p.at_job.url || '#')}" target="_blank" rel="noopener" title="${cbEsc(p.at_error || tx('Not read yet: Refresh AT', '尚未讀取：請按「更新 AT」'))}">${p.at_error ? tx('Not read', '讀取失敗') : tx('Not read yet', '尚未讀取')} ↗</a>`
-    : D.local ? `<button type="button" class="atb quiet" data-link="1" data-f="${cbEsc(f.id)}" data-p="${p.platform}" data-t="${cbEsc(`${f.title} · ${platName(p.platform)}`)}" title="${cbEsc(tx('Not in the latest suite launch yet: it links by itself once its tests folder runs. Click to link it by hand.', '尚未出現在最新一次套件執行中：其測試資料夾執行後會自動連結。按一下可手動連結。'))}">${tx('Link AT results', '連結 AT 結果')}</button>` : `<span class="no">${tx('Not run yet', '尚未執行')}</span>`;
+    : D.edit ? `<button type="button" class="atb quiet" data-link="1" data-f="${cbEsc(f.id)}" data-p="${p.platform}" data-t="${cbEsc(`${f.title} · ${platName(p.platform)}`)}" title="${cbEsc(tx('Not in the latest suite launch yet: it links by itself once its tests folder runs. Click to link it by hand.', '尚未出現在最新一次套件執行中：其測試資料夾執行後會自動連結。按一下可手動連結。'))}">${tx('Link AT results', '連結 AT 結果')}</button>` : `<span class="no">${tx('Not run yet', '尚未執行')}</span>`;
   return line([fig(r?.total), fig(r?.pass, 'pp'), failFig, fig(r?.blocked, 'pb'), fig(r?.skip, 'ps'), bugs, report]);
 }
 function atTotalLine(list) {
@@ -820,7 +828,7 @@ const metaLine = (badge, facts, tag = 'small', cls = '') => `<${tag} class="cb-m
 // A roadmap item the team skips (user, 2026-12-08; lib/skipped.ts): no table and no cases, tested by hand and filed by
 // hand. 「Skip」 on an item with no table (this computer only) asks for the reason, moves the item under the others of its
 // version as 「Skipped」 and takes it out of the To do figures; 「List again」 undoes it. Each platform is its own.
-const skipBtn = (it, on) => D.local ? `<button type="button" class="atb undo" data-skip="${on ? 1 : 0}" data-title="${cbEsc(it.title)}" data-note="${cbEsc(it.skip?.note ?? '')}" title="${cbEsc(on ? tx('No table for this item: it is tested by hand and its bugs are filed by hand. It leaves the To do summary.', '此項目不建立表格：手動測試、手動開單，並從待辦事項摘要中移除。') : tx('List this item again as waiting for a table', '重新列為待建立表格'))}">${on ? tx('Skip', '略過') : tx('List again', '重新列入')}</button>` : '';
+const skipBtn = (it, on) => D.edit ? `<button type="button" class="atb undo" data-skip="${on ? 1 : 0}" data-title="${cbEsc(it.title)}" data-note="${cbEsc(it.skip?.note ?? '')}" title="${cbEsc(on ? tx('No table for this item: it is tested by hand and its bugs are filed by hand. It leaves the To do summary.', '此項目不建立表格：手動測試、手動開單，並從待辦事項摘要中移除。') : tx('List this item again as waiting for a table', '重新列為待建立表格'))}">${on ? tx('Skip', '略過') : tx('List again', '重新列入')}</button>` : '';
 const itemLine = it => { const sk = it.skip, facts = [tx('Roadmap', '路線圖'), /^\d+$/.test(it.priority ?? '') ? `P${cbEsc(it.priority)}` : '', cbEsc(it.category)];
   const sub = sk ? metaLine(`<span class="badge">${tx('Skipped', '略過')}</span>`, [tx('Tested by hand', '手動測試'), ...facts, tx(`since ${md(sk.since)}`, `${md(sk.since)} 起`), cbEsc(sk.note ?? '')]) : metaLine(`<span class="badge">${tx('No table yet', '尚無表格')}</span>`, facts);
   return `<div class="feat road${sk ? ' skip' : ''}"><div class="name"><b>${cbEsc(it.title)}</b><div class="roadsub">${sub}${skipBtn(it, !sk)}</div></div>${line(Array(COLS().length).fill(dash))}</div>`; };
@@ -1006,7 +1014,7 @@ function renderNext(prodName, nTables) {
   toUrl();
   if (!S) { NEXT_KEY = ''; $('list').innerHTML = ''; $('none').hidden = false; $('none').textContent = nTables ? tx(`No ${where} table yet.`, `${where} 還沒有表格。`) : tx(`No table for ${prodName} yet.`, `${prodName} 還沒有表格。`); return; }
   // drawn again only when what it shows changed: a redraw would empty a comment being typed
-  const key = JSON.stringify([L, VIEW.prod, VIEW.plat, VIEW.ver, D.local, S, myComments(), FOLD]);
+  const key = JSON.stringify([L, VIEW.prod, VIEW.plat, VIEW.ver, D.local, D.edit, S, myComments(), FOLD]);
   if (key === NEXT_KEY && $('list').firstChild) return;
   NEXT_KEY = key;
   const sum = S.summary, F = S.facts;
@@ -1437,7 +1445,7 @@ function csHtml(C, known = [], { version, gm, filters } = {}) {
   // its category; the first choice of each menu says what the report says and takes the correction back
   const o = (v, label, cur) => `<option value="${cbEsc(v)}"${cur === v ? ' selected' : ''}>${cbEsc(label)}</option>`;
   const verList = [...new Set([...known, ...C.versions.map(v => v.version)])].sort((a, b) => verKey(b).localeCompare(verKey(a)));
-  function fixMenus(it) { if (!D.local || it.trend === 'awaiting') return '';
+  function fixMenus(it) { if (!D.edit || it.trend === 'awaiting') return '';
     const saidV = it.corrected?.versions ?? it.versions, saidC = it.corrected?.category ?? it.category, curV = it.corrected?.versions ? it.versions[0] ?? 'none' : 'auto';
     const sel = (f, label, opts, cur) => `<label class="el"><span>${label}</span><select class="esel" data-csfix="${cbEsc(it.key)}" data-r="${cbEsc(it.report)}" data-f="${f}">${opts.map(([v, l]) => o(v, l, cur)).join('')}</select></label>`;
     return `<div class="ef">${sel('version', tx('Version', '版本'), [['auto', tx(`As the report says: ${saidV.join(', ') || 'no version'}`, `依報告：${saidV.join('、') || '未指明版本'}`)], ['none', tx('Tied to no version', '不歸於任何版本')], ...[...new Set([...verList, ...it.versions])].map(v => [v, v])], curV)}${sel('category', tx('Category', '類別'), [['auto', tx(`As the report says: ${CAT[saidC]}`, `依報告：${CAT[saidC]}`)], ...Object.keys(CAT).map(c => [c, CAT[c]])], it.corrected?.category ? it.category : 'auto')}</div>`; }
@@ -1541,7 +1549,7 @@ function criticalKey(r) {
 }
 // The report's issues and customer-service eBugs are independent records, even when the counts match.
 function csEbugs(Q, r, bugs) {
-  const mayset = Q.can_set ?? D.local, version = cbEsc(r.version);
+  const mayset = Q.can_set ?? D.edit, version = cbEsc(r.version);
   const o = (v, label, cur) => `<option value="${cbEsc(v)}"${cur === v ? ' selected' : ''}>${cbEsc(label)}</option>`, S = SRC(), F = FIX();
   const pick = (b, f, label, opts, cur, off = '') => `<label class="el"><span>${label}</span><select class="esel" data-esc="${cbEsc(b.code)}" data-f="${f}"${off}>${opts.map(([v, l]) => o(v, l, cur)).join('')}</select></label>`;
   const fixAuto = b => b.fix_auto ? `${F[b.fix]}${b.fix_version ? ` (${b.fix_version})` : ''}` : tx('not said', '未標示');
@@ -2072,7 +2080,7 @@ function render() {
   $('none').hidden = !!groups.length;
   const where = `${prodName} ${platName(VIEW.plat)}`;
   $('none').textContent = !mine.length ? tx(`No table for ${prodName} yet.`, `${prodName} 還沒有表格。`) : tabbed.length ? tx('No feature matches.', '沒有符合的功能。') : VIEW.tab === 'at'
-    ? tx(`No ${where} table is converted to AT yet: they are under Agentic runs, waiting for their conversion.${D.local ? ' Choose 「Mark as AT」 in a table\'s AT menu there once it is converted.' : ''}`, `尚無 ${where} 表格轉成 AT：都在「Agent 執行」，待轉換。${D.local ? '轉換完成後，在該頁表格的 AT 選單選「標為已轉 AT」。' : ''}`)
+    ? tx(`No ${where} table is converted to AT yet: they are under Agentic runs, waiting for their conversion.${D.edit ? ' Choose 「Mark as AT」 in a table\'s AT menu there once it is converted.' : ''}`, `尚無 ${where} 表格轉成 AT：都在「Agent 執行」，待轉換。${D.edit ? '轉換完成後，在該頁表格的 AT 選單選「標為已轉 AT」。' : ''}`)
     : tx(`Every ${where} table is converted to AT: they are under Regression (AT).`, `${where} 表格都已轉成 AT：在「回歸測試（AT）」。`);
   $('f').textContent = tx(`A page starts when it is opened and stops after ${D.idleMinutes} idle minutes. Running now: ${D.live}. All times Taipei.`,
     `頁面開啟時才啟動，閒置 ${D.idleMinutes} 分鐘後停止。目前執行中：${D.live}。時間皆為台北時間。`);

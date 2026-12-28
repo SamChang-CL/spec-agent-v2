@@ -2,7 +2,8 @@
 // Usage: node scripts/plan-page.ts <product>/<feature> <platform> <draft id> <run plan .md> [--out <file.html>]
 //        node scripts/plan-page.ts <product>/<feature> <platform> <draft id> <run plan .md> --serve [port] [--lan]
 // --serve keeps a local page up (default http://127.0.0.1:4390/) that rebuilds from the files on every request and
-// polls data.json every 10 s, so each `run-log.ts set` shows up live with no extra step from the worker.
+// polls data.json every 10 s, so each `run-log.ts set` shows up live with no extra step from the worker. Served, the
+// cases of rounds that are not current come slim and segment.json?phase=&seg= gives a segment's full rows (`slim`).
 // --lan binds 0.0.0.0 so other computers on the network can open it (no auth: anyone on the LAN can read it).
 // Without --serve the page is static and self-contained (data inline, no fetch), for publishing as an artifact.
 // Time and usage per phase and segment: wall / test / idle (gaps over 15 min) from each run folder's activity points
@@ -28,6 +29,7 @@
 // each run folder's run-state.md checkpoints, and the "## Log" list of the run plan. Default output:
 // library/<product>/<feature>/<platform>/runs/plan.html. Re-run it whenever the run moves on.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { join } from 'node:path';
@@ -320,17 +322,32 @@ const page = (data: unknown, live: boolean) => {
     .replace('__LIVE__', String(live)).replace('__DATA__', () => JSON.stringify(data).replace(/</g, '\\u003c').replace(/\uFFFD/g, '\\ufffd'));
 };
 
+// Served, the page carries the cases of the current run whole and, of every other round, only what the folded page
+// draws (id, result, why Blocked); a segment's rows are fetched when it is opened (segment.json), as Results does for
+// its older runs: every round inline was 1.3 MB sent again on each recorded case (2026-12-28). `slim` is the hash of
+// the rows left out, so the page fetches a segment again only when its rows changed. The static page keeps all inline.
+type Data = ReturnType<typeof buildData>['data'];
+const slim = (d: Data) => ({ ...d, phases: d.phases.map((p: Data['phases'][number]) => p.current ? p : { ...p, segments: p.segments.map((s: Data['phases'][number]['segments'][number]) => ({ ...s,
+  slim: createHash('sha1').update(JSON.stringify(s.cases)).digest('hex').slice(0, 12), cases: s.cases.map((c: any) => ({ id: c.id, result: c.result, disp: c.disp || undefined, why: c.why })) })) }) });
+
 if (serve) {
   // The page and its data.json are asked for together, and the first visit comes right after the build at start:
   // a build at most 3 s old is used again rather than rebuilt (2026-12-02).
-  let fresh: { at: number; data: ReturnType<typeof buildData>['data'] } | undefined;
-  const current = () => fresh && Date.now() - fresh.at < 3000 ? fresh.data : (fresh = { at: Date.now(), data: buildData().data }).data;
+  let fresh: { at: number; data: Data; slim: ReturnType<typeof slim> } | undefined;
+  const current = () => { if (!fresh || Date.now() - fresh.at >= 3000) { const data = buildData().data; fresh = { at: Date.now(), data, slim: slim(data) }; } return fresh; };
   const server = createServer((req, res) => {
     try {
       const url = req.url ?? '/';
       // Build the body before writeHead: a throw must still be able to send the 500 below.
-      if (url === '/' || url.startsWith('/?')) { const body = page(current(), true); res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(body); return; }
-      if (url.startsWith('/data.json')) { const body = JSON.stringify(current()); res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(body); return; }
+      if (url === '/' || url.startsWith('/?')) { const body = page(current().slim, true); res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(body); return; }
+      if (url.startsWith('/data.json')) { const body = JSON.stringify(current().slim); res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(body); return; }
+      // a folded segment's full rows, from the build the page's data came from (no rebuild for opening one)
+      if (url.startsWith('/segment.json')) {
+        const q = new URL(url, 'http://x').searchParams, d = fresh ?? current();
+        const i = d.data.phases.findIndex((p: any) => p.id === q.get('phase')), j = i < 0 ? -1 : d.data.phases[i].segments.findIndex((s: any) => s.id === q.get('seg'));
+        const body = j < 0 ? '{"cases":[]}' : JSON.stringify({ v: (d.slim.phases[i].segments[j] as any).slim ?? '', cases: d.data.phases[i].segments[j].cases });
+        res.writeHead(j < 0 ? 404 : 200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(body); return;
+      }
       res.writeHead(404); res.end('Not found');
     } catch (e: any) { console.error(`${req.url}: ${e?.stack ?? e}`); if (res.headersSent) { res.destroy(); return; } res.writeHead(500, { 'content-type': 'text/plain' }); res.end(String(e?.message ?? e)); }
   });

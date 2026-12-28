@@ -35,7 +35,8 @@ and the [hub tests](../../../../scripts/test/hub.test.ts).
 
 | Action | Where it works |
 |---|---|
-| Save cases or answers, or save a Design decision | On the computer serving the working checkout. The hub rejects writes to the table pages. A remote reviewer can use Copy decisions. |
+| Save cases, or save a Design decision | On the computer serving the working checkout. The hub rejects writes to the table pages. A remote reviewer can use Copy decisions. |
+| Save or edit an answer to a table's question | Anyone who has the Cases page open, on the hub too. The hub keeps answers in its own state folder; working computers fetch them at `hub.ts push` and when `scripts/questions.ts` runs (not from a hub that asks for a passcode). |
 | Mark AT, link a job, skip a roadmap item or correct a CS issue | The Dashboard requires a local request on its server. Make durable changes in the working checkout. |
 | Tag why a bug escaped | Readers of the working checkout's pages can tag it. The hub blocks remote tagging. |
 | Comment on To do, request an update or mark a step | Readers who can open that Dashboard, including the hub. The browser that posted a comment or the server computer can delete it. |

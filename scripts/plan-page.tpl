@@ -202,7 +202,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 // the other pages, when scripts/pages.ts serves this one (window.SPEC_AGENT_V2); none for the static plan.html
 const PAGES = window.SPEC_AGENT_V2?.pages ?? {};
 const xlinks = id => (PAGES.review || PAGES.coverage || PAGES.results) ? `<div class="xl">${PAGES.review ? `<a href="${esc(PAGES.review)}#${encodeURIComponent(id)}">${tx('cases', '案例')} →</a>` : ''}${PAGES.results ? `<a href="${esc(PAGES.results)}#case=${encodeURIComponent(id)}">${tx('results', '結果')} →</a>` : ''}${PAGES.coverage ? `<a href="${esc(PAGES.coverage)}#case=${encodeURIComponent(id)}">${tx('coverage', '覆蓋率')} →</a>` : ''}</div>` : '';
-let focusCase = '';
+let focusCase = '', wantRow = '';
 // The run shown at the top: ?run=<phase id> (the run switcher, or Results' 「progress of this run」 link), else the
 // current run (phases.json "current", or the last round). The other phases are the earlier runs below it.
 let pick = '';
@@ -440,12 +440,24 @@ document.addEventListener('click', e => { const a = e.target.closest('a[data-run
 // A case link in the Blocked panel opens its segment.
 document.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (a) { const d = document.getElementById(a.dataset.open); if (d) { d.open = true; fillDetails(d); } } });
 // a segment's case table, drawn when the segment opens: a page holding every table of every run was 29,000 elements
-function segTable(s) {
-  const rows = s.cases.map(c => `<tr data-case="${esc(c.id)}"${c.id === focusCase ? ' class="focus"' : ''}><td class="id">${esc(c.id)}${c.origin ? ` <span class="eyebrow">${esc(c.origin)}</span>` : ''}${c.needs ? `<div class="eyebrow">${tx('needs', '需要')} ${esc(c.needs)}</div>` : ''}${xlinks(c.id)}</td><td>${esc(LANG === 'zh' && c.zh?.section || c.section)}</td><td>${esc(LANG === 'zh' && c.zh?.action || c.action)}</td><td><span class="r ${esc(c.result.replace(' ', ''))}">${esc(resName(c.result))}</span>${c.disp ? ` <span class="eyebrow">${esc(c.disp)}</span>` : ''}${c.why ? `<span class="why-row">${esc(whyLabel(c.why.group, c.disp))}</span>` : ''}${c.actual ? `<div class="actual">${esc(c.actual)}${c.at ? ` <span class="eyebrow">${esc(cbWhen(c.at))}</span>` : ''}</div>` : ''}</td></tr>`).join('');
+// Served, a round that is not current carries only each case's id and result (s.slim, plan-page.ts): its rows are
+// fetched when the segment opens (loadRows, in the live part below) and kept until the round's rows change (2026-12-28).
+const ROWS = {};
+function segRows(p, s) {
+  if (!s.slim) return s.cases;
+  const r = ROWS[`${p.id}--${s.id}`] ??= {};
+  if (r.v !== s.slim && r.asked !== s.slim) { r.asked = s.slim; loadRows(p.id, s.id, r); }
+  return r.cases;
+}
+function segTable(p, s) {
+  const cases = segRows(p, s);
+  if (!cases) return `<p class="actual">${ROWS[`${p.id}--${s.id}`].failed && !cases ? tx('These cases could not be loaded. Close and open the segment to try again.', '無法載入這些案例。請收合後再展開重試。') : tx('Loading the cases…', '正在載入案例…')}</p>`;
+  const rows = cases.map(c => `<tr data-case="${esc(c.id)}"${c.id === focusCase ? ' class="focus"' : ''}><td class="id">${esc(c.id)}${c.origin ? ` <span class="eyebrow">${esc(c.origin)}</span>` : ''}${c.needs ? `<div class="eyebrow">${tx('needs', '需要')} ${esc(c.needs)}</div>` : ''}${xlinks(c.id)}</td><td>${esc(LANG === 'zh' && c.zh?.section || c.section)}</td><td>${esc(LANG === 'zh' && c.zh?.action || c.action)}</td><td><span class="r ${esc(c.result.replace(' ', ''))}">${esc(resName(c.result))}</span>${c.disp ? ` <span class="eyebrow">${esc(c.disp)}</span>` : ''}${c.why ? `<span class="why-row">${esc(whyLabel(c.why.group, c.disp))}</span>` : ''}${c.actual ? `<div class="actual">${esc(c.actual)}${c.at ? ` <span class="eyebrow">${esc(cbWhen(c.at))}</span>` : ''}</div>` : ''}</td></tr>`).join('');
   return `<table><thead><tr><th>${tx('Case', '案例')}</th><th>${tx('Section', '分區')}</th><th>${tx('Action', '操作')}</th><th>${tx('Result', '結果')}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function fillDetails(d) {
-  if (d.matches('details.seg') && !d.querySelector('table')) { const [pid, sid] = d.id.split('--'), s = DATA.phases.find(p => p.id === pid)?.segments.find(x => x.id === sid); if (s) d.querySelector('.cases').innerHTML = segTable(s); }
+  if (d.matches('details.seg') && !d.querySelector('table')) { const [pid, sid] = d.id.split('--'), p = DATA.phases.find(p => p.id === pid), s = p?.segments.find(x => x.id === sid); const r = ROWS[d.id]; if (r?.failed) r.failed = r.asked = '';
+    if (s) d.querySelector('.cases').innerHTML = segTable(p, s); }
   if (d.matches('details.hist') && !d.querySelector('details.seg')) { const p = DATA.phases.find(x => x.id === d.id.slice(6)); if (p) { const had = openSegs; openSegs = new Set(); d.insertAdjacentHTML('beforeend', phaseSegs(p)); openSegs = had; } }
 }
 const phaseSegs = p => p.segments.map(s => {
@@ -453,7 +465,7 @@ const phaseSegs = p => p.segments.map(s => {
   const ss = p.skip ? ['skip', 'Skipped'] : left === 0 ? ['done', 'Recorded'] : left < s.cases.length ? ['active', 'In progress'] : ['pending', 'Pending'];
   const isOpen = openSegs.has(`${p.id}--${s.id}`);
   return `<details class="seg" id="${esc(p.id)}--${esc(s.id)}"${isOpen ? ' open' : ''}><summary><span class="seg-id">${esc(s.id)}</span><span class="seg-name">${esc(s.name)}${statLine(s.stats, p.id)}</span><span class="seg-count num">${s.cases.length - left}/${s.cases.length} ${tx('recorded', '已記錄')}</span><span class="bar">${bar(st)}</span><span class="state ${ss[0]}">${stateName(ss[1])}</span></summary>
-    <div class="cases">${isOpen ? segTable(s) : ''}</div></details>`;
+    <div class="cases">${isOpen ? segTable(p, s) : ''}</div></details>`;
 }).join('');
 function phaseHtml(p, history) {
   const cs = p.segments.flatMap(s => s.cases), t = tally(cs);
@@ -534,7 +546,8 @@ function showCase() {
   render();
   // render() keeps whatever segments are open, so the live refresh leaves this one open too
   for (const id of [`hist--${p.id}`, `${p.id}--${s.id}`]) { const d = document.getElementById(id); if (d) { d.open = true; fillDetails(d); } }
-  document.getElementById(`${p.id}--${s.id}`)?.querySelector(`tr[data-case="${CSS.escape(focusCase)}"]`)?.scrollIntoView({ block: 'center' });
+  const row = document.getElementById(`${p.id}--${s.id}`)?.querySelector(`tr[data-case="${CSS.escape(focusCase)}"]`);
+  if (row) row.scrollIntoView({ block: 'center' }); else wantRow = `${p.id}--${s.id}`;   // an earlier round: its rows are on the way (loadRows)
 }
 addEventListener('hashchange', showCase);
 // The open segments are kept in the address (?open=…), so a reload or a shared link opens them again, and for this
@@ -553,10 +566,33 @@ applyStatic();
   for (const id of (new URLSearchParams(s).get('open') ?? '').split(',').filter(Boolean)) { const d = document.getElementById(id); if (d) { d.open = true; fillDetails(d); } } }
 showCase();
 /*LIVE*/
+// The rows of a segment of an earlier round (segRows): fetched once per change of them, drawn if the segment is still
+// open when they arrive. A failed read is tried again when the segment is opened again (fillDetails), not by itself.
+function loadRows(pid, sid, r) {
+  const k = `${pid}--${sid}`, done = () => {
+    const d = document.getElementById(k), p = DATA.phases.find(x => x.id === pid), s = p?.segments.find(x => x.id === sid);
+    if (!d?.open || !s) return;
+    d.querySelector('.cases').innerHTML = segTable(p, s);
+    if (wantRow === k) { wantRow = ''; d.querySelector(`tr[data-case="${CSS.escape(focusCase)}"]`)?.scrollIntoView({ block: 'center' }); }
+  };
+  const want = r.asked;   // an answer to an older ask than the newest is dropped: the newest one's is on its way
+  fetch(`segment.json?phase=${encodeURIComponent(pid)}&seg=${encodeURIComponent(sid)}`, { cache: 'no-store' }).then(x => x.ok ? x.json() : Promise.reject(x.status))
+    .then(j => { if (r.asked !== want) return; r.v = j.v; r.cases = j.cases; r.failed = false; }, () => { if (r.asked === want) r.failed = true; if (wantRow === k) wantRow = ''; }).then(done);
+}
 // Served by `plan-page.ts --serve`: pick up each recorded case without a reload. Under scripts/pages.ts the tab bar
-// redraws only when the data changed and patches only what differs; the 10 s check stays for the usage figures, which
-// come from transcripts outside the library.
-if (LIVE && window.SPEC_AGENT_V2?.check) { SPEC_AGENT_V2.onData = d => { DATA = d; render(); }; setInterval(() => SPEC_AGENT_V2.check(true), 10000); }
+// redraws only when the data changed and patches only what differs; a change of the files arrives by the stamp. The
+// usage figures come from transcripts outside the library, which move no stamp, so the page asks again by itself, but
+// only while a run is going (2026-12-28: every visible Progress tab rebuilt the page every 10 s for finished tables
+// too): every 10 s while the newest run activity (recorded steps and transcript messages) is under 15 minutes old,
+// the idle gap the times use; every minute while the current run still has cases to run; else not at all.
+if (LIVE && window.SPEC_AGENT_V2?.check) {
+  let got = Date.now(), asked = Date.now();
+  SPEC_AGENT_V2.onData = d => { DATA = d; got = Date.now(); render(); };
+  // by the server's clock: how old the activity was when the data was built, plus the time since it arrived
+  const quiet = () => { const to = DATA.phases.map(p => p.stats?.to).filter(Boolean).sort().at(-1); return to ? Date.parse(DATA.generated.replace(' UTC', 'Z').replace(' ', 'T')) - Date.parse(to) + Date.now() - got : Infinity; };
+  const left = () => DATA.phases.some(p => p.current && !p.skip && !p.hold && p.segments.some(s => s.cases.some(c => c.result === 'Not run')));
+  setInterval(() => { if (quiet() < 15 * 60000 || (left() && Date.now() - asked >= 60000)) { asked = Date.now(); SPEC_AGENT_V2.check(true); } }, 10000);
+}
 else if (LIVE) setInterval(async () => {
   try { const r = await fetch('data.json', { cache: 'no-store' }); if (r.ok) { DATA = await r.json(); render(); } } catch {}
 }, 10000);

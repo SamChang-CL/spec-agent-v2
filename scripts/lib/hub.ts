@@ -18,7 +18,8 @@
 //   - The hub keeps them in its own folder (hub.json › folder, under the hub account's home), never in a working
 //     checkout: a clone of this repo whose library/ and at/ git leaves alone (sparse checkout), so git only keeps the
 //     hub's code on origin/main (pullOnce below) and rsync owns the data. The hub's pages server runs from that
-//     folder (`hub.ts serve`). The hub refuses table saves and keeps its own To do feedback.
+//     folder (`hub.ts serve`). The hub refuses table saves and keeps its own To do feedback; answers to Open questions
+//     typed there are kept in its state folder and read back by the working computers (fetchHubAnswers).
 // SPEC_AGENT_V2_HUB_FILE overrides hub.json's path (tests); the setting follows SPEC_AGENT_V2_SETTINGS.
 import { STATE_HOME } from './legacy-names.ts';
 import { ROOT } from './library.ts';
@@ -90,6 +91,8 @@ export function hubSetting(): HubSetting {
   return h && typeof h === 'object' ? { on: h.on === true, passcode: h.passcodeChosen === true && typeof h.passcode === 'string' ? h.passcode : undefined, since: h.since, ...(h.withPages === true ? { withPages: true } : {}) } : { on: false };
 }
 export const isHub = () => hubSetting().on;
+/** Is this process running from the hub's own folder, on the hub? (Its library/ is written by pushes, not by pages.) */
+export const inHubFolder = (): boolean => isHub() && resolvePath(ROOT) === resolvePath(hubFolder());
 
 /** Mark (or unmark) this computer as the hub. No passcode unless one is chosen (user, 2026-12-22): a given one is kept
  *  until `null` drops it. One made by the code before that date (no `passcodeChosen`) is not read. */
@@ -540,6 +543,44 @@ export function mergeState(folder = hubFolder(), state = STATE_HOME): number {
     }
   }
   return changed;
+}
+
+// ---- answers typed on the hub's pages --------------------------------------------------------------------------------
+// Anyone may save an answer to a table's Open question on the hub's Cases page (user, 2026-12-28). The hub keeps them
+// in its own state folder (answers/<product>/<feature>.json; lib/questions.ts says why and how they are merged), and
+// they are the one thing a working computer reads back from the hub: over the pages' address (GET /__answers), since
+// the push key reads no file. A computer that is the hub shares the state folder and has them already.
+const FEATURE_ID = /^[a-z0-9-]+\/[a-z0-9-]+$/;
+export const answersInbox = (feature: string, state = STATE_HOME) => join(state, 'answers', `${feature}.json`);
+/** On the hub: every inbox, by feature. */
+export function hubAnswers(state = STATE_HOME): Record<string, unknown> {
+  const out: Record<string, unknown> = {}, root = join(state, 'answers');
+  for (const product of dirsOf(root)) for (const f of (() => { try { return readdirSync(join(root, product)); } catch { return []; } })()) {
+    const feature = `${product}/${f.replace(/\.json$/, '')}`; if (!f.endsWith('.json') || !FEATURE_ID.test(feature)) continue;
+    const j = json(join(root, product, f)); if (j && typeof j === 'object') out[feature] = j;
+  }
+  return out;
+}
+/** On a working computer: bring the hub's inboxes into this computer's state folder. Never throws. */
+export async function fetchHubAnswers(state = STATE_HOME): Promise<{ ok: boolean; changed: string[]; why?: string }> {
+  const address = hubAddress();
+  if (process.env.SPEC_AGENT_V2_NO_HUB || !address) return { ok: true, changed: [] };
+  if (isHub()) return { ok: true, changed: [] };
+  try {
+    const r = await fetch(new URL('/__answers', address), { signal: AbortSignal.timeout(5_000) });
+    if (r.status === 401) return { ok: false, changed: [], why: 'the hub asks other computers for its passcode' };
+    if (r.status === 404) return { ok: false, changed: [], why: 'the hub\'s pages do not have this yet (they follow origin/main)' };
+    if (!r.ok) return { ok: false, changed: [], why: `HTTP ${r.status}` };
+    const all = await r.json() as Record<string, unknown>, changed: string[] = [];
+    for (const [feature, entries] of Object.entries(all ?? {})) {
+      if (!FEATURE_ID.test(feature) || !entries || typeof entries !== 'object' || Array.isArray(entries)) continue;
+      const clean = Object.fromEntries(Object.entries(entries).filter(([k, a]: [string, any]) => /^(?:[a-z]+:)?Q-\d+$/.test(k) && a && typeof a.answer === 'string' && typeof a.at === 'string'));
+      const f = answersInbox(feature, state), text = JSON.stringify(clean, null, 2) + '\n';
+      if ((() => { try { return readFileSync(f, 'utf8'); } catch { return ''; } })() === text) continue;
+      mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, text); changed.push(feature);
+    }
+    return { ok: true, changed };
+  } catch (e) { return { ok: false, changed: [], why: /timeout|abort/i.test(String((e as Error).name + (e as Error).message)) ? 'the hub\'s pages did not answer' : 'the hub\'s pages cannot be reached from this computer' }; }
 }
 
 // ---- asking for a push without waiting for it --------------------------------------------------------------------
