@@ -27,7 +27,7 @@
     "state": "determined",
     "by": "R2 (2026-12-24-r2-full, 17.1.0.2612211, A53)",
     "at": "2026-12-24",
-    "note": "TC-056 saw no banner or notification with permission granted. The song was available in My AI Music. The intended notification policy remains a PM question."
+    "note": "TC-056 saw no banner or notification with permission granted. The song was available in My AI Music. The intended notification policy remains a PM question. R3 (2612232, A55): TC-056: again no banner or notification."
   },
   "Q-6": {
     "state": "determined",
@@ -45,7 +45,7 @@
     "state": "determined",
     "by": "R2 (2026-12-24-r2-full, 17.1.0.2612211, A53)",
     "at": "2026-12-24",
-    "note": "TC-014 and TC-027 kept the entire paste or tag above 5,000 characters, displayed a red warning and disabled generation. Confirm the intended limit handling with PM."
+    "note": "TC-014 and TC-027 kept the entire paste or tag above 5,000 characters, displayed a red warning and disabled generation. Confirm the intended limit handling with PM. R3 (2612232, A55): TC-014 and TC-027: the same warning, nothing is cut."
   },
   "Q-9": {
     "state": "determined",
@@ -105,19 +105,19 @@
     "state": "determined",
     "by": "R2 (2026-12-24-r2-full, 17.1.0.2612211, A53)",
     "at": "2026-12-24",
-    "note": "TC-122 confirmed that Home returns to the AI Magic tab. R1 established that leaving the generator discards the inputs and Back opens an empty editor (TC-010, ISS-AMG-02). TC-010 was carried."
+    "note": "TC-122 confirmed that Home returns to the AI Magic tab. R1 established that leaving the generator discards the inputs and Back opens an empty editor (TC-010, ISS-AMG-02). TC-010 was carried. R3 (2612232, A55): TC-122: the home icon again goes to the Launcher, AI Magic tab."
   },
   "Q-19": {
     "state": "determined",
     "by": "R2 (2026-12-24-r2-full, 17.1.0.2612211, A53)",
     "at": "2026-12-24",
-    "note": "TC-032 thumbnails had no added index. TC-037 found no ⓘ, consistent with the Design. The hint could not be opened."
+    "note": "TC-032 thumbnails had no added index. TC-037 found no ⓘ, consistent with the Design. The hint could not be opened. R3 (2612232, A55): TC-037: still no information icon."
   },
   "Q-20": {
     "state": "determined",
     "by": "R2 (2026-12-24-r2-full, 17.1.0.2612211, A53)",
     "at": "2026-12-24",
-    "note": "TC-066 and TC-067 saw the history hint only on the first return. In TC-212, Close dismissed the Search Music notice and it stayed hidden on reopening. R1 observed the Lyria 3 hint once per app data reset (TC-208, ISS-AMG-21, carried)."
+    "note": "TC-066 and TC-067 saw the history hint only on the first return. In TC-212, Close dismissed the Search Music notice and it stayed hidden on reopening. R1 observed the Lyria 3 hint once per app data reset (TC-208, ISS-AMG-21, carried). R3 (2612232, A55): TC-212: after Close the notice does not come back."
   },
   "Q-21": {
     "state": "determined",
@@ -135,7 +135,7 @@
     "state": "determined",
     "by": "R2 (2026-12-24-r2-full, 17.1.0.2612211, A53)",
     "at": "2026-12-24",
-    "note": "TC-203 inserted a song at 00:03 in the open 01:30 project without a range prompt because it fit. TC-135 opened a new audio-only project at 00:00 from AI Magic."
+    "note": "TC-203 inserted a song at 00:03 in the open 01:30 project without a range prompt because it fit. TC-135 opened a new audio-only project at 00:00 from AI Magic. R3 (2612232, A55): TC-203: added at the playhead. TC-135: from the AI Magic tab into a new project at 00:00."
   },
   "Q-24": {
     "state": "determined",
@@ -147,12 +147,12 @@
     "state": "determined",
     "by": "R2 (2026-12-24-r2-full, 17.1.0.2612211, A53)",
     "at": "2026-12-24",
-    "note": "TC-106–119 and O-17 recorded mixed precedence. The language setting won for plain prompts. Explicit language instructions took priority. English lyrics were translated to Mandarin and Chinese lyrics stayed in Mandarin. Vocal off and the selected duration prevailed. The voice selections appeared to prevail by ear. PM precedence remains open."
+    "note": "TC-106–119 and O-17 recorded mixed precedence. The language setting won for plain prompts. Explicit language instructions took priority. English lyrics were translated to Mandarin and Chinese lyrics stayed in Mandarin. Vocal off and the selected duration prevailed. The voice selections appeared to prevail by ear. PM precedence remains open. R3 (2612232, A55): TC-109 followed the setting (English, translated), where R2 sang Chinese: not consistent."
   },
   "Q-26": {
     "state": "determined",
     "by": "R2 (2026-12-24-r2-full, 17.1.0.2612211, A53)",
     "at": "2026-12-24",
-    "note": "TC-131 retained the old name after empty or spaces-only input. A long title was accepted and shortened on screen. R1 reached 299 characters. No upper bound or uniqueness rule was established."
+    "note": "TC-131 retained the old name after empty or spaces-only input. A long title was accepted and shortened on screen. R1 reached 299 characters. No upper bound or uniqueness rule was established. R3 (2612232, A55): TC-131: an empty name or spaces keep the old name, about 300 characters are taken."
   }
 }

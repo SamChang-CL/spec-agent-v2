@@ -65,12 +65,13 @@ before judging a dead Generate; the silent Generate itself is a finding (O-13).
 
 ## KP-070 Credit Details can omit the current month even during the day
 - kind: quirk · platform: android · use: run, ebug · tags: credits, ledger, date
-- source: Video Enhance Android run 2026-11-18-r2-full O-25, O-31; Video Enhance Android run 2026-11-24-r3-full O-17; Video Enhance Android run 2026-11-26-r4-full O-25; Video Enhance Android run 2026-12-01-r5-full O-17; AI Music Generator Android run 2026-12-22-r1-full O-10 / AI Music Generator Android A53 2026-12-24-r2-full O-14, TC-105 · verified: 17.1.0 build 2612211 (2026-12-24)
+- source: Video Enhance Android run 2026-11-18-r2-full O-25, O-31; Video Enhance Android run 2026-11-24-r3-full O-17; Video Enhance Android run 2026-11-26-r4-full O-25; Video Enhance Android run 2026-12-01-r5-full O-17; AI Music Generator Android run 2026-12-22-r1-full O-10 / AI Music Generator Android A53 2026-12-24-r2-full O-14, TC-105 / AI Music Generator Android A55 2026-12-24-r3-full O-11, TC-074 · verified: 17.1.0 build 2612232 (2026-12-24)
 
 Between local midnight (UTC+8) and the server's UTC date change, Mine › Credits › Details opened on the previous
 month's group with no current-month group, also after a relaunch, while logcat `getCreditHistory` listed the new
 charges. On 2612211 this also occurred at 14:44 on December 22 and 12:16 on December 24. Both times the list began at 2026-11
-and reopening Details restored 2026-12. Reopen Details and check the history log before treating a charge as missing.
+and reopening Details restored 2026-12. On 2612232 Details once opened on its
+last list, without a charge made a minute before; reopened, the line was there. Reopen Details and check the history log before treating a charge as missing.
 
 ## KP-071 Buying credits is followed by an offer and a backup dialog
 - kind: fact · platform: android · use: analysis, run · tags: credits, buy-more, dialog

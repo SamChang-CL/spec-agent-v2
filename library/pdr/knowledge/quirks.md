@@ -444,9 +444,18 @@ after 2 s of a 45 s generation. Wait until `generationLoading` is gone instead.
 A page read on Add Media's Recents album hangs: open the AT album instead, and tap a photo by its coordinates (a press by
 its id does nothing). A page read cuts a text field's value at 500 characters: compare the field's counter, not the text.
 
-## KP-317 Appium recording can fail after Samsung Screen recorder on the A53
+## KP-317 Appium recording can fail after Samsung Screen recorder on the A53 and A55
 - kind: quirk · platform: android · use: run · tags: recording, appium, samsung, tools
-- source: AI Music Generator Android A53 2026-12-24-r2-full O-5, O-24, TC-056, TC-177, TC-203 · verified: 17.1.0 build 2612211 (2026-12-24)
+- source: AI Music Generator Android A53 2026-12-24-r2-full O-5, O-24, TC-056, TC-177, TC-203 / AI Music Generator Android A55 2026-12-24-r3-full O-7, O-23, TC-056 · verified: 17.1.0 build 2612232 (2026-12-24)
 
 After Samsung recording with media audio, Appium recording start returned HTTP 500 with 「killall: screenrecord: No such process」.
-Restarting UiAutomator2 did not help. Normal actions and Samsung Screen recorder still worked. Its toolbar can cover the history icon.
+Restarting UiAutomator2 did not help. Normal actions and Samsung Screen recorder still worked. Its toolbar can cover the history and
+home icons, and a press there can stop the recording. Seen on the A55 too.
+
+## KP-318 Positions and share targets that differ on the Samsung A55
+- kind: quirk · platform: android · use: run · tags: device, a55, replay, keyboard, share
+- source: AI Music Generator Android A55 2026-12-24-r3-full O-1, O-7, O-22, O-23, O-26 · verified: 17.1.0 build 2612232 (2026-12-24)
+
+SM-A5560 (1080 x 2340, font scale 1.15): keyboard Enter at 985,2115 and Delete at 993,1964, first photo of Add Media at y 780, so flows and
+recipes recorded on the A53 stop there. A plain launch can drop the app's English: launch with `--lang en`. The share sheet has no target that
+saves an audio file; File Manager + (com.alphainventor.filemanager), installed on 2026-12-24, does.

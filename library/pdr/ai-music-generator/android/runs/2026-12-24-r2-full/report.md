@@ -10,7 +10,7 @@ See the [run plan](../RUN-PLAN-20261224-R2.md), [case evidence index](results.cs
 
 ## Findings and decisions
 
-**One new draft for RD review.** [ISS-AMG-22](../../ebugs/2026-12-24-r2/20261224_eBug_drafts_AI-Music-Generator-R2_17.1.0.md) proposes S3 for music resuming after an apparent ending. Both TC-121 test songs resumed after gaps of 7.58–7.88 seconds. Observations O-11 and O-18 contain similar examples. The duplicate review covered 108 candidates, including 21 open, with no match. The draft passed the format check. The secondary validator requires Claude attribution and did not pass for this GPT-authored draft. The [local review page](../../ebugs/2026-12-24-r2/20261224_eBug_review_AI-Music-Generator-R2_17.1.0.html) contains one draft and its evidence. No ticket was filed or commented on.
+**One new eBug filed.** [ISS-AMG-22](../../ebugs/2026-12-24-r2/20261224_eBug_drafts_AI-Music-Generator-R2_17.1.0.md) was filed as [DRA262612P0280](https://ecl.cyberlink.com/Ebug/eBugHandle/HandleMainEbug.asp?BugCode=DRA262612P0280) at S2 for music resuming after an apparent ending. Both TC-121 test songs resumed after gaps of 7.58–7.88 seconds. Observations O-11 and O-18 contain similar examples. The duplicate review covered 108 candidates, including 21 open, with no match. The draft passed the format check. The secondary validator requires Claude attribution and did not pass for this GPT-authored draft. The [local review page](../../ebugs/2026-12-24-r2/20261224_eBug_review_AI-Music-Generator-R2_17.1.0.html) shows the [filing record](../../ebugs/2026-12-24-r2/filed_bugcodes.md). ECL confirmed ETHAN_HSU, RD, Functional, BugNeedReview and all three attachments. No existing ticket was changed.
 
 Across 84 distinct new MP3s, seven of the 57 requested at 00:30 had an internal gap of at least one second below −55 dB followed by more music. None of the four at 01:00 or 23 at 01:30 met this condition. This screen identifies examples for review. The specification provides no corresponding silence limit. The same run also found duration variability. With 00:30 selected, 25 of 38 successful vocal-language checks ran longer than 40 seconds. Their case verdicts assess the requested voice and language. The team should track length separately from the gaps in ISS-AMG-22.
 
@@ -32,9 +32,9 @@ Removing carried cases leaves **65 controls, 4 dismissals and 21 arrows** linked
 
 ## Time and usage
 
-The [per-case ledger](usage-by-case.csv) separates setup, each case, review and recovery, and wrap-up. Its Total including setup row gives the latest cutoff. Compare only R2 Codex usage. The generated usage section also includes Claude references from the separate A55 run.
+The [per-case ledger](usage-by-case.csv) separates setup, each case, review and recovery, and wrap-up. Its Total including setup row matches the generated usage table. The [recorded scope](codex-scope.json) covers the initiating Codex thread and its workers through the final R2 snapshot. It excludes the concurrent A55 run and subsequent filing and debugging.
 
-**Setup through wrap-up, 09:11:11 to 14:25:12.706 Taipei time.** Across 1,865 Codex responses, R2 used 217,506,896 raw tokens, including 2,396,143 uncached inputs, 214,824,410 cache reads and 286,343 outputs. The weekly account-wide reading rose from 28% to 39% (+11 percentage points), including concurrent work. The five-hour counter was unavailable.
+**Setup through wrap-up, 09:11:11 to 14:25:12.706 Taipei time.** Across 1,865 Codex responses, R2 used 217,506,896 raw tokens, including 2,396,143 uncached inputs, 214,824,410 cache reads and 286,343 outputs. The weekly account-wide reading rose from 28% to 39% (+11 percentage points), including concurrent work. The run estimate is 10.09% of the weekly Codex allowance, based on 26,169,328 weighted tokens and 46 calibration intervals at the cutoff. The five-hour counter was unavailable.
 
 Wall time was 5 h 14 min 1.706 s (18,841.706 s). Active run time was 18,451.198 s, with 390.508 s of setup and wrap-up outside the activity log and no idle gap over 15 minutes. Measured device time was partial at 6,150.342 s across 3,411 matched actions, with 17 unmatched. The 78 closed generation waits occupied 3,837.779 s after merging overlaps. Device and wait times overlap with wall time and each other. The generated waits table sums individual jobs separately.
 
@@ -337,7 +337,7 @@ By disposition: Fail: 32 defect, 9 question · Blocked: 10 defect, 1 question, 6
 | O-20 | finding | TC-121 | R2-g | ticket: DRA262612P0260, lengths for two 30-second requests. The silent gaps are tracked separately. | KF-008 recurred on the new 00:30 instrumental pair for TC-121. scripts/pull-songs.ts measured 39.863 and 57.391 s for the two original picnic MP3s, shown as 00:40 and 00:57. |
 | O-21 | spec | TC-123 | R2-g | table: R-066, TC-123. Keep continuous position updates during drag as an unsent PM question for the next Android draft. | TC-123 seek display updated at release. |
 | O-22 | finding | TC-131 | R2-g | ticket: DRA262612P0267 covers the exported filename after Rename. No further report sent. | KP-087 confirmed after renaming picnic #2 to a long name and then Project 01. |
-| O-23 | finding | TC-121 | R2-g | ebug: ISS-AMG-22, RD S3 draft, unintended ending then restarted audio in both TC-121 outputs. No ticket submitted. | The two TC-121 ukulele test files have a false ending. |
+| O-23 | finding | TC-121 | R2-g | ebug: ISS-AMG-22 filed as DRA262612P0280, S2 RD. Both TC-121 outputs restarted after apparent endings. | The two TC-121 ukulele test files have a false ending. |
 | O-24 | tooling | TC-177 | R2-i | none: The route verifies static percentages in each orientation, task count and billing. Paired landscape and portrait screenshots preserved all of these checks. No recording started and no shared service was changed. | Optional Appium recording for TC-177 returned HTTP 500 before Generate. forceRestart attempted to stop an absent screenrecord process on the A53. |
 | O-25 | knowledge | TC-203 | R2-j | knowledge: I-414, qualifies KP-097 with the remaining length of the video. | Refines KP-097 on 2612211. |
 <!-- /run-tables:observations -->
@@ -347,8 +347,8 @@ By disposition: Fail: 32 defect, 9 question · Blocked: 10 defect, 1 question, 6
 
 | Segment | Test time |
 |---|---|
-| R2-a | 0h 23m |
-| R2-b | 0h 17m |
+| R2-a | 0h 24m |
+| R2-b | 0h 15m |
 | R2-c | 0h 37m |
 | R2-d | 0h 55m |
 | R2-e | 0h 52m |
@@ -366,26 +366,21 @@ Wall 5h 08m (2026-12-24T01:12Z → 2026-12-24T06:20Z) · idle 0h 00m in 0 gap(s)
 <!-- run-tables:usage (run-log.ts report-tables: do not edit between the markers) -->
 ## AI usage
 
-| Segment | Made with | Model | AI steps | Input | Cache write | Cache read | Output | Weighted |
-|---|---|---|---|---|---|---|---|---|
-| R2-a | Codex | gpt-6.3-astra | 216 | 0.18 M | 0.00 M | 25.30 M | 0.03 M | 2.91 M |
-| R2-b | Codex | gpt-6.3-astra | 138 | 0.12 M | 0.00 M | 13.28 M | 0.02 M | 1.58 M |
-| R2-c | Codex | gpt-6.3-astra | 221 | 0.20 M | 0.00 M | 29.78 M | 0.03 M | 3.41 M |
-| R2-d | Codex | gpt-6.3-astra | 136 | 0.14 M | 0.00 M | 14.79 M | 0.02 M | 1.74 M |
-| R2-e | Codex | gpt-6.3-astra | 97 | 0.13 M | 0.00 M | 10.01 M | 0.01 M | 1.21 M |
-| R2-f | Claude | claude-opus-5-6 | 23 | 0.00 M | 0.23 M | 4.91 M | 0.02 M | 0.87 M |
-| R2-f | Codex | gpt-6.3-astra | 127 | 0.16 M | 0.00 M | 15.03 M | 0.02 M | 1.79 M |
-| R2-g | Codex | gpt-6.3-astra | 148 | 0.15 M | 0.00 M | 16.97 M | 0.02 M | 2.00 M |
-| R2-h | Codex | gpt-6.3-astra | 203 | 0.31 M | 0.00 M | 23.56 M | 0.03 M | 2.94 M |
-| R2-i | Codex | gpt-6.3-astra | 156 | 0.15 M | 0.00 M | 17.46 M | 0.02 M | 2.04 M |
-| R2-j | Claude | claude-opus-5-6 | 34 | 0.00 M | 0.39 M | 4.56 M | 0.02 M | 1.04 M |
-| R2-j | Codex | gpt-6.3-astra | 104 | 0.12 M | 0.00 M | 11.47 M | 0.01 M | 1.39 M |
-| R2-k | Claude | claude-opus-5-6 | 22 | 0.00 M | 0.04 M | 3.47 M | 0.01 M | 0.45 M |
-| R2-k | Codex | gpt-6.3-astra | 86 | 0.12 M | 0.00 M | 8.15 M | 0.01 M | 1.02 M |
-| wrap-up | Claude | claude-opus-5-6 | 2 | 0.00 M | 0.00 M | 0.36 M | 0.00 M | 0.05 M |
-| wrap-up | Codex | gpt-6.3-astra | 64 | 0.13 M | 0.00 M | 12.47 M | 0.02 M | 1.55 M |
-| **Total** | Codex | gpt-6.3-astra | 1696 | 1.91 M | 0.00 M | 198.28 M | 0.23 M | 23.59 M |
-| **Total** | Claude | claude-opus-5-6 | 81 | 0.00 M | 0.67 M | 13.30 M | 0.05 M | 2.41 M |
+| Segment | Made with | Model | AI steps | Uncached input | Cache write | Cache read | Output | Raw tokens | Weighted |
+|---|---|---|---|---|---|---|---|---|---|
+| R2-a | Codex | gpt-6.3-astra | 305 | 0.45 M | 0.00 M | 31.40 M | 0.05 M | 31,898,323 | 4.02 M |
+| R2-b | Codex | gpt-6.3-astra | 125 | 0.11 M | 0.00 M | 11.86 M | 0.01 M | 11,981,950 | 1.40 M |
+| R2-c | Codex | gpt-6.3-astra | 252 | 0.27 M | 0.00 M | 32.01 M | 0.04 M | 32,323,903 | 3.80 M |
+| R2-d | Codex | gpt-6.3-astra | 136 | 0.14 M | 0.00 M | 14.79 M | 0.02 M | 14,944,912 | 1.74 M |
+| R2-e | Codex | gpt-6.3-astra | 97 | 0.13 M | 0.00 M | 10.01 M | 0.01 M | 10,146,171 | 1.21 M |
+| R2-f | Codex | gpt-6.3-astra | 127 | 0.16 M | 0.00 M | 15.03 M | 0.02 M | 15,206,944 | 1.79 M |
+| R2-g | Codex | gpt-6.3-astra | 148 | 0.15 M | 0.00 M | 16.97 M | 0.02 M | 17,146,272 | 2.00 M |
+| R2-h | Codex | gpt-6.3-astra | 203 | 0.31 M | 0.00 M | 23.56 M | 0.03 M | 23,908,039 | 2.94 M |
+| R2-i | Codex | gpt-6.3-astra | 156 | 0.15 M | 0.00 M | 17.46 M | 0.02 M | 17,629,457 | 2.04 M |
+| R2-j | Codex | gpt-6.3-astra | 104 | 0.12 M | 0.00 M | 11.47 M | 0.01 M | 11,605,062 | 1.39 M |
+| R2-k | Codex | gpt-6.3-astra | 86 | 0.12 M | 0.00 M | 8.15 M | 0.01 M | 8,275,555 | 1.02 M |
+| wrap-up | Codex | gpt-6.3-astra | 126 | 0.29 M | 0.00 M | 22.11 M | 0.04 M | 22,440,308 | 2.81 M |
+| **Total** | Codex | gpt-6.3-astra | 1865 | 2.40 M | 0.00 M | 214.82 M | 0.29 M | 217,506,896 | 26.17 M |
 
 Weighted: input-token equivalents by each model's own price ratios (Codex input 1, cache write 1, cache read 0.1, output 8; Claude input 1, cache write 1.25, cache read 0.1, output 5). A message counts for the segment of the next case recorded after it. Assumed, not set by the team: Codex: GPT-5 price ratios, scale 1 against Claude.
 <!-- /run-tables:usage -->
@@ -396,13 +391,13 @@ Weighted: input-token equivalents by each model's own price ratios (Codex input 
 | Step | State | Note |
 |---|---|---|
 | logs | done | A53 UID logs pulled and sliced by segment, including pre-clear R2-k-reset-20261224-141054. Final R2-k-20261224-141900 used --end. logcat status confirmed not running. Both final charges matched Credit Details and totalRemain. The TC-067 failure match came from a credit-history response. |
-| ebug-drafts | done | One local RD S3 draft ISS-AMG-22 for O-23 with O-11 and O-18. Reconciled 216 rows and 25 observations. Strict format passed with zero warnings. Secondary verifier accepts only Claude and flags two GPT attribution checks. Independently verified reviewer, attachments and mapping. No filing. |
+| ebug-drafts | done | ISS-AMG-22 from O-23, O-11 and O-18. All 216 rows and 25 observations reconciled. Strict format passed. Secondary checker requires Claude attribution. Reviewer changed S3 to S2. Filed DRA262612P0280 as ETHAN_HSU. Verified BugNeedReview and three attachments. |
 | ebug-dedupe | done | Android search covered 108 Music Generator candidates and all 21 open on 17.1.0. No match for internal silence followed by resumed music. Separate duration, filename, demo and empty-state evidence in ebugs/2026-12-24-r2/dedupe.txt. Carried cases excluded. |
 | ebug-review-page | done | Generated the R2 review page from the draft. One card, two screenshots, sanitized log and file timings. Chrome checked all sections expanded at 320, 375, 600, 760 and 1100 px, light and dark, English UI with bilingual results. No overflow. Keyboard evidence navigation, 200% CSS zoom, input labels, base text contrast and page-lint passed. |
 | questions | done | 26 device questions accounted for. 24 determined by device evidence including prior valid R1 outcomes. Q-4 Jira images and Q-15 Report remain not reached. Seven decisions cover nine question failures. See pm-questions.md for all unsent PM follow-ups. Approved table preview has zero tagged PM questions. |
 | coverage | done | R2-only screenshots/coverage.html. 81/94 controls, 4/4 input dismissals, 31/34 arrows by linked results. Restricting to this run’s non-carried Pass/Fail rows gives 65, 4 and 21. Android records actions.jsonl, so no taps.jsonl proof. Checked both languages and themes in Chrome at 320, 375, 760 and 1100 px. |
 | knowledge | done | A53 R2 I-409 through I-414 and O-1 through O-25 reviewed. Added KF-012–015 and KP-317, updated related entries. KF-012 disputed pending PM on favorite sorting. 330 entries validated. Preserved 45 unrelated inbox items. |
-| usage | done | usage-by-case.csv and usage-baselines.json start at setup and include recovery and wrap-up. Use Codex-only R2 counts. The default combined ledger also picked up references from a concurrent A55 session. Weekly readings are account-wide, no 5-hour counter. |
+| usage | done | The scoped Codex ledger, usage-by-case.csv and cumulative usage-baselines.json agree through the recorded cutoff. Cached input counted once, no A55 sessions. Weekly readings are account-wide. No five-hour counter. |
 | todo | done | Saved library/pdr/summary.android.json: 2 versions (14 steps), 9 AT steps, by Codex. |
 | hub | done | Hub: sent 70 files (29 MB) to the hub. Kept the three newer R3 files on the hub (actions.jsonl, activity.log and results.csv). |
 | recipes | done | Reviewed all repeats. Added generator setup (instrumental-form), credits-from-history and credits-from-mine, leave-credits-to-mine and reopen-my-music. Existing music-form.ts, vocal and description recipes and tools/vocal-check.sh cover the language and audio sequences. Entry, controls and picker paths are in open-generator, controls-pass and pick-three-photos. Keep Generate separate for price review and wait logging. Relaunch differs by locale. Samsung recorder placement and media scope require a visual check. |

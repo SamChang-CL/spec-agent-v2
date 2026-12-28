@@ -2,13 +2,15 @@
 
 **Source:** Spec Agent v2 run `library/pdr/ai-music-generator/android/runs/2026-12-24-r2-full/` on 2026-12-24. Samsung Galaxy A53 SM-A5360, Android 15, Stage, Free account. Approved Android v1, REQ-005, TR261221-0046, 17.1.0.2612211.
 
-**Status:** One verified candidate from the completed R2-a to R2-k review. No ticket filed. The reviewer confirms severity, owner and filing account. The preceding batch used ETHAN_HSU, [AIAgent] and the API. The ISS-ID identifies the finding across batches.
+**Status:** Filed [DRA262612P0280](https://ecl.cyberlink.com/Ebug/eBugHandle/HandleMainEbug.asp?BugCode=DRA262612P0280) on TR261221-0046, severity 2, RD, Functional. Read back as BugNeedReview.
 
-**Legend:** Functional covers the generated audio. S3 indicates a confirmed defect with no explicit specification for the silence interval. RD owns investigation.
+**Filed by:** ETHAN_HSU on 2026-12-24 via API with [AIAgent].
+
+**Legend:** Functional covers the generated audio. The reviewer chose S2 for the interruption in both saved tracks. RD owns investigation.
 
 ---
 
-## 1. ISS-AMG-22 — Music resumes after a false ending and nearly eight seconds of silence  ·  Class: Functional  ·  Severity: S3  ·  Owner: RD
+## 1. ISS-AMG-22 — Music resumes after a false ending and nearly eight seconds of silence  ·  Class: Functional  ·  Severity: S2  ·  Owner: RD
 
 **Report step:** O-23, TC-121, TC-123, TC-127, O-11, TC-069, TC-076, TC-077, TC-086, O-18, TC-167  ·  **Reproduce:** 2/2  ·  **Verified on:** 17.1.0.2612211
 
@@ -352,4 +354,4 @@ All 216 non-MUI cases are accounted for. Of the 158 passes, 41 failures and 17 b
 
 ### Filing order
 
-**1** after the reviewer confirms the decision. Nothing has been filed.
+**1** filed as DRA262612P0280. All three attachments appeared on the ticket.

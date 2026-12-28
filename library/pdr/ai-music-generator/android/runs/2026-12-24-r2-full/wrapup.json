@@ -7,8 +7,8 @@
   },
   "usage": {
    "state": "done",
-   "note": "usage-by-case.csv and usage-baselines.json start at setup and include recovery and wrap-up. Use Codex-only R2 counts. The default combined ledger also picked up references from a concurrent A55 session. Weekly readings are account-wide, no 5-hour counter.",
-   "at": "2026-12-24T06:19:52.534Z"
+   "note": "The scoped Codex ledger, usage-by-case.csv and cumulative usage-baselines.json agree through the recorded cutoff. Cached input counted once, no A55 sessions. Weekly readings are account-wide. No five-hour counter.",
+   "at": "2026-12-24T06:52:54.293Z"
   },
   "storage": {
    "state": "not-done",
@@ -32,8 +32,8 @@
   },
   "ebug-drafts": {
    "state": "done",
-   "note": "One local RD S3 draft ISS-AMG-22 for O-23 with O-11 and O-18. Reconciled 216 rows and 25 observations. Strict format passed with zero warnings. Secondary verifier accepts only Claude and flags two GPT attribution checks. Independently verified reviewer, attachments and mapping. No filing.",
-   "at": "2026-12-24T06:22:54.908Z"
+   "note": "ISS-AMG-22 from O-23, O-11 and O-18. All 216 rows and 25 observations reconciled. Strict format passed. Secondary checker requires Claude attribution. Reviewer changed S3 to S2. Filed DRA262612P0280 as ETHAN_HSU. Verified BugNeedReview and three attachments.",
+   "at": "2026-12-24T06:44:04.403Z"
   },
   "ebug-dedupe": {
    "state": "done",

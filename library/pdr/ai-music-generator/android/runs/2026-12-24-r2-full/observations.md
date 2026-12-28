@@ -112,7 +112,7 @@ Outcome: ticket — DRA262612P0267 covers the exported filename after Rename. No
 ## O-23 · finding · TC-121 · R2-g
 The two TC-121 ukulele test files have a false ending. After a chord decays the music stops, then returns for 1.126 s in song 1 and 25.410 s in song 2. FFmpeg silencedetect=n=-55dB:d=1 measured 31.155–38.737 s and 24.101–31.981 s. Both channels were digitally zero for 7.212 s and 5.344 s respectively within those intervals. Direct listening confirms the late bursts. This is in the MP3s themselves. The threshold describes the measurement, not an acceptance rule. See also O-11 and O-18.
 Evidence: files/TC-121-1.mp3 files/TC-121-2.mp3 screenshots/TC-121-pair.png screenshots/TC-123-gesture8.png
-Outcome: ebug — ISS-AMG-22, RD S3 draft, unintended ending then restarted audio in both TC-121 outputs. No ticket submitted.
+Outcome: ebug — ISS-AMG-22 filed as DRA262612P0280, S2 RD. Both TC-121 outputs restarted after apparent endings.
 
 ## O-24 · tooling · TC-177 · R2-i
 Optional Appium recording for TC-177 returned HTTP 500 before Generate. forceRestart attempted to stop an absent screenrecord process on the A53. No generation was interrupted or repeated.

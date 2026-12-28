@@ -5,15 +5,17 @@
 import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { allCodexRollouts, codexMsg, rolloutLines, weightOf } from '../../../../../../../scripts/lib/codex-usage.ts';
+import { allCodexRollouts, codexMsg, readCodexScope, rolloutLines, weightOf } from '../../../../../../../scripts/lib/codex-usage.ts';
 import { readRecords, toCsv } from '../../../../../../../scripts/lib/csv.ts';
 import { runTime } from '../../../../../../../scripts/lib/run-ledger.ts';
 import { loadWaits } from '../../../../../../../scripts/lib/wait-plan.ts';
 import type { Msg } from '../../../../../../../scripts/token-usage.ts';
 
-const root = '01a2a59a-201e-7932-a646-89bdd891635e', start = Date.parse('2026-12-24T01:11:11Z');
+const scope = readCodexScope(join(import.meta.dirname, '..'));
+if (!scope) throw new Error('Missing Codex run boundaries.');
+const root = scope.root, start = Date.parse(scope.start);
 const args = process.argv.slice(2), check = args.includes('--check'), i = args.indexOf('--through');
-const now = Date.now(), end = i < 0 ? now : Date.parse(args[i + 1]);
+const now = scope.through ? Date.parse(scope.through) : Date.now(), end = i < 0 ? now : Date.parse(args[i + 1]);
 if (!(end > start && end <= now) || args.some((a, n) => a !== '--check' && n !== i && !(i >= 0 && n === i + 1)))
   throw new Error('Use [--check] [--through <past UTC ISO timestamp>].');
 const file = (name: string) => join(import.meta.dirname, '..', name);
@@ -171,7 +173,7 @@ for (const h of ['Wall s', 'Run active s', 'Idle gaps >15m s', 'Outside run log 
   if (Math.abs(sum(records.map(r => +r[index])) - +total[index]) > 0.0001) throw new Error('Unreconciled total for ' + h);
 }
 const output = 'usage-baselines.json', prior = JSON.parse(read(output) || '{"samples":[]}');
-const snapshot = { through: iso(end), threads: owned.size, responses: messages.size, rawTokens: +totals['Raw tokens'],
+const snapshot = { through: iso(end), threads: new Set([...messages.values()].map(m => m.thread)).size, responses: messages.size, rawTokens: +totals['Raw tokens'],
   wallS: +totals['Wall s'], activeS: +totals['Run active s'], idleS: +totals['Idle gaps >15m s'], outsideS: +totals['Outside run log s'],
   measuredDeviceS: device.length ? union(device) / 1000 : null, matched: device.length, unmatched,
   waitS: closed.length ? union(closed) / 1000 : null, closed: closed.length, open: waits.length - closed.length, windows };

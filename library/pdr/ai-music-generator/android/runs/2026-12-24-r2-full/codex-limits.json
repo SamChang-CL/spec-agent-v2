@@ -1,12 +1,12 @@
 {
- "at": "2026-12-24T06:25:30.145Z",
+ "at": "2026-12-24T06:48:35.800Z",
  "windows": [
   {
    "minutes": 10080,
    "resetsAt": 1798363601,
    "plan": "self_serve_business_prolite",
    "run": {
-    "from": 1798074758773,
+    "from": 1798074680755,
     "to": 1798093508397,
     "pctFrom": 28,
     "pctTo": 39
