@@ -548,6 +548,12 @@ belongs to no skill.
   section headings 「Agentic runs: to do」「Regression (AT): to do」; internal names (`whats-next`, `summary.ts`) kept.
   Same day, user asked for the other changes proposed: remaining 「done next」 wording, and each step marked `now` (can
   start today) or `plan` with a `by` date, shown as 「Do now」 and 「Plan」 groups; the save check refuses a step without them.
+- **Version menu remembered per product, platform and tab (2026-12-28).** User: 「can the dashboard remember the
+  status of each product platform combination individually for each session connected? use cookie or something」, e.g.
+  PowerDirector Android set to 「Next 2 GMs」 while PowerDirector iOS keeps the default. Until then the browser held one
+  version choice for every product, and switching product cleared it. Kept in localStorage rather than a cookie: the
+  server has no use for it, and it was already where the tab was kept. Per tab as well (the agent's call): each tab
+  offers different choices, and a tab that does not offer the remembered one used to overwrite it with the default.
 - **Dashboard opens on the next GM; each product and platform is its own (2026-12-07).** User, on PowerDirector iOS:
   「why is it showing all the way to 17.1.0 when the next GM is 16.8.6?」, then: 「the default rule for the dashboard
   should be showing the past ones folded, and showing the "Next GM", then only showing the others when selected via

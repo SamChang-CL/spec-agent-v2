@@ -104,3 +104,50 @@ test('run storage: identical files become clones with their bytes and times', ()
   assert.equal(readFileSync(b, 'utf8'), body);
   rmSync(dir, { recursive: true });
 });
+
+test('the Dashboard remembers the Version menu per product, platform and tab, and carries an older single choice over', () => {
+  const tpl = readFileSync(join(import.meta.dirname, '..', 'boards-page.tpl'), 'utf8');
+  const a = tpl.indexOf('const dashRead ='), b = tpl.indexOf('// read again at every use', a);
+  assert.ok(a >= 0 && b > a);
+  const dashRead = new Function(`${tpl.slice(a, b)}; return dashRead;`)() as (raw: string | null) => { tab: string; vers: Record<string, string> };
+  assert.deepEqual(dashRead(null), { tab: '', vers: {} });
+  for (const junk of ['not json', 'null', '[]', '7', '{"vers":[1]}']) assert.deepEqual(dashRead(junk), { tab: '', vers: {} }, junk);
+  // saved before 2026-12-28: one version, with the view it was chosen on
+  assert.deepEqual(dashRead('{"tab":"runs","ver":"next2","prod":"pdr","plat":"android"}'), { tab: 'runs', vers: { 'pdr/android/runs': 'next2' } });
+  assert.deepEqual(dashRead('{"tab":"next","ver":"","prod":"pdr","plat":"ios"}'), { tab: 'next', vers: {} });
+  assert.deepEqual(dashRead('{"tab":"next","vers":{"pdr/android/next":"next2","pdr/ios/next":"","phd/ios/runs":7},"ver":"all","prod":"pdr","plat":"ios"}'),
+    { tab: 'next', vers: { 'pdr/android/next': 'next2' } });
+  // each place that sets the version goes through the memory: none writes VIEW.ver for another product or tab
+  assert.doesNotMatch(tpl, /VIEW\.prod = \$\('prods'\)\.value; VIEW\.ver = ''/);
+  assert.match(tpl, /\n  landVer\(\);\n/);
+  // the memory itself, with a browser's storage stood in for (and one that refuses every write)
+  const c = tpl.indexOf('const keepVer ='), end = tpl.indexOf('\n', c);
+  const mk = (store: { getItem(k: string): string | null; setItem(k: string, v: string): void }) => new Function('localStorage', `${tpl.slice(a, end)}
+    return { go(prod, plat, tab) { Object.assign(VIEW, { prod, plat, tab }); keep(); landVer(); return VIEW.ver; },
+      choose(v) { setVer(v); keepVer(); }, open(prod, plat, tab, ver) { Object.assign(VIEW, { prod, plat, tab }); setVer(ver); landVer(); return VIEW.ver; } };`)(store);
+  const data = new Map<string, string>(), real = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
+  const refusing = { getItem: (): string | null => { throw new Error('denied'); }, setItem: (): void => { throw new Error('denied'); } };
+  for (const store of [real, refusing]) {
+    const d = mk(store);
+    assert.equal(d.go('pdr', 'android', 'next'), '');
+    d.choose('next2');
+    assert.equal(d.go('pdr', 'ios', 'next'), '', 'another platform keeps its default');
+    assert.equal(d.go('pdr', 'android', 'runs'), '', 'another tab keeps its own');
+    d.choose('16.9.0');
+    assert.equal(d.go('phd', 'android', 'next'), '', 'another product keeps its default');
+    assert.equal(d.go('pdr', 'android', 'next'), 'next2');
+    assert.equal(d.go('pdr', 'android', 'runs'), '16.9.0');
+    // a ver= in the address wins for the visit and is not remembered; leaving and coming back shows the choice again
+    assert.equal(d.open('pdr', 'android', 'next', 'all'), 'all');
+    d.go('pdr', 'android', 'at');
+    assert.equal(d.go('pdr', 'android', 'next'), 'next2');
+    d.choose('');
+    assert.equal(d.go('pdr', 'android', 'runs'), '16.9.0');
+    assert.equal(d.go('pdr', 'android', 'next'), '', 'the default chosen again leaves no entry');
+  }
+  assert.deepEqual(JSON.parse(data.get('spec-agent-v2-dash')!), { tab: 'next', vers: { 'pdr/android/runs': '16.9.0' } });
+  // a second window that still shows the default never erases what another window chose
+  const w1 = mk(real), w2 = mk(real);
+  w1.go('pdr', 'ios', 'next'); w2.go('pdr', 'ios', 'next'); w2.choose('next3'); w1.go('pdr', 'ios', 'runs');
+  assert.equal(w1.go('pdr', 'ios', 'next'), 'next3');
+});

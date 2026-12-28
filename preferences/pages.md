@@ -46,6 +46,10 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
   customer was on; what users reported has a written summary per version, due when newer reports come in
   (`quality.ts … due`); every column says what it means, and anyone who reached the page may set the menus, except on
   the hub (`scripts/PAGES.md`, `lib/quality.ts`, `cs-report/SKILL.md`).
+- **Version menu remembered per product, platform and tab (2026-12-28).** Each browser keeps the Dashboard's Version
+  choice of every product, platform and tab on its own (one on 「Next 2 GMs」 leaves the others on their default), in
+  its localStorage, never on the server; a `ver=` in the address still wins (`scripts/PAGES.md`, `boards-page.tpl`
+  `landVer`).
 - **Release KPIs and CS summary (2026-12-24).** Require zero S1 CS eBugs and allow D+7 crash-free users to fall by up to 0.05 percentage points from the previous reading. Open tickets by default on Compare releases (`scripts/PAGES.md`, `lib/quality.ts`).
 - **CS issues (2026-12-23, formerly Released versions).** Compare releases opens versions from Version / GM.
   Use one CS eBug total, separate S1 and S2 counts and a fixed-size, scrollable version picker in the detail view.

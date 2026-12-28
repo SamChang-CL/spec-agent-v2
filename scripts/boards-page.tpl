@@ -849,10 +849,36 @@ function tableRoles(root) {
 let FOLD = {}; try { FOLD = JSON.parse(localStorage.getItem('spec-agent-v2-fold') || '{}'); } catch (e) {}
 // The view (user, 2026-11-25/26): the product, its platform (never two listed together), the tab (To do, the
 // first one and where a first visit lands, user 2026-12-07 · agentic runs · Regression (AT)) and one version or all ('none' = not tested yet). A visit without a view in its address lands on
-// PowerDirector · Android (user, 2026-11-27); the tab and version are remembered per browser.
-let VIEW = { tab: 'next', ver: '' }; try { const { tab, ver } = JSON.parse(localStorage.getItem('spec-agent-v2-dash') || '{}'); VIEW = { ...VIEW, ...(tab ? { tab } : {}), ...(ver ? { ver } : {}) }; } catch (e) {}
+// PowerDirector · Android (user, 2026-11-27); the tab is remembered per browser, and so is the Version menu's choice,
+// one for each product, platform and tab (user, 2026-12-28: PowerDirector Android left on 「Next 2 GMs」 leaves
+// PowerDirector iOS on its default). Kept in this browser's localStorage, so each browser that opens the pages has its
+// own; nothing is sent to the server. The value: { tab, vers: { 'pdr/android/next': 'next2', … } }, a default choice
+// has no entry. One saved before 2026-12-28 held a single version with the view it was chosen on: it becomes that
+// view's entry.
+const dashRead = raw => { let o = null; try { o = JSON.parse(raw || '{}'); } catch (e) {}
+  if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+  const vers = {}, str = v => typeof v === 'string' && v !== '';
+  if (o.vers && typeof o.vers === 'object' && !Array.isArray(o.vers)) { for (const [k, v] of Object.entries(o.vers)) if (str(v)) vers[k] = v; }
+  else if (str(o.ver) && str(o.prod) && str(o.plat) && str(o.tab)) vers[`${o.prod}/${o.plat}/${o.tab}`] = o.ver;
+  return { tab: str(o.tab) ? o.tab : '', vers }; };
+// read again at every use: another tab of this browser may have saved a choice since. DASH_OWN holds the choices for
+// this visit when the browser refuses the storage, so they still last until the page is closed.
+let DASH_OWN = null;
+const dashMem = () => { if (DASH_OWN) return DASH_OWN; try { return dashRead(localStorage.getItem('spec-agent-v2-dash')); } catch (e) { return dashRead(''); } };
+const dashSave = m => { try { localStorage.setItem('spec-agent-v2-dash', JSON.stringify(m)); DASH_OWN = null; } catch (e) { DASH_OWN = m; } };
+let VIEW = { tab: dashMem().tab || 'next', ver: '' };
 VIEW.prod = 'pdr'; VIEW.plat = 'android';
-const keep = () => { try { localStorage.setItem('spec-agent-v2-dash', JSON.stringify(VIEW)); } catch (e) {} };
+// VER_OF: the product/platform/tab VIEW.ver is the choice of ('' = not read yet). render() calls landVer() once the
+// product and platform are settled: arriving on another one (a menu, a tab, a link with no ver=) shows what this
+// browser remembers for it, else the default. setVer() is a choice made for the view shown (the menu, a link's ver=).
+// keep() saves the tab only; keepVer() saves the version, and only where the reader chose one (the Version menu, a
+// link on the page that names a version): never a ver= merely opened or gone back to, nor what render() corrected.
+let VER_OF = '';
+const verKeyOf = () => `${VIEW.prod}/${VIEW.plat}/${VIEW.tab}`;
+const setVer = v => { VIEW.ver = v; VER_OF = verKeyOf(); };
+const landVer = () => { const k = verKeyOf(); if (k !== VER_OF) { VIEW.ver = dashMem().vers[k] ?? ''; VER_OF = k; } };
+const keep = () => { const m = dashMem(); m.tab = VIEW.tab; dashSave(m); };
+const keepVer = () => { const m = dashMem(); m.tab = VIEW.tab; if (VIEW.ver) m.vers[VER_OF] = VIEW.ver; else delete m.vers[VER_OF]; dashSave(m); };
 // Sort (user, 2026-11-24), inside each group, remembered per browser: recent activity (a run's last result, an approval or a draft,
 // whichever is newest on either platform), what waits on a person (open questions, answers and notes, then failed
 // cases of the last run), or name.
@@ -894,7 +920,7 @@ const fromUrl = () => { const u = new URLSearchParams(location.search), g = k =>
   KB.week = g('kweek');
   if (VIEW.tab === 'rel') REL_VIEWS.set(`${VIEW.prod}/${VIEW.plat}`, readRelease(u));
   CR = ['w', 'm', 'y', 'all'].includes(g('crange')) ? g('crange') : 'm';
-  if (u.has('ver')) VIEW.ver = g('ver'); if (SORTS.some(x => x[0] === g('sort'))) SORT = g('sort'); if (g('q')) $('q').value = g('q'); };
+  if (u.has('ver')) setVer(g('ver')); else VER_OF = ''; if (SORTS.some(x => x[0] === g('sort'))) SORT = g('sort'); if (g('q')) $('q').value = g('q'); };
 fromUrl();
 addEventListener('popstate', () => { VIEW.ver = ''; $('q').value = ''; fromUrl(); keep(); render(); });
 const toUrl = () => { const u = new URLSearchParams(), q = $('q').value.trim();
@@ -1066,7 +1092,7 @@ $('list').addEventListener('submit', async e => {
 $('list').addEventListener('click', async e => {
   const go = e.target.closest('[data-go]');
   // its own history entry (the view otherwise replaces the address in place), so Back returns to the summary
-  if (go) { e.preventDefault(); history.pushState(null, '', location.href); VIEW.tab = go.dataset.go; VIEW.ver = go.dataset.ver ?? ''; keep(); render(); scrollTo(0, 0); $(`tab-${VIEW.tab}`)?.focus(); return; }
+  if (go) { e.preventDefault(); history.pushState(null, '', location.href); VIEW.tab = go.dataset.go; if (go.dataset.ver != null) { setVer(go.dataset.ver); keepVer(); } else keep(); render(); scrollTo(0, 0); $(`tab-${VIEW.tab}`)?.focus(); return; }
   const all = e.target.closest('[data-foldall]');
   if (all) { for (const k of all.dataset.ids.split('|')) FOLD[k] = all.dataset.foldall === 'shut'; try { localStorage.setItem('spec-agent-v2-fold', JSON.stringify(FOLD)); } catch (x) {} render(); document.querySelector('[data-foldall]')?.focus(); return; }
   const ask = e.target.closest('[data-ask]');
@@ -1864,6 +1890,7 @@ function render() {
   // product with no table at all have their weekly report and suggestion sheet there
   const csPl = VIEW.tab === 'rel' ? D.cs?.[VIEW.prod] ?? [] : [], okPlat = pl => nPlat(pl) > 0 || csPl.includes(pl);
   if (!okPlat(VIEW.plat)) VIEW.plat = mine.length ? [...PLATS].sort((a, b) => nPlat(b) - nPlat(a))[0] : csPl[0] ?? '';
+  landVer();
   $('plats').innerHTML = (VIEW.plat ? '' : `<option value="" selected disabled hidden>${tx('No platform yet', '尚無平台')}</option>`) + PLATS.map(pl => `<option value="${pl}"${VIEW.plat === pl ? ' selected' : ''}${okPlat(pl) ? '' : ' disabled'}>${platName(pl)}</option>`).join('');
   const platted = mine.filter(x => x.p.platform === VIEW.plat), nAt = platted.filter(isAt).length;
   $('tabs').innerHTML = [['next', tx('To do', '待辦事項'), 0, tx('Tasks to plan or do now for the versions under way and for AT, summarised by an agent', '進行中版本與 AT 現在該規劃或執行的工作，由 Agent 摘要')], ['runs', tx('Agentic runs', 'Agent 執行'), platted.length - nAt, tx('Tables tested by the agent, waiting for their conversion to AT', '由 Agent 測試、待轉成 AT 的表格')], ['at', tx('Regression (AT)', '回歸測試（AT）'), nAt, tx('Tables converted to automated tests', '已轉成自動化測試的表格')], ['live', tx('Crashes & known bugs', '當機與已知問題'), 0, tx('Crash rates from iDelphiva and the open eBugs of this product in eCL', '來自 iDelphiva 的當機率，以及此產品在 eCL 的未結 eBug')], ['rel', tx('CS issues', '客服問題'), 0, tx('Compare customer service eBugs by release and explore weekly issues with no reported version', '依版本比較客服 eBug，並查看週報中未指明版本的問題')]]
@@ -2008,11 +2035,11 @@ function autoAt(groups) {
 $('list').addEventListener('click', e => { const b = e.target.closest('[data-fold]'); if (!b) return;
   FOLD[b.dataset.fold] = b.getAttribute('aria-expanded') === 'true'; try { localStorage.setItem('spec-agent-v2-fold', JSON.stringify(FOLD)); } catch (x) {}
   render(); document.querySelector(`[data-fold="${CSS.escape(b.dataset.fold)}"]`)?.focus(); });
-// the name in the top bar: back to where the Dashboard starts (To do, no version filter or search), keeping the
+// the name in the top bar: back to where the Dashboard starts (To do with the versions remembered for it, no search), keeping the
 // product and platform; its own history entry, so Back returns to the tab left
 $('brand').onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault();
   if (VIEW.tab !== 'next') history.pushState(null, '', location.href);
-  VIEW.tab = 'next'; VIEW.ver = ''; $('q').value = ''; keep(); render(); scrollTo(0, 0); $('tab-next')?.focus(); };
+  VIEW.tab = 'next'; $('q').value = ''; keep(); render(); scrollTo(0, 0); $('tab-next')?.focus(); };
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { VIEW.tab = b.dataset.tab; keep(); render(); } };
 // the tabs move with the arrow keys, Home and End (the tab pattern): the new tab is chosen and keeps the focus
 $('tabs').onkeydown = e => {
@@ -2021,8 +2048,8 @@ $('tabs').onkeydown = e => {
   e.preventDefault(); VIEW.tab = all[(j + all.length) % all.length].dataset.tab; keep(); render(); $(`tab-${VIEW.tab}`).focus();
 };
 $('plats').onchange = () => { VIEW.plat = $('plats').value; keep(); render(); };
-$('prods').onchange = () => { VIEW.prod = $('prods').value; VIEW.ver = ''; keep(); render(); };
-$('fver').onchange = () => { VIEW.ver = $('fver').value; keep(); render(); };
+$('prods').onchange = () => { VIEW.prod = $('prods').value; keep(); render(); };
+$('fver').onchange = () => { setVer($('fver').value); keepVer(); render(); };
 $('q').oninput = render;
 // the AT menu (this computer only): save through the pages server, redraw from its answer; a table that leaves this tab
 // says where it went, with an Undo (no confirm box)

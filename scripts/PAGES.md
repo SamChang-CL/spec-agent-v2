@@ -421,7 +421,17 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   and inlined by `ebug-review.ts`; its look uses each page's own tokens. The select stays for keyboard, touch and
   screen readers. No page builds its own hover list (`page-checks.md`).
 - **Dashboard columns, AT states and the AT tab (user, 2026-11-27).** Cases is its own column on Agentic runs (not under
-  the feature's name); a visit without a view in its address lands on PowerDirector · Android. Each table's AT menu is
+  the feature's name); a visit without a view in its address lands on PowerDirector · Android. **The Version menu is remembered per
+  product, platform and tab (user, 2026-12-28):** each browser keeps its own choice for every one (PowerDirector
+  Android left on 「Next 2 GMs」 leaves PowerDirector iOS on 「Next GM」; To do, Agentic runs and Regression (AT) each
+  keep theirs, so a choice one tab does not offer is not lost by passing through it). Arriving on a product, platform
+  or tab from a menu, a tab, the name in the top bar or a link with no `ver=` shows what the browser remembers for
+  it, else the default; a `ver=` in the address wins for that visit. Only a choice the reader makes is remembered (the
+  Version menu, a link on the page that names a version): never a `ver=` merely opened or gone back to. A browser
+  that refuses the storage keeps the choices until the page is closed. It is this browser's localStorage
+  (`spec-agent-v2-dash`: the tab, and `vers` by `<product>/<platform>/<tab>`; a default has no entry), never a cookie
+  or the server, so it follows the browser and the address it opened the pages at; Settings › 「Forget remembered
+  views」 clears it. The tab stays one for the whole Dashboard. Each table's AT menu is
   Waiting, Mark as AT or **Not AT-capable** (stays on Agentic runs; `regression.json` `"state": "na"`, `regression.ts
   … --na`). Regression (AT) lists one line per table with its latest completed Jenkins build: Tests, Pass, Fail,
   Blocked, Skipped, [AT Found] eBugs (this run / open: filed since the latest build started, of every one still open; eCL Short Descriptions tagged `[AT Found]`, or `[AT]`; user, 2026-12-02; no PM column), and the build's own
