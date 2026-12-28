@@ -732,11 +732,12 @@ second start just prints the running server's address.
 **The Dashboard** (the first page):
 
 - Choose the **product**, then the **platform** (PC, Mac, Android, iOS; one with no table yet is dimmed).
-- Five tabs: **To do** (an agent's summary, per product and platform, of the tasks to plan or do now for
+- Six tabs: **To do** (an agent's summary, per product and platform, of the tasks to plan or do now for
   the versions under way and for AT, with readers' comments; it opens on the next GM), **Agentic runs** (tested by the
   agent, waiting for AT conversion), **Regression (AT)** (converted, with their Jenkins results), **Crashes &
   known bugs** (crash rates an agent read from iDelphiva, and the eBug report as the team's weekly report counts it,
-  snapshotted every Monday at 08:00) and **CS issues**. Under **Compare releases**, select **Version / GM** to
+  snapshotted every Monday at 08:00), **CS issues** and **Wishlist** (anyone who can open the page leaves a wish for a
+  feature, written and deleted like a To do comment, filtered by feature, kept on the pages computer). Under **CS issues**, **Compare releases**, select **Version / GM** to
   see a version's KPIs, critical fixes, linked issues and customer-service eBugs. The comparison shows the latest
   seven releases with separate S1 and S2 counts. **Show all** makes older versions available in the picker.
   The default KPIs require zero S1 CS eBugs and allow D+7 crash-free users to fall by up to 0.05 percentage

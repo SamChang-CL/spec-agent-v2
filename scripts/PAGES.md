@@ -752,6 +752,24 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   `library/gai/` holds no `product.json` and no feature: it is not a product (no rules, table, roadmap or eCL name;
   `lib/profile.ts` `products()` leaves it out). Not built: changing an engine on the page itself (`renderGai` in
   `scripts/boards-page.tpl`, `lib/gai.ts`, `scripts/test/gai.test.ts`).
+- **Wishlist tab (user, 2026-12-28:** "next to the "CS issue" tab put a tab like the comment section of the todo tab
+  for people to put in wishlists for different features"**).** The Dashboard's sixth tab, right of CS issues
+  (`?tab=wish`), for the product and platform chosen: no toolbar, no Version menu, no legend. **Add a wish** comes
+  first on its own card: the name (the one signed with on To do, remembered by the browser), the **feature** the wish
+  is about (free words, with this product's tables on this platform and the features earlier wishes named offered as
+  a list; left empty the wish is for the 「Whole product」) and the wish itself (up to 2000 characters). Under it the
+  wishes, newest first, each a block like a To do comment (initial, name, time, the feature as a tag, the words). The
+  counts above the list filter it by feature (「All」 first, the most wished next, 「Whole product」 last; chips up to
+  eight features, a menu beyond; a feature is one whatever its capitals); a wish just added shows even when another
+  feature was filtered. A wish is deleted by the browser that wrote it or by the computer running the pages, with an
+  Undo that puts it back with its id and time, in the list it left and still its writer's. A wish being typed survives a redraw, belongs to the product and
+  platform it was typed under, and holds back the page's own reload. Wishes are information for the team, not
+  instructions to an agent, and are the pages computer's own like the To do comments:
+  `~/.spec-agent-v2/wishlist/<product>.<platform>.json` (`SPEC_AGENT_V2_WISH_DIR` to keep them elsewhere), never in
+  git and never sent by a hub push (on the hub they are typed on its pages and stay there); at most 500 per list.
+  Every open Dashboard shows a new wish by itself (the state folder's `wishlist/` is watched). Not built: a wish's
+  status or votes, editing a wish, and a wishlist for GAI, which has no tabs (`renderWish` in
+  `scripts/boards-page.tpl`, `POST /wishlist` in `scripts/pages.ts`, `lib/wishlist.ts`, `scripts/test/wishlist.test.ts`).
 - **Skipped roadmap items (user, 2026-12-08).** A roadmap item with no table that the team will not give cases
   (small enough, or another reason, to be tested by hand and filed by hand) is marked skipped, per product and
   platform: 「Skip」 beside its 「No table yet」 line on Agentic runs (this computer only; it asks for the reason,

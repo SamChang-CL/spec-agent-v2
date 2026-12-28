@@ -40,10 +40,11 @@ and the [hub tests](../../../../scripts/test/hub.test.ts).
 | Mark AT, link a job, skip a roadmap item or correct a CS issue | The Dashboard requires a local request on its server. Make durable changes in the working checkout. |
 | Tag why a bug escaped | Readers of the working checkout's pages can tag it. The hub blocks remote tagging. |
 | Comment on To do, request an update or mark a step | Readers who can open that Dashboard, including the hub. The browser that posted a comment or the server computer can delete it. |
+| Add a wish on Wishlist | Readers who can open that Dashboard, including the hub. The browser that added a wish or the server computer can delete it. |
 | Change theme, language or name | Any reader, in that browser. **Forget remembered views** clears view choices and keeps those preferences and unsaved answers. |
 
 The agent's summary is `library/<product>/summary.<platform>.json`. Reader feedback stays on the server
-where it was entered, under the state folder's `summary/`. For a missing comment, check which address
+where it was entered, under the state folder's `summary/` (wishes: `wishlist/`). For a missing comment, check which address
 the reader used. The hub has its own discussion. The server's command `node scripts/settings.ts` shows
 the settings path and fixed seat information. Browser preferences are in **Settings** on the page.
 

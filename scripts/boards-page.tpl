@@ -278,6 +278,11 @@ h3 { margin: 0; font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.03
 .cform textarea { min-height: 104px; width: 100%; max-width: 76ch; resize: vertical; line-height: 1.5 } .cform textarea::placeholder { color: var(--muted) }
 .cform input:hover, .cform textarea:hover { border-color: var(--muted) }
 .solid { height: 40px; padding: 0 16px; border: 1px solid var(--ink); border-radius: var(--r-lg); background: var(--ink); color: var(--panel); font: 600 var(--fs-sm)/1 var(--body); white-space: nowrap; cursor: pointer } .solid:hover { opacity: .88 } .solid:disabled { opacity: .5; cursor: default }
+/* 「Wishlist」 (user, 2026-12-28): the form comes first on its own card, the wishes under it look like the comments */
+.wform { margin-top: 0; padding-top: 0; border-top: 0 } .wform > .hint { margin: 0 0 4px; max-width: 76ch } .wfacets { margin-bottom: 16px }
+/* a feature is named in free words, up to 80 characters: its tag and its chip wrap, never wider than the card */
+.cm .who .wtag, .wfacets .cb-chip { max-width: 100%; height: auto; padding-block: 2px; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; text-align: left } .cm .who .wtag { min-height: 22px }
+@media (min-width: 601px) { .wform .row > label { min-width: 72px } }
 .cform .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px }
 @media (max-width: 600px) { .sumtop .ghost { margin-left: 0 } .vhd .right { margin-left: 0; flex: 1 1 100% } .vcard { padding: 16px } }
 @media (pointer: coarse) { .cform input, .cm .who .ghost, .solid { min-height: 44px } }
@@ -929,7 +934,7 @@ function writeRelease(u, s) {
 // The view is also in the address (?prod=pdr&plat=android&tab=runs&ver=16.9.0&sort=name&q=…), so a link opens the same
 // view; a link's view wins over what this browser remembers, and is remembered only once the reader changes something.
 const fromUrl = () => { const u = new URLSearchParams(location.search), g = k => u.get(k) ?? '';
-  if (g('prod')) VIEW.prod = g('prod'); if (g('plat')) VIEW.plat = g('plat'); if (['next', 'runs', 'at', 'live', 'rel'].includes(g('tab'))) VIEW.tab = g('tab');
+  if (g('prod')) VIEW.prod = g('prod'); if (g('plat')) VIEW.plat = g('plat'); if (['next', 'runs', 'at', 'live', 'rel', 'wish'].includes(g('tab'))) VIEW.tab = g('tab');
   KB.week = g('kweek');
   if (VIEW.tab === 'rel') REL_VIEWS.set(`${VIEW.prod}/${VIEW.plat}`, readRelease(u));
   CR = ['w', 'm', 'y', 'all'].includes(g('crange')) ? g('crange') : 'm';
@@ -1123,6 +1128,88 @@ $('list').addEventListener('click', async e => {
       toast(cbEsc(tx('Comment deleted.', '留言已刪除。')), async () => { const k = await sumPost('/summary/comment', { by: c.by, text: c.text, token: cid(), restore: c }); rememberMine(k.added); render(); }); }
     catch (err) { del.disabled = false; alert(tx(`Not deleted: ${err.message}`, `未刪除：${err.message}`)); } }
 });
+// ---- 「Wishlist」 (user, 2026-12-28): the tab right of CS issues, for this product and platform. Anyone who can open
+// the page leaves a wish for a feature, written and deleted like a To do comment (the browser that wrote it, or the
+// computer running the pages, with an Undo); each wish names the feature it is about, or none for the product as a
+// whole, and the list is filtered by feature. Kept on the pages computer (lib/wishlist.ts, D.wishes), never in git.
+let WISH_KEY = '', W_FEATS = [];
+const W_DRAFT = {}, W_PICK = {};   // per product/platform: the wish being typed ({ text, feature }), the feature shown
+const myWishes = () => { try { return JSON.parse(localStorage.getItem('spec-agent-v2-my-wishes') || '[]'); } catch (e) { return []; } };
+const rememberWish = id => { try { localStorage.setItem('spec-agent-v2-my-wishes', JSON.stringify([...new Set([...myWishes(), id])].slice(-200))); } catch (e) {} };
+const wkey = s => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+const wDrafting = () => Object.values(W_DRAFT).some(d => d && (d.text || d.feature));
+$('list').addEventListener('input', e => { const f = { wtext: 'text', wfeat: 'feature' }[e.target.id]; if (f) (W_DRAFT[e.target.dataset.view] ??= {})[f] = e.target.value; });
+function renderWish(prodName) {
+  $('none').hidden = true; document.querySelector('.bar').hidden = true;
+  const where = `${prodName} ${platName(VIEW.plat)}`, vk = `${VIEW.prod}/${VIEW.plat}`;
+  $('f').textContent = tx('Wishes are kept on the computer that serves these pages. All times Taipei.', '願望保存在提供此頁面的電腦上。時間皆為台北時間。');
+  toUrl();
+  if (!VIEW.plat) { WISH_KEY = ''; $('list').innerHTML = ''; $('none').hidden = false; $('none').textContent = tx(`No table for ${prodName} yet.`, `${prodName} 還沒有表格。`); return; }
+  const W = D.wishes?.[VIEW.prod]?.[VIEW.plat] ?? [];
+  // the features a wish can name: this product's tables on this platform, then what earlier wishes named
+  const tables = (D.products.find(p => p.id === VIEW.prod)?.features ?? []).filter(f => f.platforms.some(p => p.platform === VIEW.plat)).map(f => f.title);
+  // one group per feature named, whatever its capitals: the most wished first, the wishes that name none last
+  const groups = new Map();
+  for (const w of W) { const k = wkey(w.feature), g = groups.get(k) ?? { k, label: w.feature.replace(/\s+/g, ' ').trim(), n: 0 }; g.n++; groups.set(k, g); }
+  const feats = [...groups.values()].sort((a, b) => !a.k - !b.k || b.n - a.n || a.label.localeCompare(b.label));
+  if (W_PICK[vk] != null && !groups.has(W_PICK[vk])) delete W_PICK[vk];
+  const pick = W_PICK[vk] ?? null;
+  // drawn again only when what it shows changed: a redraw would empty a wish being typed
+  const key = JSON.stringify([L, vk, D.local, W, myWishes(), pick, tables]);
+  if (key === WISH_KEY && $('list').firstChild) return;
+  WISH_KEY = key; W_FEATS = feats;
+  // a draft belongs to the product and platform it was typed under; the name is the one signed with elsewhere
+  const was = $('wtext'), same = was?.dataset.view === vk, d = W_DRAFT[vk] ?? {}, act = same ? document.activeElement : null;
+  const draft = { text: d.text ?? '', feature: d.feature ?? '', by: $('wby')?.value ?? signedAs(), focus: act?.id ?? '', sel: act && 'selectionStart' in act ? [act.selectionStart, act.selectionEnd] : [0, 0] };
+  const general = tx('Whole product', '整個產品'), nameOf = g => g.k ? cbEsc(g.label) : general;
+  // the counts filter the list (page-checks.md › Count chips that filter): chips up to eight features, a menu beyond
+  const chip = (i, label, n) => `<button type="button" class="cb-chip" data-wf="${i}" aria-pressed="${i < 0 ? pick == null : feats[i].k === pick}">${label} <b>${n}</b></button>`;
+  const flabel = tx('Feature', '功能');
+  const filter = feats.length < 2 ? '' : `<div class="cb-facets wfacets"><div class="cb-facet" role="group" aria-label="${cbEsc(flabel)}"><span class="cb-facet-l">${flabel}</span><div class="cb-cluster">${feats.length <= 8
+    ? chip(-1, tx('All', '全部'), W.length) + feats.map((g, i) => chip(i, nameOf(g), g.n)).join('')
+    : `<select id="wfsel" class="esel" aria-label="${cbEsc(flabel)}"><option value="-1"${pick == null ? ' selected' : ''}>${tx('All', '全部')} (${W.length})</option>${feats.map((g, i) => `<option value="${i}"${g.k === pick ? ' selected' : ''}>${nameOf(g)} (${g.n})</option>`).join('')}</select>`}</div></div></div>`;
+  const mineIds = new Set(myWishes());
+  // newest first; each wish is a block of its own, as a To do comment is: initial, name, time, the feature, the words
+  const shown = [...W].reverse().filter(w => pick == null || wkey(w.feature) === pick);
+  const rows = shown.map(w => { const name = w.by || tx('Someone', '匿名');
+    return `<li class="cm" id="w-${cbEsc(w.id)}"><span class="av" aria-hidden="true">${cbEsc([...name.trim()][0]?.toUpperCase() ?? '?')}</span><div class="bd"><div class="who"><b>${cbEsc(name)}</b><time datetime="${cbEsc(w.at)}">${cbWhen(w.at)}</time><span class="badge wtag">${wkey(w.feature) ? cbEsc(w.feature) : general}</span>${D.local || mineIds.has(w.id) ? `<button type="button" class="ghost" data-wdel="${cbEsc(w.id)}" aria-label="${cbEsc(tx(`Delete the wish of ${name}`, `刪除 ${name} 的願望`))}">${tx('Delete', '刪除')}</button>` : ''}</div><p>${cbEsc(w.text)}</p></div></li>`; }).join('');
+  const nFeat = feats.filter(g => g.k).length;
+  const count = `<span>${W.length ? tx(`${W.length} ${W.length === 1 ? 'wish' : 'wishes'} on ${where}`, `${where}：${W.length} 個願望`) : tx(`None on ${where} yet`, `${where} 尚無願望`)}</span>${nFeat ? `<span>${tx(`${nFeat} ${nFeat === 1 ? 'feature' : 'features'}`, `${nFeat} 個功能`)}</span>` : ''}`;
+  const options = [...new Map([...tables, ...feats.filter(g => g.k).map(g => g.label)].map(t => [wkey(t), t])).values()].map(t => `<option value="${cbEsc(t)}"></option>`).join('');
+  const form = `<form class="cform wform" id="wform"><h3>${tx('Add a wish', '新增願望')}</h3><p class="hint">${tx(`What would you like a feature of ${where}, its test cases, its runs or these pages to do? One wish at a time.`, `你希望 ${where} 的某個功能、其測試案例、執行或這些頁面能做到什麼？一次寫一個願望。`)}</p>
+    <div class="row"><label for="wby">${tx('Your name', '你的名字')}</label><input id="wby" type="text" maxlength="60" autocomplete="name" value="${cbEsc(draft.by)}"></div>
+    <div class="row"><label for="wfeat">${tx('Feature', '功能')}</label><input id="wfeat" type="text" maxlength="80" autocomplete="off" list="wfeats" data-view="${cbEsc(vk)}" value="${cbEsc(draft.feature)}" placeholder="${cbEsc(tx('Empty: the whole product', '留空：整個產品'))}" aria-describedby="wfeat-h"><datalist id="wfeats">${options}</datalist><span class="hint" id="wfeat-h">${tx('Pick one from the list or type its name.', '從清單選擇，或直接輸入名稱。')}</span></div>
+    <label for="wtext">${tx('Wish', '願望')}</label><textarea id="wtext" maxlength="2000" required data-view="${cbEsc(vk)}" placeholder="${cbEsc(tx('What should it do, and what would that save or make possible?', '希望它做到什麼？能省下什麼或帶來什麼？'))}">${cbEsc(draft.text)}</textarea>
+    <div class="row"><button type="submit" class="solid">${tx('Add wish', '送出願望')}</button><span class="hint">${tx('Everyone who can open this page sees it. Wishes are kept on the computer that serves these pages.', '所有能開啟此頁的人都看得到。願望保存在提供此頁面的電腦上。')}</span></div></form>`;
+  const list = rows ? `${filter}<ul class="cms">${rows}</ul>` : `<p class="cnone">${tx('No wish yet. Be the first: name a feature and say what you would like it to do.', '尚無願望。成為第一個：寫下功能名稱與你希望它做到的事。')}</p>`;
+  $('list').innerHTML = `<section><div class="sec"><h2>${tx('Wishlist', '願望清單')}</h2><span class="meta cb-meta">${count}</span></div><div class="card vcard">${form}</div><div class="card vcard" id="c-wishes" aria-live="polite">${list}</div></section>`;
+  if (['wtext', 'wfeat', 'wby'].includes(draft.focus)) { const el = $(draft.focus); el.focus(); el.setSelectionRange(...draft.sel); }
+}
+$('list').addEventListener('submit', async e => {
+  if (e.target.id !== 'wform') return; e.preventDefault();
+  const text = $('wtext').value.trim(), feature = $('wfeat').value.trim(), by = $('wby').value.trim(), b = e.target.querySelector('button[type=submit]'), vk = `${VIEW.prod}/${VIEW.plat}`; if (!text) return;
+  b.disabled = true;
+  try { try { if (by) localStorage.setItem('spec-agent-v2-q-by', by); } catch (err) {}
+    const j = await sumPost('/wishlist', { by, feature, text, token: cid() }); rememberWish(j.added); delete W_DRAFT[vk];
+    // the new wish is shown: a filter on another feature gives way to it
+    if (W_PICK[vk] != null && W_PICK[vk] !== wkey(feature)) delete W_PICK[vk];
+    $('wtext').value = ''; $('wfeat').value = ''; render(); toast(cbEsc(tx('Wish added.', '願望已送出。'))); }
+  catch (err) { b.disabled = false; alert(tx(`Not added: ${err.message}`, `未送出：${err.message}`)); }
+});
+$('list').addEventListener('click', async e => {
+  const wf = e.target.closest('[data-wf]');
+  if (wf) { const vk = `${VIEW.prod}/${VIEW.plat}`, g = W_FEATS[+wf.dataset.wf];
+    // the chosen chip pressed again returns to All
+    if (g && W_PICK[vk] !== g.k) W_PICK[vk] = g.k; else delete W_PICK[vk];
+    render(); document.querySelector('[data-wf][aria-pressed="true"]')?.focus(); return; }
+  const del = e.target.closest('[data-wdel]'); if (!del) return;
+  del.disabled = true; const product = VIEW.prod, platform = VIEW.plat;   // Undo goes back to the list it left, whatever is shown by then
+  try { const j = await sumPost('/wishlist', { delete: del.dataset.wdel, token: cid() }), w = j.deleted; render();
+    toast(cbEsc(tx('Wish deleted.', '願望已刪除。')), async () => { const k = await sumPost('/wishlist', { product, platform, by: w.by, feature: w.feature, text: w.text, token: cid(), restore: w }); rememberWish(k.added); render(); }); }
+  catch (err) { del.disabled = false; alert(tx(`Not deleted: ${err.message}`, `未刪除：${err.message}`)); }
+});
+$('list').addEventListener('change', e => { if (e.target.id !== 'wfsel') return;
+  const vk = `${VIEW.prod}/${VIEW.plat}`, g = W_FEATS[+e.target.value]; if (g) W_PICK[vk] = g.k; else delete W_PICK[vk]; render(); $('wfsel')?.focus(); });
 // ---- 「Crashes & known bugs」 (user, 2026-12-10): the tab right of Regression (AT), for this product and platform.
 // Crash rate first (the figure that matters most): what an agent read from iDelphiva and saved (lib/crash.ts), the
 // newest version's rate as the headline, a row per version, and how each moved since the reading before. Then the
@@ -1973,7 +2060,7 @@ function render() {
   // GAI has no platform and no tabs: the platform menu and the tab row go, and the page is its list of engines
   const gai = VIEW.prod === GAI;
   $('plats').closest('.crumb').hidden = gai; document.querySelector('.nav2').hidden = gai;
-  if (gai) { NEXT_KEY = ''; LIVE_KEY = ''; QUAL_KEY = ''; renderGai(); return; }
+  if (gai) { NEXT_KEY = ''; LIVE_KEY = ''; QUAL_KEY = ''; WISH_KEY = ''; renderGai(); return; }
   // the platform: the one chosen while this product has tables on it, else the one with the most; one without a table
   // cannot be chosen
   const nPlat = pl => mine.filter(x => x.p.platform === pl).length;
@@ -1984,18 +2071,20 @@ function render() {
   landVer();
   $('plats').innerHTML = (VIEW.plat ? '' : `<option value="" selected disabled hidden>${tx('No platform yet', '尚無平台')}</option>`) + PLATS.map(pl => `<option value="${pl}"${VIEW.plat === pl ? ' selected' : ''}${okPlat(pl) ? '' : ' disabled'}>${platName(pl)}</option>`).join('');
   const platted = mine.filter(x => x.p.platform === VIEW.plat), nAt = platted.filter(isAt).length;
-  $('tabs').innerHTML = [['next', tx('To do', '待辦事項'), 0, tx('Tasks to plan or do now for the versions under way and for AT, summarised by an agent', '進行中版本與 AT 現在該規劃或執行的工作，由 Agent 摘要')], ['runs', tx('Agentic runs', 'Agent 執行'), platted.length - nAt, tx('Tables tested by the agent, waiting for their conversion to AT', '由 Agent 測試、待轉成 AT 的表格')], ['at', tx('Regression (AT)', '回歸測試（AT）'), nAt, tx('Tables converted to automated tests', '已轉成自動化測試的表格')], ['live', tx('Crashes & known bugs', '當機與已知問題'), 0, tx('Crash rates from iDelphiva and the open eBugs of this product in eCL', '來自 iDelphiva 的當機率，以及此產品在 eCL 的未結 eBug')], ['rel', tx('CS issues', '客服問題'), 0, tx('Compare customer service eBugs by release and explore weekly issues with no reported version', '依版本比較客服 eBug，並查看週報中未指明版本的問題')]]
+  $('tabs').innerHTML = [['next', tx('To do', '待辦事項'), 0, tx('Tasks to plan or do now for the versions under way and for AT, summarised by an agent', '進行中版本與 AT 現在該規劃或執行的工作，由 Agent 摘要')], ['runs', tx('Agentic runs', 'Agent 執行'), platted.length - nAt, tx('Tables tested by the agent, waiting for their conversion to AT', '由 Agent 測試、待轉成 AT 的表格')], ['at', tx('Regression (AT)', '回歸測試（AT）'), nAt, tx('Tables converted to automated tests', '已轉成自動化測試的表格')], ['live', tx('Crashes & known bugs', '當機與已知問題'), 0, tx('Crash rates from iDelphiva and the open eBugs of this product in eCL', '來自 iDelphiva 的當機率，以及此產品在 eCL 的未結 eBug')], ['rel', tx('CS issues', '客服問題'), 0, tx('Compare customer service eBugs by release and explore weekly issues with no reported version', '依版本比較客服 eBug，並查看週報中未指明版本的問題')], ['wish', tx('Wishlist', '願望清單'), 0, tx('Wishes for this product\'s features, from anyone who can open the page', '任何能開啟此頁的人，為此產品的功能許下的願望')]]
     .map(([id, label, n, tip]) => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-controls="list" aria-selected="${VIEW.tab === id}" tabindex="${VIEW.tab === id ? 0 : -1}" title="${cbEsc(tip)}">${label}</button>`).join('');
   // A deep link to the last tab should show its name even on a narrow phone.
-  if (VIEW.tab === 'rel' && !QUAL_KEY) $('tabs').scrollLeft = $('tabs').scrollWidth;
+  if (VIEW.tab === 'rel' && !QUAL_KEY || VIEW.tab === 'wish' && !WISH_KEY) $('tabs').scrollLeft = $('tabs').scrollWidth;
   $('list').setAttribute('aria-labelledby', `tab-${VIEW.tab}`);
-  document.querySelector('.legend').hidden = VIEW.tab === 'next' || VIEW.tab === 'live' || VIEW.tab === 'rel';
+  document.querySelector('.legend').hidden = VIEW.tab === 'next' || VIEW.tab === 'live' || VIEW.tab === 'rel' || VIEW.tab === 'wish';
   // #list is shared by every tab, and each of these three redraws it only when its own key changed: leaving a tab
   // forgets the other tabs' keys, or coming back to one whose key still matched kept what another tab had drawn
   // (user, 2026-12-16: Agentic runs → Crashes → CS issues could still show the crash page)
+  if (VIEW.tab !== 'wish') WISH_KEY = '';
   if (VIEW.tab === 'next') { LIVE_KEY = ''; QUAL_KEY = ''; renderNext(prodName, mine.length); return; }
   if (VIEW.tab === 'live') { NEXT_KEY = ''; QUAL_KEY = ''; renderLive(prodName); return; }
   if (VIEW.tab === 'rel') { NEXT_KEY = ''; LIVE_KEY = ''; renderRel(prodName); return; }
+  if (VIEW.tab === 'wish') { NEXT_KEY = ''; LIVE_KEY = ''; QUAL_KEY = ''; renderWish(prodName); return; }
   LIVE_KEY = ''; QUAL_KEY = '';
   NEXT_KEY = '';
   // the version menu offers what this product, platform and tab hold; a choice that no longer exists falls back to All
@@ -2268,7 +2357,7 @@ async function refresh() {
 // A change to this page's own script reloads it once that disturbs nobody (cbFresh: back in view, or 30 s with no
 // input), never over a comment being written; other scripts or a server that started again only mean: read again.
 const SEEN = { code: LIVE0.code, dash: LIVE0.dash, crash: LIVE0.crash, quality: LIVE0.quality };
-const fresh = cbFresh(() => Object.values(C_DRAFT).some(Boolean));
+const fresh = cbFresh(() => Object.values(C_DRAFT).some(Boolean) || wDrafting());
 function stamped(s) {
   if (s.pages && s.pages.boards !== LIVE0.page) { fresh(); return; }
   if (document.hidden) return;

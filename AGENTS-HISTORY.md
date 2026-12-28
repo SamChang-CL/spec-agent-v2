@@ -793,3 +793,9 @@ belongs to no skill.
   choice of the product menu with no platform menu and no tabs. The agent's calls, not the user's: the list is a
   committed file changed by a script (`library/gai/engines.json`, `scripts/gai.ts`), status and schedule are free
   words, a status badge is tinted by what it says, and no engine was entered (none was named).
+- **Wishlist tab on the Dashboard (user, 2026-12-28).** 「something new to add for the dashboard, next to the "CS
+  issue" tab put a tab like the comment section of the todo tab for people to put in wishlists for different
+  features」. Built as a sixth tab per product and platform. The agent's calls, not the user's: a wish names its
+  feature in free words (the product's tables offered as a list, empty = the whole product) and the list is filtered
+  by feature; the form sits above the list and the newest wish is first; wishes stay on the pages computer like the
+  To do comments (never in git, never pushed); no status, votes or editing.

@@ -373,6 +373,8 @@ When a goal could belong to two capabilities, this is how they divide. The full 
 **Pages** (`node scripts/pages.ts`)
 - The Dashboard opens on 「To do」: per product and platform, an agent's summary of the tasks to plan or do now
   for the versions under way and for AT, with comments from any reader.
+- 「Wishlist」, the tab right of CS issues: any reader leaves a wish for a feature, per product and platform, and
+  filters the wishes by feature.
 - The Dashboard lists every product, platform and table; each table has Cases, Progress, Results, Coverage and Design
   tabs, and its AT pages once converted. Refreshing eBug or AT figures needs the eCL token or AT credentials.
 - **Settings** (`/settings/`): the fixed 6.25× Team seat for Claude estimates, and this browser's appearance, language, name and remembered views. **Settings › Rules and knowledge** shows

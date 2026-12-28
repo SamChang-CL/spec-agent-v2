@@ -44,6 +44,7 @@ import { pipeline } from 'node:stream';
 import { createGzip, gzip } from 'node:zlib';
 import { filedBugs, hasDraft, listBoards, newestPlan, openDrafts } from './lib/boards.ts';
 import { addComment, allSummaries, askUpdate, deleteComment, markStep } from './lib/summary.ts';
+import { addWish, allWishes, deleteWish } from './lib/wishlist.ts';
 import { trPending } from './lib/tr-info.ts';
 import { housekeeping } from './lib/housekeeping.ts';
 import { STATE_HOME } from './lib/legacy-names.ts';
@@ -388,7 +389,7 @@ if (existsSync(AT_ROOT)) watch(AT_ROOT, { recursive: true }, debounce(1500, AT_R
   for (const n of names) { const [, product, feature] = n.split('/'); if (product && feature) touched.set(`${product}/${feature}`, now); }
   tell();
 }));
-const STATE_SHOWN = /^(?:(ebug-status|at-results|tr-cache|roadmap-checked)\.json|(summary)\/|(crash|known-bugs)\/|(quality|cs)\/|(answers)\/)/;
+const STATE_SHOWN = /^(?:(ebug-status|at-results|tr-cache|roadmap-checked)\.json|(summary|wishlist)\/|(crash|known-bugs)\/|(quality|cs)\/|(answers)\/)/;
 if (existsSync(STATE_HOME)) watch(STATE_HOME, { recursive: true }, (() => {
   const seen = debounce(1500, STATE_HOME, names => {
     const now = Date.now(); let any = false;
@@ -618,12 +619,12 @@ const atRefreshing = new Map<string, Promise<Awaited<ReturnType<typeof refreshAt
 // changes (dashStamp). What no file announces has an age limit instead: a run going quiet and the day turning over,
 // 10 s while a run is going (the figures a run counts from zero are read again every 10 s), a minute otherwise.
 // While a change is being written from a page (a mark, a comment, a Refresh) nothing is kept: its answer is the new list.
-let boardsKept: { at: number; stamp: number; running: boolean; products: ReturnType<typeof listBoards>; summaries: ReturnType<typeof allSummaries> } | null = null;
+let boardsKept: { at: number; stamp: number; running: boolean; products: ReturnType<typeof listBoards>; summaries: ReturnType<typeof allSummaries>; wishes: ReturnType<typeof allWishes> } | null = null;
 const boardsLists = () => {
   const now = Date.now(), k = boardsKept;
   if (k && !writes && k.stamp === dashStamp && now - k.at < (k.running ? 10_000 : 60_000)) return k;
   const stamp = dashStamp, products = listBoards();
-  return boardsKept = { at: now, stamp, products, summaries: allSummaries(products), running: products.some(pr => (pr.features as any[]).some(f => f.platforms.some((p: any) => p.last?.live))) };
+  return boardsKept = { at: now, stamp, products, summaries: allSummaries(products), wishes: allWishes(), running: products.some(pr => (pr.features as any[]).some(f => f.platforms.some((p: any) => p.last?.live))) };
 };
 // Who is asking. `local`: from this computer (it may delete any To do comment). `edit`: the marks kept in the library
 // (AT, Skip, Link job, a CS issue's version and category) may be set from here: this computer, and never the hub, whose
@@ -632,7 +633,7 @@ const boardsLists = () => {
 type Asking = import('node:http').IncomingMessage;
 const HUB_SAVES_NOTHING = 'The hub saves nothing. Make this change on your own computer\'s pages (node scripts/pages.ts), then send it with node scripts/hub.ts push.';
 const mayEdit = (req: Asking) => isLocal(req.socket.remoteAddress) && !hubMode.on;
-const boardsData = (req: Asking) => { const { products, summaries } = boardsLists(); return { products, gai: { engines: readEngines() }, cs: csPlatforms(), summaries, local: isLocal(req.socket.remoteAddress), edit: mayEdit(req), refreshing: [...refreshing.keys()], atRefreshing: [...atRefreshing.keys()], trPending: trPending(), live: live().length, idleMinutes: IDLE_MS / 60_000 }; };
+const boardsData = (req: Asking) => { const { products, summaries, wishes } = boardsLists(); return { products, gai: { engines: readEngines() }, cs: csPlatforms(), summaries, wishes, local: isLocal(req.socket.remoteAddress), edit: mayEdit(req), refreshing: [...refreshing.keys()], atRefreshing: [...atRefreshing.keys()], trPending: trPending(), live: live().length, idleMinutes: IDLE_MS / 60_000 }; };
 // what the Dashboard starts from: the version of the list it was drawn with and the stamps of that moment
 const boardsJson = (req: Asking) => { const body = JSON.stringify(boardsData(req)); return { body, v: versionOf(body) }; };
 const loginPage = (next: string, error = '') => withShared(readFileSync(script('login-page.tpl'), 'utf8')).replace('__NEXT__', () => esc(next)).replace('__HIDE__', error ? '' : ' hidden').replace('__ERROR__', () => esc(error));
@@ -679,6 +680,21 @@ async function summaryPost(req: import('node:http').IncomingMessage, res: import
     else if (what === 'step') markStep(product, platform, body.key, body.mark, body.by);
     else if (body.delete) { const { k, ...gone } = deleteComment(product, platform, String(body.delete), body.token, local); extra = { deleted: gone }; }
     else extra = { added: addComment(product, platform, body).id };
+    json(200, { ...boardsData(req), ...extra });
+  } catch (e: any) { json(400, { error: e?.message ?? String(e) }); }
+}
+
+// The 「Wishlist」 tab (user, 2026-12-28): anyone who reached the page may leave a wish for a feature and delete a wish
+// of their own browser (this computer: any), as with a To do comment; kept on this computer (lib/wishlist.ts).
+async function wishPost(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) {
+  const json = (status: number, body: unknown) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
+  let raw = ''; for await (const c of req) { raw += c; if (raw.length > 12_000) break; }
+  try {
+    const body = JSON.parse(raw), product = String(body.product ?? ''), platform = String(body.platform ?? '');
+    let extra = {};
+    if (body.delete) { const { k, ...gone } = deleteWish(product, platform, String(body.delete), body.token, isLocal(req.socket.remoteAddress)); extra = { deleted: gone }; }
+    else extra = { added: addWish(product, platform, body).id };
+    dashStamp = Date.now(); tell();   // the other open Dashboards read again, wherever the wishes are kept
     json(200, { ...boardsData(req), ...extra });
   } catch (e: any) { json(400, { error: e?.message ?? String(e) }); }
 }
@@ -903,7 +919,7 @@ const server = createServer((req, res) => {
 });
 const hand = () => handOver({ port, plans: [...plans] } satisfies Carry);
 // the Dashboard's own writes, each sent by its page as JSON (boards-page.tpl, at-page.tpl)
-const JSON_POSTS = new Set(['/regression', '/skipped', '/ebugs/refresh', '/escapes/tag', '/cs/correct', '/roadmap/refresh', '/summary/comment', '/summary/ask', '/summary/step', '/at/source', '/at/refresh']);
+const JSON_POSTS = new Set(['/regression', '/skipped', '/ebugs/refresh', '/escapes/tag', '/cs/correct', '/roadmap/refresh', '/summary/comment', '/summary/ask', '/summary/step', '/wishlist', '/at/source', '/at/refresh']);
 async function handle(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) {
   const url = req.url ?? '/', write = req.method !== 'GET' && req.method !== 'HEAD';
   const refuse = (status: number, error: string, more: object = {}) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(write ? { connection: 'close' } : {}) }); res.end(JSON.stringify({ error, ...more })); };
@@ -943,6 +959,7 @@ async function handle(req: import('node:http').IncomingMessage, res: import('nod
   if (url === '/summary/comment' && req.method === 'POST') { await summaryPost(req, res, 'comment'); return; }
   if (url === '/summary/ask' && req.method === 'POST') { await summaryPost(req, res, 'ask'); return; }
   if (url === '/summary/step' && req.method === 'POST') { await summaryPost(req, res, 'step'); return; }
+  if (url === '/wishlist' && req.method === 'POST') { await wishPost(req, res); return; }
   if (url === '/at/source' && req.method === 'POST') { await saveAtSource(req, res); return; }
   if (url === '/at/refresh' && req.method === 'POST') { await refreshAtResults(req, res); return; }
   if (url === '/__stamp') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(stamps()); return; }

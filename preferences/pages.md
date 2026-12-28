@@ -54,6 +54,11 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
   no platform menu and no tabs, and shows the engines one line each as Engine name / Status / Schedule / Report link,
   from `library/gai/engines.json` (committed, changed with `node scripts/gai.ts`); status and schedule are the team's
   own words, and `library/gai/` is not a product (`scripts/PAGES.md`, `lib/gai.ts`).
+- **Wishlist tab (user, 2026-12-28).** The Dashboard's tab right of CS issues: per product and platform, anyone who can
+  open the page leaves a wish for a feature (name, the feature or none for the whole product, the wish), written and
+  deleted like a To do comment and filtered by feature; wishes are information, not instructions, and stay on the
+  pages computer (`~/.spec-agent-v2/wishlist/`, never in git, never pushed to the hub) (`scripts/PAGES.md`,
+  `lib/wishlist.ts`).
 - **CS eBugs QA could not reproduce (user, 2026-12-28).** On CS issues a customer-service eBug eCL closed as
   NotReproducible is listed apart per version (a 「Not reproduced」 column on Compare releases, a list in the release
   brief, the ones on no roadmap version under No version specified) and counted in no other figure, the KPI and DRE

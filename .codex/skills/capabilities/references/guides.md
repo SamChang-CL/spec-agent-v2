@@ -394,8 +394,8 @@ below). For one capability's software: `node scripts/install.ts <its id> --apply
   - Send: `node scripts/hub.ts push [<product>[/<feature>]]` (`--dry-run` shows what would go). It also happens by
     itself during a run and while the pages are open.
   - Look: `node scripts/hub.ts` shows the hub, whether it answers and the last push; open the address it prints.
-  - Save table edits on the working computer and then push. The hub accepts To do comments, step marks
-    and update requests. Keep passcodes private. Older server output may include credentials.
+  - Save table edits on the working computer and then push. The hub accepts To do comments, step marks,
+    update requests and wishes. Keep passcodes private. Older server output may include credentials.
 - **The two keys** (which to pick, how to set each up):
 
   | | Repo key (the default) | Personal key |
