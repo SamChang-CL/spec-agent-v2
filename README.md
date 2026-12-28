@@ -601,7 +601,14 @@ for one question and a final confirmation. Never combine a dry run with a live a
 - **Each segment runs in a clean agent context.** The chat you talk to only orchestrates and doesn't ask between
   segments. Each segment's agent reads one brief (`segment-brief.ts`): the run rules, the product's rules and the
   knowledge its rows need, cut from the files, instead of reading them all again. A background `run-watchdog.ts` wakes it when a segment finishes or stalls, so it never polls.
-- A run starts the pages server; the **Progress** tab shows every case, checkpoint, time and token use as it goes.
+- A run starts the pages server. The **Progress** tab shows every case, checkpoint, time and token use as it goes.
+  For Codex, `run-log.ts init` records the current thread and task start in `codex-scope.json` when the local
+  session is available. The first `report-tables --write` after all cases and wrap-up steps are recorded fixes the
+  cutoff. Setup and review by that thread and its workers count once, including work outside phone activity.
+  Earlier runs without a scope still use transcript references and active spans. `usage --write` refreshes both
+  ledgers. The raw total includes cached inputs once and reasoning within output. Weighted tokens estimate plan
+  usage. The account percentage also includes other work. For manual snapshots use `usage-log.ts --provider
+  claude|codex` and mark a new run's first reading with `--baseline`.
 - Rows that leave a state the UI can't undo (「Don't show again」) run after every row that needs the old state.
 - After every segment, app logs are pulled and cut per case (`log-slice.ts`), and every failure's credit charge and
   refund is checked.
