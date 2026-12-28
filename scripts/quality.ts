@@ -47,11 +47,13 @@ else if (cmd === 'due') {
   const due = v.rows.filter(r => r.cs && (!r.summary || r.summary.newer));
   console.log(due.length ? due.map(r => `${r.version}: ${r.cs} reported by customer service, ${r.summary ? `${r.summary.newer} since the summary was written` : 'no summary yet'}`).join('\n') : 'Every version with CS eBugs has an up-to-date summary.');
 } else if (cmd === 'escapes') {
-  for (const r of v.rows.filter(r => r.released && r.escapes.length && (!a || r.version === a))) {
+  for (const r of v.rows.filter(r => r.released && (r.escapes.length || r.not_reproduced.length) && (!a || r.version === a))) {
     console.log(`${r.version} (GM ${r.gm}): ${r.escaped} escaped from customer service (also found after GM, in no number: forum ${r.forum}, QA ${r.qa}); S1+S2 escaped ${r.escapes_s12}: ${r.crit_hotfix} fixed by a hotfix, ${r.crit_later} in a later version, ${r.crit_open} not fixed, ${r.crit_unsaid} not said`);
     if (r.summary) console.log(`  Users reported: ${r.summary.en}${r.summary.newer ? ` (${r.summary.newer} reported since)` : ''}`);
     for (const e of r.escapes) console.log(`  ${e.code}  S${e.severity ?? '-'}  ${e.created || '-'.repeat(10)}  ${(e.source === 'qa' ? 'QA after GM' : e.source === 'none' ? 'left out' : e.source).padEnd(11)}  ${(e.fix ? `${e.fix}${e.fix_version ? ` ${e.fix_version}` : ''}` : 'fix not said').padEnd(15)}  ${e.tag?.reason ? `${e.tag.reason}${e.tag.table ? ` → ${e.tag.table}` : ''}` : `no reason yet${e.suggest ? ` (its title names ${e.suggest})` : ''}`}  ${e.short.slice(0, 110)}`);
+    for (const e of r.not_reproduced) console.log(`  ${e.code}  S${e.severity ?? '-'}  ${e.created || '-'.repeat(10)}  ${'not reproduced'.padEnd(11)}  in no number  ${e.short.slice(0, 80)}`);
   }
+  if (!a && v.not_reproduced_unversioned.length) { console.log('Not reproduced by QA, on no version of the roadmap (in no number):'); for (const e of v.not_reproduced_unversioned) console.log(`  ${e.code}  S${e.severity ?? '-'}  ${e.created}  names ${e.named || '-'}  ${e.short.slice(0, 80)}`); }
 } else {
   const p = (x: number | null, d = 1) => x == null ? '–' : `${x.toFixed(d)}%`;
   console.log(`${v.ecl_product}: ${v.read!.bugs} bugs filed since ${v.read!.since}, read ${new Date(v.read!.at).toISOString().slice(0, 16)}Z${v.read!.complete ? '' : ` (read back to ${v.read!.reached} only)`}`);

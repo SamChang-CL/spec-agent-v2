@@ -139,7 +139,8 @@ displayed separately. After saving a report, and when the user asks for a summar
 
 1. `node scripts/quality.ts <product> <platform> due` lists versions with missing or outdated CS summaries.
 2. `node scripts/quality.ts <product> <platform> escapes <version> --cached` prints the source records.
-   Include only rows marked `cs`. Omit forum, QA and excluded records.
+   Include only rows marked `cs`. Omit forum, QA, excluded and `not reproduced` records (a customer's eBug eCL
+   closed as not reproducible is listed apart on the tab and is in no figure or summary).
 3. Write `{ "<version>": { "en": "…", "zh": "…" } }` outside the repo and save it:
    `node scripts/quality.ts <product> <platform> summarize <draft.json> --by "<who>"`.
 

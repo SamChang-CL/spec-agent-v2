@@ -275,6 +275,22 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   with CS highlights first, separate measures for each source and expandable details. Keep report units,
   combined platform labels and missing weeks. Remember the filters per product and platform in the address.
   The comparison's product backlog trend stays under its own disclosure.
+- **Not reproduced by QA (user, 2026-12-28:** "is there a place showing problems that is a problem but cannot be
+  reproduced on QA's side … if not there should be a place"**).** A customer-service eBug that eCL closed as
+  `NotReproducible` is no confirmed defect, so it stays out of CS eBugs, S1 / S2, the KPI light, DRE and the written
+  summary, but the customer did report it: it is listed apart. **Which version:** the same rule as a CS eBug (the
+  version the customer was on, a hotfix counting for the version it followed; else the one its title names or the
+  release out when the ticket was opened); one that falls on no version of the roadmap goes to the no-version list
+  with the version the bug itself names. **Where:** Compare releases has a 「Not reproduced」 column after 「Unfixed
+  critical」 (a count that opens the version's list; 0 where there are none; hidden with Crash-free D+7 at 760 px and
+  below); a release brief › CS reports shows 「Not reproduced by QA (n)」 between 「CS eBugs」 and the weekly issues,
+  only when the version has any (title, code, severity, filed, reported by, the version the eBug names when it
+  differs, a neutral 「Not reproduced」 badge, no menus); All metrics has the count, always. Those on no version are a
+  card at the end of **No version specified**, or under the comparison where the product has no weekly report.
+  「What each figure means」 says the rule. Only `NotReproducible` counts: NAB, New feature and Cancelled are not
+  problems and stay unlisted; 「HQQANeedMoreInfo」 is an open CS eBug and is counted as before. A bug a person added
+  by its code stays in the counted list. Read from the status, never set on the page (`lib/quality.ts`
+  `notReproduced`, `not_reproduced`, `not_reproduced_unversioned`; `scripts/quality.ts … escapes` prints them).
 - **Release KPIs and CS summary (user, 2026-12-24).** The severity check requires zero S1 CS eBugs, even if
   fixed. S2 stays in critical counts and fix lists. Compare D+7 crash-free users with the most recent earlier
   release with a complete reading for the same product and platform. Allow a drop of up to 0.05 percentage

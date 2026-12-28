@@ -320,12 +320,12 @@ h3 { margin: 0; font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.03
 .rlt { width: 100%; border-spacing: 0; table-layout: fixed; font-variant-numeric: tabular-nums }
 .rlt th, .rlt td { border-bottom: 1px solid var(--line); text-align: center; padding: 4px 8px; line-height: 1.35 }
 .rlt thead th { padding-block: 12px; font-weight: 600; font-size: var(--fs-xs); color: var(--rel-muted) }
-.rlt .rv-version { text-align: left; width: 15%; padding-left: 20px }
-.rlt .rv-light, .rlt .rv-open { width: 10% }
-.rlt .rv-total, .rlt .rv-dre { width: 9% }
+.rlt .rv-version { text-align: left; width: 14%; padding-left: 20px }
+.rlt .rv-light, .rlt .rv-open { width: 9% }
+.rlt .rv-total, .rlt .rv-dre, .rlt .rv-nr { width: 9% }
 .rlt .rv-other { width: 7% }
-.rlt .rv-crash, .rlt .rv-cs { width: 10% }
-.rlt :is(.rv-total, .rv-cs) a { display: inline-flex; min-height: 32px; min-width: 32px; justify-content: center; align-items: center }
+.rlt .rv-crash, .rlt .rv-cs { width: 9% }
+.rlt :is(.rv-total, .rv-cs, .rv-nr) a { display: inline-flex; min-height: 32px; min-width: 32px; justify-content: center; align-items: center }
 .rlt tbody tr:hover { background: var(--hover) }
 /* Keep the size toggle outside the scrolling list. The brief's picker shows the GM and KPI together. */
 .rel-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--line) }
@@ -467,15 +467,15 @@ h3 { margin: 0; font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.03
 @media (max-width: 1060px) {
   .rlt th, .rlt td { padding-inline: 6px }
   .rlt .rv-version { width: 12%; padding-left: 12px }
-  .rlt .rv-light { width: 12% }
-  .rlt .rv-crash, .rlt .rv-cs, .rlt .rv-open { width: 11% }
+  .rlt .rv-light { width: 10% }
+  .rlt .rv-crash, .rlt .rv-cs, .rlt .rv-open { width: 10% }
   .rlt .rv-pick { flex-direction: column; justify-content: center; align-items: flex-start; gap: 0 }
   .rel-brief .rel-info { padding: 16px }
   .rel-rail .rv-pick { padding-inline: 12px }
   .rel-stats .kpi .kv { font-size: var(--fs-xl) }
 }
 @media (max-width: 760px) {
-  .rlt .rv-crash { display: none }
+  .rlt .rv-crash, .rlt .rv-nr { display: none }
   .rlt .rv-light { width: 15% } .rlt .rv-dre, .rlt .rv-cs, .rlt .rv-open { width: 12% }
   .rlt .rv-total, .rlt .rv-other { width: 10% }
   .rlt :is(.rv-s1, .rv-s2), .rlt thead :is(.rv-s1, .rv-s2) { text-align: center; padding-inline: 2px }
@@ -1562,6 +1562,15 @@ function csEbugs(Q, r, bugs) {
   return `<section class="cs-records" id="bugs-${version}" tabindex="-1"><div class="rel-header cb-cluster"><h4>${tx('CS eBugs', '客服 eBug')} (${num(bugs.length)})</h4><span class="meta">eCL</span></div>
     ${summary}${by}${bugs.length ? `<ul class="kbl">${bugs.map(item).join('')}</ul>` : `<p class="fx">${tx('No CS eBugs recorded for this release.', '此版本沒有客服 eBug 紀錄。')}</p>`}${add}</section>`;
 }
+// What customers reported and QA could not reproduce (user, 2026-12-28): the CS eBugs eCL closed as NotReproducible,
+// listed apart from the counted ones and in no figure.
+function notReproduced(bugs, id, lead, version = '') {
+  const item = b => `<li class="kb"><div class="kt"><span class="t">${cbEsc(bugHeadline(b.short) || b.code)}</span>
+    <span class="ks cb-meta"><span><a class="cb-link mono" href="https://ecl.cyberlink.com/IF3/ebug/BPM/FormView/${encodeURIComponent(b.code)}" target="_blank" rel="noopener">${cbEsc(b.code)} ↗</a></span>${b.severity ? `<span>S${b.severity}</span>` : ''}${b.created ? `<span>${tx(`filed ${liveDay(b.created)}`, `${liveDay(b.created)} 開立`)}</span>` : ''}${b.reported ? `<span>${tx(`reported by ${liveDay(b.reported)}`, `${liveDay(b.reported)} 前已回報`)}</span>` : ''}${b.named && b.named !== version ? `<span>${tx(`the eBug names ${cbEsc(b.named)}`, `eBug 標示版本 ${cbEsc(b.named)}`)}</span>` : ''}</span></div>
+    <span class="badge">${tx('Not reproduced', '無法重現')}</span></li>`;
+  return `<section class="cs-records" id="${id}" tabindex="-1"><div class="rel-header cb-cluster"><h4>${tx('Not reproduced by QA', 'QA 無法重現')} (${num(bugs.length)})</h4><span class="meta">eCL</span></div>
+    <p class="fx">${lead}</p><ul class="kbl">${bugs.map(item).join('')}</ul></section>`;
+}
 const bugHeadline = text => text.replace(/^[A-Za-z]{2,5}-[A-Za-z]\s+\d+(?:\.\d+)+\s+-\s+/, '').replace(/^(?:\[(?:AIFound|AIAgent|CS[\d -]*)\]\s*)+/i, '');
 function releasePanel(Q, state) {
   const { rows, active, count } = releaseRows(Q, state), r = active ?? rows[0];
@@ -1604,7 +1613,8 @@ function releasePanel(Q, state) {
   const facts = (pairs, cls) => `<dl class="rel-facts ${cls}">${pairs.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
   function reports() {
     const known = Q.rows.filter(row => row.released).map(row => row.version);
-    return `<div class="rel-reports">${csEbugs(Q, r, csBugs)}${csHtml(Q.cs, known, { version: r.version, gm: r.gm })}</div>`;
+    const lost = r.not_reproduced?.length ? notReproduced(r.not_reproduced, `nr-${version}`, tx('Customers reported these on this version and eCL closed them as not reproducible. They are not counted in CS eBugs, the KPI or DRE.', '客戶在此版本回報、eCL 以「無法重現」（NotReproducible）結案的問題，不計入客服 eBug、KPI 與 DRE。'), r.version) : '';
+    return `<div class="rel-reports">${csEbugs(Q, r, csBugs)}${lost}${csHtml(Q.cs, known, { version: r.version, gm: r.gm })}</div>`;
   }
   function unresolved() {
     const bugs = csBugs.filter(b => b.severity != null && b.severity <= 2 && b.fix === 'open');
@@ -1620,6 +1630,7 @@ function releasePanel(Q, state) {
     const share = n => csBugs.length ? p1(n * 100 / csBugs.length) : dash;
     const pairs = [headline[0], [tx('Linked issues', '相關問題'), csN.has(r.version) ? num(csN.get(r.version).issues.length) : dash],
       ['S1', num(s1.count)], ['S2', num(s2.count)], ['S3', num(s3)], ['S4', num(s4)], ...(unrated ? [[tx('Unrated', '未分級'), num(unrated)]] : []),
+      [tx('Not reproduced by QA (not counted)', 'QA 無法重現（不計入）'), num(r.not_reproduced?.length ?? 0)],
       [tx('S1 share of CS eBugs', '客服 eBug 中 S1 占比'), share(s1.count)], [tx('S2 share of CS eBugs', '客服 eBug 中 S2 占比'), share(s2.count)],
       [tx('Unfixed S1', '未修正 S1'), num(s1.open)], [tx('Unfixed S2', '未修正 S2'), num(s2.open)],
       [tx('Critical bugs fixed by hotfix', 'Hotfix 修正的重大問題'), num(r.crit_hotfix)],
@@ -1649,6 +1660,7 @@ function releasePanel(Q, state) {
     ...[1, 2].map(n => th(`s${n}`, `S${n}`, tx(`S${n} CS eBugs by fix status`, `S${n} 客服 eBug，依修正狀態分組`))),
     th('other', other, hasUnrated ? tx('S3, S4 and unrated CS eBugs', 'S3、S4 及未分級的客服 eBug') : tx('S3 and S4 CS eBugs', 'S3 與 S4 客服 eBug')),
     th('open', tx('Unfixed<br>critical', '重大<br>未修正'), tx('S1 or S2 CS eBugs still awaiting a fix', '仍待修正的 S1 或 S2 客服 eBug')),
+    th('nr', tx('Not<br>reproduced', '無法<br>重現'), tx('CS eBugs that eCL closed as not reproducible: listed in the version\'s details, counted in no other column', 'eCL 以「無法重現」結案的客服 eBug：列在版本明細中，不計入其他欄位')),
     th('dre', 'DRE', tx('Found before GM ÷ (found before GM + CS eBugs)', 'GM 前發現 ÷（GM 前發現＋客服 eBug）')),
     th('crash', tx('Crash-free<br>D+7', '無當機<br>D+7'), tx('Users without a crash over the first seven days', '前七天無當機使用者占比')),
     Q.cs ? th('cs', tx('Linked<br>issues', '相關問題'), tx('Issues linked to this version in the CS email', '客服週報郵件歸於此版本的問題')) : ''
@@ -1657,16 +1669,17 @@ function releasePanel(Q, state) {
     const v = cbEsc(x.version), issue = csN.get(x.version), b = breakdown.get(x);
     const support = issue ? `<a class="cb-link" href="#csv-${v}" data-csv="${v}" title="${cbEsc(tx(`${issue.critical} raised by CS`, `客服提報 ${issue.critical} 項`))}">${num(issue.issues.length)}</a>` : dash;
     const bugs = b.bugs.length ? `<a class="cb-link" href="#bugs-${v}" data-csv="${v}" aria-label="${cbEsc(tx(`View ${num(b.bugs.length)} CS eBugs for ${v}`, `查看 ${v} 的 ${num(b.bugs.length)} 張客服 eBug`))}">${num(b.bugs.length)}</a>` : '0';
+    const nr = x.not_reproduced?.length ?? 0, lost = nr ? `<a class="cb-link" href="#nr-${v}" data-csv="${v}" aria-label="${cbEsc(tx(`View ${num(nr)} CS eBugs QA could not reproduce for ${v}`, `查看 ${v} 的 ${num(nr)} 張 QA 無法重現的客服 eBug`))}">${num(nr)}</a>` : '0';
     const severity = k => `<td class="rv-${k}"><div class="rel-parts">${num(b[k].count)}${criticalBar(b[k], limit)}</div></td>`;
     const split = `S3 × ${num(b.s3)}, S4 × ${num(b.s4)}${b.unrated ? tx(`, ${num(b.unrated)} unrated`, `，未分級 ${num(b.unrated)} 張`) : ''}`;
     return `<tr id="release-${v}">
       <th scope="row" class="rv-version">${pick(x)}</th><td class="rv-light">${light(x)}</td><td class="rv-total">${bugs}</td>
       ${severity('s1')}${severity('s2')}<td class="rv-other" title="${cbEsc(split)}">${num(b.other)}</td>
-      <td class="rv-open${x.crit_open ? ' rel-risk' : ''}">${num(x.crit_open)}</td>
+      <td class="rv-open${x.crit_open ? ' rel-risk' : ''}">${num(x.crit_open)}</td><td class="rv-nr">${lost}</td>
       <td class="rv-dre">${p1(x.dre)}</td><td class="rv-crash">${p2(x.d7)}</td>${Q.cs ? `<td class="rv-cs${issue?.critical ? ' rel-risk' : ''}">${support}</td>` : ''}</tr>`;
   };
   const table = `<div class="card"><table class="rlt" id="rel-versions" aria-label="${compare}"><thead><tr>${heads}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>
-    <div class="rel-foot cb-cluster">${criticalKey()}<span class="meta">${tx('CS eBugs include all severities. Linked issues come from the CS email.', '客服 eBug 包含所有嚴重度。相關問題來自客服週報郵件。')}</span></div></div>`;
+    <div class="rel-foot cb-cluster">${criticalKey()}<span class="meta">${tx('CS eBugs include all severities. Not reproduced is listed apart and counted nowhere else. Linked issues come from the CS email.', '客服 eBug 包含所有嚴重度。「無法重現」另列，不計入其他欄位。相關問題來自客服週報郵件。')}</span></div></div>`;
   return issueNav(false, more, !!Q.cs) + table;
 }
 function relHtml(Q, where, state) {
@@ -1679,10 +1692,13 @@ function relHtml(Q, where, state) {
   const upcoming = Q.rows?.find(r => !r.released);
   const next = upcoming ? `<span class="rel-next"><span class="cb-meta"><span>${tx('Next GM', '下個 GM')} <b>${cbEsc(upcoming.version)}</b></span><span>${liveDay(upcoming.gm)}</span>${upcoming.before ? `<span>${tx(`${num(upcoming.before)} found before GM`, `GM 前發現 ${num(upcoming.before)} 張`)}</span>` : ''}</span></span>` : '';
   const head = (meta, showGM = false) => `<section class="rel"><div class="sec"><h2>${tx('Customer service issues', '客服問題')}</h2><span class="meta cb-meta">${meta}</span>${showGM ? next : ''}</div>`;
+  // not reproduced, on no version of the roadmap: with the concerns that have no version, else under the comparison
+  const loose = Q.not_reproduced_unversioned ?? [];
+  const looseCard = loose.length ? `<article class="card vcard rel-panel rel-reports">${notReproduced(loose, 'nr-none', tx('Customers reported these and eCL closed them as not reproducible. They fall on no version of the roadmap, so no version lists them.', '客戶回報、eCL 以「無法重現」（NotReproducible）結案的問題；不屬於 roadmap 上的任何版本，因此未列在各版本下。'))}</article>` : '';
   const nav = on => Q.cs && hasVersions ? issueNav(on, '', true, comparison ? tx('Compare releases', '比較版本') : tx('By version', '依版本')) : '';
   if (Q.cs && (state.unversioned || !hasVersions)) {
     const only = hasVersions ? '' : `<span>${tx('No version specified', '未指明版本')}</span>${!Q.ecl_product || !Q.read?.at ? `<span>${tx('No eCL snapshot', '無 eCL 快照')}</span>` : ''}`;
-    return `${head(only)}<div id="rel-view">${nav(true)}${overview}${csHtml(Q.cs, known, { filters: state.cs })}</div></section>`;
+    return `${head(only)}<div id="rel-view">${nav(true)}${overview}${csHtml(Q.cs, known, { filters: state.cs })}${looseCard}</div></section>`;
   }
   const cs = inTab ? '' : csHtml(Q.cs, comparison ? known : []);
   if (!comparison) {
@@ -1690,7 +1706,7 @@ function relHtml(Q, where, state) {
       : Q.read?.error ? tx(`Could not read eCL. ${Q.read.error}`, `無法讀取 eCL。${Q.read.error}`)
       : !Q.read?.at ? tx('No eCL snapshot yet. The server reads eCL on Mondays at 08:00.', '尚無 eCL 快照。伺服器每週一 08:00 讀取 eCL。')
       : tx('No released versions on the roadmap yet.', '路線圖尚無已發布版本。');
-    return `${head('')}<div id="rel-view">${nav(false)}${overview}<div class="card vcard"><p class="cnone">${cbEsc(reason)}</p>${cs}</div></div></section>`;
+    return `${head('')}<div id="rel-view">${nav(false)}${overview}<div class="card vcard"><p class="cnone">${cbEsc(reason)}</p>${cs}</div>${Q.cs && hasVersions ? '' : looseCard}</div></section>`;
   }
   const K = Q.kpi;
   // the open bugs on each Monday, rebuilt from create and close times
@@ -1709,13 +1725,14 @@ function relHtml(Q, where, state) {
     `<b>${tx('KPI thresholds', 'KPI 門檻')}</b> ${kpiLine.map(cbEsc).join(tx('. ', '。'))}${tx('. Select a version to see each check.', '。選擇版本可查看各項檢核結果。')}`,
     tx('<b>Found before GM</b> bugs whose title names the version, filed up to its GM day, or later but fixed in a build of that same version.', '<b>GM 前發現</b> 標題為該版本、在 GM 日（含）以前開立的問題；之後開立但修正進了同一版 build 的也算在內。'),
     tx('<b>CS eBugs</b> counts all eCL bugs reported through customer service for the version the customer used. S1 and S2 are critical. Other severities include S3, S4 and any unrated bugs. The weekly CS report tracks issues separately.', '<b>客服 eBug</b> 計算客戶使用該版本時透過客服回報的所有 eCL 問題。S1 和 S2 屬重大問題，其他包含 S3、S4 及未分級的問題。客服週報問題另計。'),
+    tx(`<b>Not reproduced by QA</b> CS eBugs that eCL closed as 「NotReproducible」: customers reported the problem and QA could not make it happen. They are listed under the version they were reported on (the same rule as CS eBugs) and counted in no other figure, the KPI and DRE included.${loose.length ? ` ${num(loose.length)} on no version of the roadmap ${Q.cs ? 'are under 「No version specified」' : 'are listed below'}.` : ''} CS eBugs closed as NAB, New feature or Cancelled are not problems and are not listed.`, `<b>QA 無法重現</b> eCL 以「NotReproducible」結案的客服 eBug：客戶回報了問題，但 QA 無法重現。依與客服 eBug 相同的規則列在回報時的版本下，不計入其他數字（含 KPI 與 DRE）。${loose.length ? `另有 ${num(loose.length)} 張不屬於 roadmap 上的任何版本，${Q.cs ? '列在「未指明版本」' : '列於下方'}。` : ''}以 NAB、New feature 或 Cancelled 結案的客服 eBug 不是問題，不列出。`),
     tx('<b>DRE</b> (defect removal efficiency) is the number found before GM divided by the sum of that number and CS eBugs. A dash means there were no recorded findings before GM.', '<b>DRE</b>（缺陷移除率）為 GM 前發現的問題數 ÷（GM 前發現的問題數＋客服 eBug 數）。GM 前沒有開立問題時顯示橫線。'),
     tx(`<b>Critical and its fix</b> critical = S1 or S2. Where a fix went is read from eCL\'s 「Close to build」: a version not on the Kanban is a hotfix, a later Kanban version is 「fixed in a later version」, a bug still open is 「not fixed yet」; a closed one with no build is for a person to say here. GM days come from the roadmap (Kanban), which keeps no FCS day.${Q.has_fix_builds ? '' : ' The bugs on this page were read before that field was kept: the fix shows after the next read (Monday 08:00).'}`, `<b>Critical 與修正版本</b> Critical＝S1、S2。修正版本取自 eCL 的「Close to build」：不在 Kanban 上的版本算 hotfix，之後的 Kanban 版本算「後續版本解掉」，未結案為「尚未修正」；已結案但沒有 build 的請在此標示。GM 日取自 roadmap（Kanban），其中沒有 FCS 日。${Q.has_fix_builds ? '' : '此頁的問題是在保存該欄位之前讀取的，下次讀取（週一 08:00）後才會顯示修正版本。'}`),
     tx('<b>Crash-free D+7 and D+30</b> users with no crash ÷ users over the first 7 and 30 days from the version\'s launch (the first day it had 1,000 users); empty until those days have passed or where no crash reading holds the version. Fatal crashes and ANRs cannot be told apart: the connected source (GA4) has no such field, and Crashlytics and Play Console are not connected.', '<b>無當機 D+7、D+30</b> 版本上線（首次達 1,000 位使用者之日）後前 7 天與 30 天，未遇當機的使用者 ÷ 使用者；天數未滿或當機讀數未含該版本時為空。無法區分 fatal crash 與 ANR：已連接的來源（GA4）沒有該欄位，Crashlytics 與 Play Console 尚未連接。')].map(t => `<p class="fx">${t}</p>`).join('');
   const meta = `<span>${tx('eCL snapshot', 'eCL 快照')} ${cbWhen(new Date(Q.read.at).toISOString())}</span>`
     + `${Q.read.complete ? '' : `<span class="cb-warn">${tx(`read back to ${liveDay(Q.read.reached)} only`, `僅讀到 ${liveDay(Q.read.reached)}`)}</span>`}${Q.read.error ? `<span class="cb-warn" title="${cbEsc(Q.read.error)}">${tx('last read failed', '上次讀取失敗')}</span>` : ''}`;
   const rest = inTab ? '' : `<article class="card vcard rel-rest"><details class="st rpl" data-k="rel-means"><summary>${tx('What each figure means', '各項數字的意義')}</summary><div class="ebox">${notes}</div></details>${cs}${trend ? `<details class="st rpl" data-k="rel-backlog"><summary>${tx('Product backlog trend (excludes CS projects)', '產品未結問題趨勢（不含客服專案）')}</summary><div class="lcs">${trend}</div></details>` : ''}</article>`;
-  return `${head(meta, !inTab)}<div id="rel-view">${releasePanel(Q, state)}</div>${overview}${rest}</section>`;
+  return `${head(meta, !inTab)}<div id="rel-view">${releasePanel(Q, state)}</div>${overview}${rest}${inTab || Q.cs ? '' : looseCard}</section>`;
 }
 function renderRel(prodName) {
   $('none').hidden = true; document.querySelector('.bar').hidden = true;

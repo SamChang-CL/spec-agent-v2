@@ -234,3 +234,37 @@ test('the sheet cutoff applies to cumulative requests independently of the email
   assert.equal(url.has('cs_sug'), false);
   assert.match(render(q, '', 'zh').html, /自開始統計至 WK50 的累計數/);
 });
+
+test('CS eBugs that QA could not reproduce are listed per version and with no version, and counted nowhere else (2026-12-28)', () => {
+  const lost = { code: 'DRA260001-0001', short: 'PDR-A 2.9.1 - [CS003200001] Export: <b>fails</b>', status: 'NotReproducible', severity: 1, created: '2026-09-25', reported: '2026-09-22', named: '2.9.1' };
+  const withLost = { ...release('2.9.0'), not_reproduced: [lost] };
+  const q = { rows: [rows[0], withLost, ...rows.slice(2)] };
+  const compare = render(q).html;
+  assert.match(compare, /<th class="rv-nr" scope="col" title="CS eBugs that eCL closed as not reproducible[^"]*">Not<br>reproduced<\/th>/);
+  assert.match(compare, /<td class="rv-nr"><a class="cb-link" href="#nr-2\.9\.0" data-csv="2\.9\.0"[^>]*>1<\/a><\/td>/);
+  // a version with none says 0, and a row from before the field was kept does too
+  assert.equal(compare.match(/<td class="rv-nr">0<\/td>/g)?.length, 6);
+  // the counted figures do not move: five CS eBugs with or without it
+  assert.match(compare, /View 5 CS eBugs for 2\.9\.0/);
+  const brief = render(q, 'release=2.9.0&brief=1&detail=reports').html;
+  assert.match(brief, /CS eBugs<\/h4>|CS eBugs \(5\)/);
+  assert.match(brief, /<section class="cs-records" id="nr-2\.9\.0" tabindex="-1">.*Not reproduced by QA \(1\)/s);
+  assert.match(brief, /not counted in CS eBugs, the KPI or DRE/);
+  assert.match(brief, /Export: &lt;b&gt;fails&lt;\/b&gt;.*DRA260001-0001 ↗.*<span>S1<\/span>.*the eBug names 2\.9\.1.*<span class="badge">Not reproduced<\/span>/s);
+  assert.ok(brief.indexOf('id="bugs-2.9.0"') < brief.indexOf('id="nr-2.9.0"'));
+  assert.doesNotMatch(render(q, 'release=2.7.0&brief=1&detail=reports').html, /Not reproduced by QA/);
+  assert.match(render(q, 'release=2.9.0&brief=1&detail=metrics').html, /Not reproduced by QA \(not counted\)<\/dt><dd>1<\/dd>/);
+  assert.match(render(q, 'release=2.7.0&brief=1&detail=metrics').html, /Not reproduced by QA \(not counted\)<\/dt><dd>0<\/dd>/);
+  assert.match(render(q, 'release=2.9.0&brief=1&detail=reports', 'zh').html, /QA 無法重現 \(1\).*eBug 標示版本 2\.9\.1.*無法重現<\/span>/s);
+  // one on no version of the roadmap: with the concerns that have no version when the product has weekly reports,
+  // else under the comparison
+  const cs = { product: 'example', platform: 'android', versions: [], incidents: [], concerns: [], periods: {},
+    reports: [{ id: 'mobile', unit: 'tickets', platforms: ['android'], latest: { week: '2026W50', period: { from: '2026-12-06', to: '2026-12-12' } } }] };
+  const full = { full: true, rows: q.rows, ecl_product: 'Example', read: { at: 1, complete: true }, trend: [], kpi: { escapes_s1_max: 0 }, kpi_set: true,
+    not_reproduced_unversioned: [{ ...lost, code: 'DRA250001-0009', named: '1.0.0' }] };
+  assert.match(render({ ...full, cs }, 'issues=unversioned').html, /id="nr-none".*Not reproduced by QA \(1\).*no version of the roadmap.*DRA250001-0009.*the eBug names 1\.0\.0/s);
+  assert.doesNotMatch(render({ ...full, cs }).html, /id="nr-none"/);
+  assert.match(render({ ...full, cs }).html, /1 on no version of the roadmap are under 「No version specified」/);
+  assert.match(render(full).html, /id="nr-none".*DRA250001-0009/s);
+  assert.doesNotMatch(render({ ...full, not_reproduced_unversioned: [] }).html, /id="nr-none"/);
+});

@@ -28,6 +28,9 @@
 // out that day.
 // Release metrics and summaries use customer-service eBugs (2026-12-23). Keep the other sources in the
 // underlying records for corrections and diagnosis, outside the brief.
+// A customer-service eBug eCL closed as 「NotReproducible」 (user, 2026-12-28) is no defect and in no figure, but the
+// customer reported it: it is listed apart under the version it would have counted for (`not_reproduced`), or with no
+// version when it falls on none of the roadmap (`not_reproduced_unversioned`).
 // Critical = S1 or S2. Each escaped bug also says where its fix went (user, 2026-12-16: fixed by a hotfix and fixed in
 // a later version are listed apart): from eCL's 「Close to build」 (17.0.0.2612151 → 17.0.0; a version off the Kanban
 // is a hotfix), else still open, else for a person to say.
@@ -92,6 +95,9 @@ const storeFile = (product: string, platform: string, dir = DIR) => join(dir, `$
 const taipeiDay = (at = Date.now()) => new Date(at + 8 * 3_600_000).toISOString().slice(0, 10);
 const pct = (a: number, b: number) => b ? Math.round(a / b * 1000) / 10 : null;
 const NOT_A_DEFECT = /^(cancelled|canceled|nab|notreproducible|newfeature|proposenab)$/;
+/** eCL closed it as 「NotReproducible」: QA could not make it happen. Not a confirmed defect, so in no figure; a customer's
+ *  one is still listed, apart, under the version it was reported on (user, 2026-12-28). */
+export const notReproduced = (b: { status: string }) => /^notreproducible$/.test(b.status.replace(/\s+/g, '').toLowerCase());
 const AI_TAG = /\[(ai\s?found|ai\s?agent|at\s?found)\]/i;
 // customer service files in its own project (「[CS] PowerDirector for Android」) or, where a product has none, in the
 // version's project with a 「_CS:」 title; QA marks a customer's report it files itself with [CS],
@@ -317,6 +323,17 @@ export function qualityView(product: string, platform: string, opts: { dir?: str
   for (const [v, list] of byVersion) { const seen = new Set<string>();
     byVersion.set(v, [...list].sort((x, y) => Number(!!y.tag) - Number(!!x.tag) || Number(!!csNumber(y.bug?.short ?? '')) - Number(!!csNumber(x.bug?.short ?? ''))).filter(e => {
       if (!e.bug || (e.source !== 'cs' && e.source !== 'forum') || e.tag) return true; const t = bareTitle(e.bug); if (seen.has(t)) return false; seen.add(t); return true; })); }
+  // What customers reported and QA could not reproduce (user, 2026-12-28): a customer-service eBug eCL closed as
+  // 「NotReproducible」 is no confirmed defect and stays out of every figure above, but the problem was reported, so it
+  // is listed apart under the version it would have counted for, by the same rule; one that falls on no version of the
+  // roadmap (older than it, or before its first GM) is kept with the version the bug itself names. One a person added
+  // by its code is already in that version's list.
+  type Unrep = { code: string; short: string; status: string; severity: number | null; created: string; reported: string; named: string };
+  const unrep = new Map<string, Unrep[]>(), unrepLoose: Unrep[] = [];
+  for (const b of every) { if (!notReproduced(b) || escaped.has(b.code) || (tags[b.code]?.source ?? autoSource(b)) !== 'cs') continue;
+    const v = escapedFrom(b, 'cs'), day = reportedBy(b), e: Unrep = { code: b.code, short: b.short, status: b.status, severity: b.severity, created: b.created, reported: day < b.created ? day : '', named: b.seen || b.version };
+    if (v) unrep.set(v, [...(unrep.get(v) ?? []), e]); else unrepLoose.push(e); }
+  const bySeverity = (a: Unrep, b: Unrep) => (a.severity ?? 9) - (b.severity ?? 9) || b.created.localeCompare(a.created);
   const said = readSummaries(product, platform);
   // crash-free users over the first n days from launch: the days' users with no crash ÷ the days' users
   const window = (version: string, n: number) => {
@@ -351,7 +368,9 @@ export function qualityView(product: string, platform: string, opts: { dir?: str
       hotfixes: offRoadmap.filter(v => hotfixBase(v, rels) === r.version).sort((a, b) => verKey(a).localeCompare(verKey(b))),
       // nothing found before its GM under its number: no share to work out
       dre: released && finds.length ? pct(finds.length, finds.length + escapes.length) : null, s12_share: pct(all.filter(crit).length, all.length), ai_share: pct(all.filter(b => b.ai).length, all.length),
-      d7: window(r.version, 7), d30: window(r.version, 30), escapes: list };
+      d7: window(r.version, 7), d30: window(r.version, 30), escapes: list,
+      // reported by customers, not reproduced by QA: listed, in no figure of this row
+      not_reproduced: (released ? unrep.get(r.version) ?? [] : []).sort(bySeverity) };
   });
   // the light of each released version: every threshold met, missed, or not yet to be judged
   const lit = rows.map((r, i) => {
@@ -373,5 +392,5 @@ export function qualityView(product: string, platform: string, opts: { dir?: str
   const last = monday(today), trend = store ? Array.from({ length: TREND_WEEKS }, (_, i) => new Date(Date.parse(`${last}T00:00:00Z`) - (TREND_WEEKS - 1 - i) * 7 * 86_400_000).toISOString().slice(0, 10)).filter(d => d >= store.reached)
     .map(d => { const open = bugs.filter(b => !/^\s*\[CS\]/i.test(b.project) && b.created <= d && (!b.closed || b.closed > d)); return { monday: d, open: open.length, s12: open.filter(b => (b.severity ?? 9) <= 2).length }; }) : [];
   return { product, platform, ecl_product: eclProduct(product, platform), read: store ? { at: store.at, since: store.since, complete: store.complete, reached: store.reached, bugs: store.bugs.length, ...(store.error ? { error: store.error } : {}) } : null,
-    kpi, kpi_set: set, rows: lit.reverse(), trend, tables, versions: rels.filter(r => r.gm < today).map(r => r.version).reverse(), has_fix_builds: every.some(b => b.fixed != null), crash_source: crash?.source ?? '' };
+    kpi, kpi_set: set, rows: lit.reverse(), not_reproduced_unversioned: unrepLoose.sort(bySeverity), trend, tables, versions: rels.filter(r => r.gm < today).map(r => r.version).reverse(), has_fix_builds: every.some(b => b.fixed != null), crash_source: crash?.source ?? '' };
 }

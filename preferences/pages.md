@@ -50,6 +50,10 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
   choice of every product, platform and tab on its own (one on 「Next 2 GMs」 leaves the others on their default), in
   its localStorage, never on the server; a `ver=` in the address still wins (`scripts/PAGES.md`, `boards-page.tpl`
   `landVer`).
+- **CS eBugs QA could not reproduce (user, 2026-12-28).** On CS issues a customer-service eBug eCL closed as
+  NotReproducible is listed apart per version (a 「Not reproduced」 column on Compare releases, a list in the release
+  brief, the ones on no roadmap version under No version specified) and counted in no other figure, the KPI and DRE
+  included; NAB, New feature and Cancelled stay unlisted (`scripts/PAGES.md`, `lib/quality.ts` `notReproduced`).
 - **Release KPIs and CS summary (2026-12-24).** Require zero S1 CS eBugs and allow D+7 crash-free users to fall by up to 0.05 percentage points from the previous reading. Open tickets by default on Compare releases (`scripts/PAGES.md`, `lib/quality.ts`).
 - **CS issues (2026-12-23, formerly Released versions).** Compare releases opens versions from Version / GM.
   Use one CS eBug total, separate S1 and S2 counts and a fixed-size, scrollable version picker in the detail view.
