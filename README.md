@@ -1170,7 +1170,7 @@ files by default. The internal helpers below are called by their owners.
 - Before changing a page, read [`scripts/PAGES.md`](scripts/PAGES.md).
 - Never edit an approved `cases.csv` by hand; go through a draft and the review page.
 - Keep spec files only under `library/<product>/<feature>/specs/`.
-- People who forked the repo are told of changes by GitHub: every weekday at 08:00 Taipei (GitHub starts scheduled runs late when it is busy, so it can come later), when `main` changed, the *Fork digest*
+- People who forked the repo are told of changes by GitHub: early every weekday morning (asked for at 02:17 Taipei, so it is there by the start of work even when GitHub starts it hours late), when `main` changed, the *Fork digest*
   workflow ([`.github/workflows/fork-digest.yml`](.github/workflows/fork-digest.yml)) comments on one pinned issue
   with the new commits and an @mention of every fork's owner. To stop the mail, unsubscribe from that issue.
 
