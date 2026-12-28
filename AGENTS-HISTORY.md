@@ -787,3 +787,9 @@ belongs to no skill.
   only (Allure's word), agentic results keep Blocked; fork owners are @mentioned on one issue, every weekday at 08:00 Taipei (「8am taiwan time every weekday」, the same day; first set to daily 09:00), by a
   GitHub Action (`.github/workflows/fork-digest.yml`), no SMTP. The tab strip per version is the agent's reading of
   the first, fourth and fifth notes.
+- **GAI section on the Dashboard (user, 2026-12-28).** 「for the dashboard, other than the four current product and
+  platform, there needs to be a new section for GAI, it should be the same layer as the products but it shouldn't need
+  any plaform, the basic column should be the following: Engine name / status / schedule / report link」. Built as a
+  choice of the product menu with no platform menu and no tabs. The agent's calls, not the user's: the list is a
+  committed file changed by a script (`library/gai/engines.json`, `scripts/gai.ts`), status and schedule are free
+  words, a status badge is tinted by what it says, and no engine was entered (none was named).

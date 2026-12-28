@@ -50,6 +50,10 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
   choice of every product, platform and tab on its own (one on 「Next 2 GMs」 leaves the others on their default), in
   its localStorage, never on the server; a `ver=` in the address still wins (`scripts/PAGES.md`, `boards-page.tpl`
   `landVer`).
+- **GAI section (user, 2026-12-28).** The Dashboard's first menu lists GAI after the products, on their layer: it has
+  no platform menu and no tabs, and shows the engines one line each as Engine name / Status / Schedule / Report link,
+  from `library/gai/engines.json` (committed, changed with `node scripts/gai.ts`); status and schedule are the team's
+  own words, and `library/gai/` is not a product (`scripts/PAGES.md`, `lib/gai.ts`).
 - **CS eBugs QA could not reproduce (user, 2026-12-28).** On CS issues a customer-service eBug eCL closed as
   NotReproducible is listed apart per version (a 「Not reproduced」 column on Compare releases, a list in the release
   brief, the ones on no roadmap version under No version specified) and counted in no other figure, the KPI and DRE

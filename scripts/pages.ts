@@ -60,6 +60,7 @@ import { crashView } from './lib/crash.ts';
 import { eclProduct, knownBugs, refreshKnownBugs, snapshotTargets, weekDue } from './lib/known-bugs.ts';
 import { token as eclToken } from './lib/ebug-status.ts';
 import { markHotfixes, qualityStore, qualityView, refreshQuality, setTag } from './lib/quality.ts';
+import { readEngines } from './lib/gai.ts';
 import { csPlatforms, csStatus, csView, feedbackStatus, feedbackView, refreshFeedback, refreshSuggestions, setCorrection } from './lib/cs.ts';
 import { markChecked, roadmapChecked, roadmapConfig, updateRoadmap } from './lib/roadmap.ts';
 import { autoLinkAll } from './lib/roadmap-links.ts';
@@ -631,7 +632,7 @@ const boardsLists = () => {
 type Asking = import('node:http').IncomingMessage;
 const HUB_SAVES_NOTHING = 'The hub saves nothing. Make this change on your own computer\'s pages (node scripts/pages.ts), then send it with node scripts/hub.ts push.';
 const mayEdit = (req: Asking) => isLocal(req.socket.remoteAddress) && !hubMode.on;
-const boardsData = (req: Asking) => { const { products, summaries } = boardsLists(); return { products, cs: csPlatforms(), summaries, local: isLocal(req.socket.remoteAddress), edit: mayEdit(req), refreshing: [...refreshing.keys()], atRefreshing: [...atRefreshing.keys()], trPending: trPending(), live: live().length, idleMinutes: IDLE_MS / 60_000 }; };
+const boardsData = (req: Asking) => { const { products, summaries } = boardsLists(); return { products, gai: { engines: readEngines() }, cs: csPlatforms(), summaries, local: isLocal(req.socket.remoteAddress), edit: mayEdit(req), refreshing: [...refreshing.keys()], atRefreshing: [...atRefreshing.keys()], trPending: trPending(), live: live().length, idleMinutes: IDLE_MS / 60_000 }; };
 // what the Dashboard starts from: the version of the list it was drawn with and the stamps of that moment
 const boardsJson = (req: Asking) => { const body = JSON.stringify(boardsData(req)); return { body, v: versionOf(body) }; };
 const loginPage = (next: string, error = '') => withShared(readFileSync(script('login-page.tpl'), 'utf8')).replace('__NEXT__', () => esc(next)).replace('__HIDE__', error ? '' : ' hidden').replace('__ERROR__', () => esc(error));

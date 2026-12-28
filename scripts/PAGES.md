@@ -738,6 +738,20 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   Superseded), a long body folded, the open inbox items on top. Filters: Product, Platform, Kind (Knowledge only) and
   a search that marks its hits; a box the reader opened stays open across a redraw. Rule and knowledge texts stay
   as recorded (English); the page's own words are in both languages.
+- **GAI section (user, 2026-12-28:** "other than the four current product and platform, there needs to be a new
+  section for GAI, it should be the same layer as the products but it shouldn't need any plaform"**).** 「GAI」 is the
+  last choice of the top bar's first menu, after the products (`?prod=gai`, the whole address: no platform, tab,
+  version, sort or search). While it is chosen the platform menu and the tab row are gone, and the page is one card,
+  「GAI engines」, with a table of the user's four columns in the user's order: **Engine name / Status / Schedule /
+  Report link**, one line per engine in the order the file lists them; a field not set shows 「–」, the report opens in
+  a new tab. Status and schedule are the team's own words, nothing is computed from them; a status is a badge tinted
+  by what it says (done green, under way blue, waiting apricot, blocked or late rose, anything else plain;
+  `GAI_TINT`). The list is `library/gai/engines.json`, committed and sent to the hub like the rest of the library, and
+  changed with `node scripts/gai.ts set "<engine>" [--status …] [--schedule …] [--report <https://…>] [--name …]` or
+  `remove "<engine>"` (a report link is kept only as an http(s) address); the page follows the file by itself.
+  `library/gai/` holds no `product.json` and no feature: it is not a product (no rules, table, roadmap or eCL name;
+  `lib/profile.ts` `products()` leaves it out). Not built: changing an engine on the page itself (`renderGai` in
+  `scripts/boards-page.tpl`, `lib/gai.ts`, `scripts/test/gai.test.ts`).
 - **Skipped roadmap items (user, 2026-12-08).** A roadmap item with no table that the team will not give cases
   (small enough, or another reason, to be tested by hand and filed by hand) is marked skipped, per product and
   platform: 「Skip」 beside its 「No table yet」 line on Agentic runs (this computer only; it asks for the reason,

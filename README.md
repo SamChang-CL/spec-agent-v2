@@ -883,6 +883,7 @@ has no Figma screenshot from its spec PDF; `--runs <folders>` limits the page to
 ├── at/<platform>/<product>/<feature>/  # AT conversion of a table: selection, flow, checklist, pytest code (at-conversion)
 └── library/
     ├── knowledge/            # Facts true of every CyberLink product (KC-…)
+    ├── gai/engines.json      # The Dashboard's GAI section: engine name, status, schedule, report link (gai.ts); not a product
     └── <product>/            # pdr = PowerDirector, phd = PhotoDirector
         ├── product.json      # App ids per platform, ECL names, ticket prefixes, QR template, languages, roadmap sheet
         ├── profile/          # The product's own rules (preferences.md, <skill>.md, <skill>.<platform>.md;
@@ -1120,6 +1121,7 @@ files by default. The internal helpers below are called by their owners.
 | `hub.ts [push [<product>[/<feature>]] \| on \| serve \| key [new] \| off \| address [<url>] \| pull]` | The hub: show it, send this checkout's files to it (rsync over SSH), become it, start its pages |
 | `plan-page.ts`, `results-page.ts`, `coverage-page.ts`, `design-page.ts` | Single pages, built or served alone |
 | `roadmap.ts <product\|all> fetch \| show` | Reads the Kanban roadmap into `releases.json` and each `release.json` |
+| `gai.ts [list] \| set "<engine>" [--status …] [--schedule …] [--report <url>] [--name …] \| remove "<engine>"` | The engines of the Dashboard's GAI section (`library/gai/engines.json`): name, status, schedule, report link |
 | `skip.ts [<product> <platform> "<item title>" [--note "<why>"] [--off]]` | Marks a roadmap item as skipped (no table, tested and filed by hand): listed apart on the Dashboard, left out of To do |
 | `crash.ts [due] \| <product> <platform> show \| template \| save <draft.json> --by <who>` | Check for missing or stale readings and save an iDelphiva snapshot. Remote hub sync can copy it. |
 | `cs.ts [due] \| <product> show <platform> \| keys <report> \| template <report> \| save <report> <draft.json> --by <who> \| sheet \| correct <report> <key> [--version …] [--category …] --by <who>` | Customer-support readings for the CS issues tab, including missing weekly reports, saved issue keys, draft format, saving a reading and reading the suggestion sheet. Remote hub sync can copy both. |

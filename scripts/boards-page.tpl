@@ -293,6 +293,8 @@ h3 { margin: 0; font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.03
 .qt th, .qt td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap } .qt tbody tr:last-child > * { border-bottom: 0 }
 .qt thead th { font-size: var(--fs-xs); font-weight: 500; color: var(--muted) } .qt tbody th { font-weight: 600 }
 .qt .n { text-align: right } .qt td.r { font-weight: 600 }
+/* GAI: its four columns keep their places whatever a line holds; a long schedule wraps */
+.qt.gai { margin-top: 0; table-layout: fixed; min-width: 560px } .qt.gai th:first-child { width: 32% } .qt.gai th:nth-child(2) { width: 20% } .qt.gai th:nth-child(4) { width: 16% } .qt.gai :is(tbody th, .gs) { white-space: normal; overflow-wrap: anywhere }
 .qt th:first-child, .qt td:first-child { padding-left: 0 } .qt th:last-child, .qt td:last-child { padding-right: 0 }
 .lcs { --cb-min: 320px; --cb-gap: 16px 32px; margin-top: 20px } .lc { margin: 0; min-width: 0 } .lc figcaption { color: var(--muted); font-size: var(--fs-sm) }
 .lr { display: inline-flex; gap: 2px; margin-top: 8px; padding: 2px; border-radius: var(--r-md); background: var(--sel) } .lr button { min-height: 24px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: none; color: var(--muted); font: inherit; font-size: var(--fs-xs); cursor: pointer } .lr button[aria-pressed="true"] { background: var(--panel); color: var(--ink); font-weight: 600 }
@@ -598,6 +600,9 @@ $('signin').onclick = () => window.open('/', '_blank');
 const PAGES = [['cases', 'Cases', '案例'], ['progress', 'Progress', '進度'], ['results', 'Results', '結果'], ['coverage', 'Coverage', '覆蓋率'], ['design', 'Design', '設計比對']];
 // Products and platforms the Dashboard offers (user, 2026-11-26), in this order; one without a table yet shows dimmed.
 const CATALOG = [['pdr', 'PowerDirector'], ['phd', 'PhotoDirector'], ['promeo', 'Promeo'], ['myedit-web', 'MyEdit Web']], PLATS = ['pc', 'mac', 'android', 'ios'];
+// GAI (user, 2026-12-28): a section on the products' layer, after them in the first menu, with no platform and no
+// tabs under it: the generative-AI engines the team tests, one line each (D.gai, lib/gai.ts; renderGai below).
+const GAI = 'gai';
 const platName = p => ({ pc: 'PC', mac: 'Mac', android: 'Android', ios: 'iOS' })[p] ?? '';
 // what this browser opened last, per table (the tab bar writes it): where a feature's name leads
 const seen = () => { try { return JSON.parse(localStorage.getItem('spec-agent-v2-seen') || '{}'); } catch (e) { return {}; } };
@@ -932,10 +937,11 @@ const fromUrl = () => { const u = new URLSearchParams(location.search), g = k =>
 fromUrl();
 addEventListener('popstate', () => { VIEW.ver = ''; $('q').value = ''; fromUrl(); keep(); render(); });
 const toUrl = () => { const u = new URLSearchParams(), q = $('q').value.trim();
-  for (const [k, v] of [['prod', VIEW.prod], ['plat', VIEW.plat], ['tab', VIEW.tab], ['ver', VIEW.ver], ['sort', SORT], ['q', q]]) if (v || k === 'ver') u.set(k, v);
+  // (GAI's address is ?prod=gai alone: it has no platform, tab, version, sort or search)
+  for (const [k, v] of VIEW.prod === GAI ? [['prod', GAI]] : [['prod', VIEW.prod], ['plat', VIEW.plat], ['tab', VIEW.tab], ['ver', VIEW.ver], ['sort', SORT], ['q', q]]) if (v || k === 'ver') u.set(k, v);
   // the known bugs' own filters, on their tab only
-  if (VIEW.tab === 'live') for (const [k, v] of [['kweek', KB.week], ['crange', CR === 'm' ? '' : CR]]) if (v) u.set(k, v);
-  if (VIEW.tab === 'rel') writeRelease(u, releaseState());
+  if (VIEW.prod !== GAI && VIEW.tab === 'live') for (const [k, v] of [['kweek', KB.week], ['crange', CR === 'm' ? '' : CR]]) if (v) u.set(k, v);
+  if (VIEW.prod !== GAI && VIEW.tab === 'rel') writeRelease(u, releaseState());
   const next = `${location.pathname}?${u}`; if (next !== location.pathname + location.search) history.replaceState(null, '', next); };
 const draftAt = d => (d.match(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)/) ?? []).slice(1).reduce((a, x, i) => a + ['', '-', '-', 'T', ':', ':'][i] + x, '');
 const activity = f => f.platforms.flatMap(p => [p.last?.at, p.approved_at, ...p.drafts.map(draftAt)]).filter(Boolean).map(t => t.slice(0, 19)).sort().at(-1) ?? '';
@@ -1929,6 +1935,23 @@ $('list').addEventListener('click', e => {
   const ed = e.target.closest('[data-edel]'); if (ed) { postEscape({ code: ed.dataset.edel, version: '' }, () => toast(cbEsc(tx(`${ed.dataset.edel} is off the list.`, `已將 ${ed.dataset.edel} 從清單移除。`)))); return; }
   const cr = e.target.closest('[data-cr]'); if (cr) { CR = cr.dataset.cr; toUrl(); render(); document.querySelector(`[data-cr="${CR}"]`)?.focus(); return; }
 });
+// ---- GAI (user, 2026-12-28): the engines, one line each in the order library/gai/engines.json lists them: Engine
+// name / Status / Schedule / Report link. Status and schedule are the team's own words; a status is tinted by what it
+// says (done green, under way blue, waiting apricot, blocked or late rose), any other stays plain.
+const GAI_TINT = [['fail', /block|fail|delay|late|risk|受阻|失敗|延遲/i], ['go', /done|complete|finish|released|pass|完成|通過/i], ['blue', /progress|testing|running|ongoing|under way|進行|測試中/i], ['amber', /plan|pending|wait|hold|not started|todo|to do|待|未開始/i]];
+function renderGai() {
+  const E = D.gai?.engines ?? [];
+  $('list').removeAttribute('aria-labelledby');   // no tab row here: the section's own heading names it
+  $('none').hidden = true; document.querySelector('.bar').hidden = true; document.querySelector('.legend').hidden = true;
+  $('f').textContent = tx('The engines are listed in library/gai/engines.json, changed with node scripts/gai.ts.', '引擎清單在 library/gai/engines.json，以 node scripts/gai.ts 修改。');
+  toUrl();
+  const dash = `<span class="meta" aria-label="${cbEsc(tx('Not set', '未設定'))}">–</span>`;
+  const tr = e => `<tr><th scope="row">${cbEsc(e.name)}</th><td>${e.status ? `<span class="badge ${GAI_TINT.find(t => t[1].test(e.status))?.[0] ?? ''}">${cbEsc(e.status)}</span>` : dash}</td><td class="gs">${e.schedule ? cbEsc(e.schedule) : dash}</td><td>${e.report ? `<a class="cb-link" href="${cbEsc(e.report)}" target="_blank" rel="noopener" aria-label="${cbEsc(tx(`Report of ${e.name} (opens in a new tab)`, `${e.name} 的報告（在新分頁開啟）`))}">${tx('Report', '報告')} ↗</a>` : dash}</td></tr>`;
+  const label = tx('GAI engines', 'GAI 引擎');
+  $('list').innerHTML = `<section><div class="sec"><h2>${label}</h2><span class="meta cb-meta"><span>${tx(`${E.length} ${E.length === 1 ? 'engine' : 'engines'}`, `${E.length} 個引擎`)}</span></span></div><div class="card vcard">${E.length
+    ? `<div class="cb-scroll" tabindex="0" role="region" aria-label="${cbEsc(label)}"><table class="qt gai"><thead><tr><th scope="col">${tx('Engine name', '引擎名稱')}</th><th scope="col">${tx('Status', '狀態')}</th><th scope="col">${tx('Schedule', '時程')}</th><th scope="col">${tx('Report link', '報告連結')}</th></tr></thead><tbody>${E.map(tr).join('')}</tbody></table></div>`
+    : `<p class="cnone">${tx('No engine is listed yet. Add one with <code>node scripts/gai.ts set "&lt;engine&gt;" --status "&lt;state&gt;" --schedule "&lt;when&gt;" --report &lt;https://…&gt;</code>.', '尚未列出引擎。以 <code>node scripts/gai.ts set "&lt;引擎&gt;" --status "&lt;狀態&gt;" --schedule "&lt;時程&gt;" --report &lt;https://…&gt;</code> 新增。')}</p>`}</div></section>`;
+}
 function render() {
   document.documentElement.lang = L === 'zh' ? 'zh-Hant' : 'en';
   document.querySelectorAll('.cb-tabs [data-zh]').forEach(e => e.textContent = e.dataset[L]);
@@ -1941,12 +1964,16 @@ function render() {
   $('t').textContent = tx('Dashboard', '總覽');
   // the product first, then the platform (user, 2026-11-26): the catalog's products in its order, whether or not they
   // have a table yet; a product the library holds beyond the catalog follows them
-  const PRODS = [...CATALOG, ...D.products.filter(p => !CATALOG.some(c => c[0] === p.id)).map(p => [p.id, p.name])];
+  const PRODS = [...CATALOG, ...D.products.filter(p => !CATALOG.some(c => c[0] === p.id)).map(p => [p.id, p.name]), [GAI, 'GAI']];
   const nProd = id => tables.filter(x => x.f.product === id).length;
   if (!PRODS.some(p => p[0] === VIEW.prod)) VIEW.prod = [...PRODS].sort((a, b) => nProd(b[0]) - nProd(a[0]))[0][0];
   const prodName = PRODS.find(p => p[0] === VIEW.prod)[1], mine = tables.filter(x => x.f.product === VIEW.prod);
   $('prods').setAttribute('aria-label', tx('Product', '產品')); $('plats').setAttribute('aria-label', tx('Platform', '平台'));
   $('prods').innerHTML = PRODS.map(([id, name]) => `<option value="${id}"${VIEW.prod === id ? ' selected' : ''}>${cbEsc(name)}</option>`).join('');
+  // GAI has no platform and no tabs: the platform menu and the tab row go, and the page is its list of engines
+  const gai = VIEW.prod === GAI;
+  $('plats').closest('.crumb').hidden = gai; document.querySelector('.nav2').hidden = gai;
+  if (gai) { NEXT_KEY = ''; LIVE_KEY = ''; QUAL_KEY = ''; renderGai(); return; }
   // the platform: the one chosen while this product has tables on it, else the one with the most; one without a table
   // cannot be chosen
   const nPlat = pl => mine.filter(x => x.p.platform === pl).length;
