@@ -1,33 +1,22 @@
 {
   "product": "phd",
   "platform": "android",
-  "written_at": "2026-12-23T06:40:09.416Z",
+  "written_at": "2026-12-28T06:55:35.239Z",
   "by": "Claude",
-  "fingerprint": "d0b8214a0f57bf55",
+  "fingerprint": "b880141a2e104506",
   "facts": {
     "product": "phd",
     "product_name": "PhotoDirector",
     "platform": "android",
-    "today": "2026-12-23",
+    "today": "2026-12-28",
     "qa_owner": "Willy",
     "versions": [
       {
-        "version": "20.19.7",
-        "gm": "2026-12-23",
-        "stage": "next",
-        "ongoing": true,
-        "days_to_gm": 0,
-        "uncovered_items": [
-          "Log events: Uma setting adjustment for Mixpanel sunset project"
-        ],
-        "tables": []
-      },
-      {
         "version": "20.20.0",
         "gm": "2027-01-13",
-        "stage": "later",
+        "stage": "next",
         "ongoing": true,
-        "days_to_gm": 21,
+        "days_to_gm": 16,
         "uncovered_items": [
           "AI Edit Agent (Edit by Chat) Phase 3: guide users to native feature room",
           "Foldable Phone Support: Phase 1 (Google Play Requirement)",
@@ -36,6 +25,7 @@
           "Swipe Collage: support animated thumbnails",
           "Image to Video: sample photo support localization",
           "AI Agent: I2V dialog refinement for video duration",
+          "Text: UI Refinement",
           "Filter: UI/UX optimzation",
           "Content dialog sunset"
         ],
@@ -115,7 +105,7 @@
         "gm": "2027-03-17",
         "stage": "later",
         "ongoing": true,
-        "days_to_gm": 84,
+        "days_to_gm": 79,
         "uncovered_items": [
           "Makeup: Engine upgrade & content refinement",
           "AI Removal: Add Passerby segmentation",
@@ -485,72 +475,53 @@
   "comments_read": [],
   "agentic": {
     "headline": {
-      "en": "Three things block the 20.19.7 GM on 12-23, all for its one roadmap item, the Uma setting adjustment for retiring Mixpanel, which still has no test cases. The first is with RD: nobody has told QA which setting changes, so the build cannot be checked. For 20.20.0 (GM on 01-13), 179 written cases have never run and nine roadmap items have no table.",
-      "zh": "20.19.7 的 GM 在 12-23，目前有三件事會擋住 GM，都屬於同一個路線圖項目：為了停用 Mixpanel 而調整 Uma 設定，這個項目到現在還沒有任何測試案例。第一件要由 RD 處理：QA 還不知道改的是哪個設定，因此無法檢查 build。20.20.0（01-13 GM）有 179 個已寫好的案例從未執行，另有九個路線圖項目沒有測試表。"
+      "en": "Five things block the 20.20.0 GM on 01-13. The biggest is with Willy: the 179 written cases of Batch Editing Phase 2 and Swipe Collage Custom have never run, although a 20.20.0 build was sent to QA for testing on 12-16. Ten roadmap items still have no table, and PM has 18 open questions to answer on the two tables.",
+      "zh": "20.20.0 的 GM 在 01-13，目前有五件事會擋住 GM。最大的一件在 Willy 手上：Batch Editing Phase 2 與 Swipe Collage Custom 已寫好的 179 個案例從未執行，而 20.20.0 的 build 早在 12-16 就已送測。另外還有十個路線圖項目沒有測試表，兩張表共有 18 個問題等 PM 回覆。"
     },
     "versions": [
       {
-        "version": "20.19.7",
+        "version": "20.20.0",
         "status": {
-          "en": "GM is on 12-23 and no table covers this version. Its only roadmap item is an adjustment of the Uma setting for the Mixpanel sunset project. No spec in the repo says which setting changes, which log events it affects, or whether Mixpanel should stop logging in this version, so the item is still untested. A 20.19.7 build exists: the AT suite ran on one on 12-18. The app writes both kinds of event to the phone's log, so a log capture on the build can show the result without access to a data dashboard.",
-          "zh": "GM 在 12-23，這個版本沒有任何測試表。唯一的路線圖項目是「為停用 Mixpanel 專案調整 Uma 設定」。repo 裡沒有 spec 說明改哪個設定、影響哪些 log event，以及這個版本的 Mixpanel 是否要停止記錄，所以這個項目到現在還沒測。20.19.7 的 build 已經有了：AT 套件在 12-18 就在這個版本的 build 上跑過。App 會把這兩種事件都寫進手機的 log，所以在 build 上抓 log 就能看出結果，不需要數據後台的權限。"
+          "en": "GM is on 01-13. Two tables are written and approved and neither has been run: Batch Editing Phase 2 (100 cases, 6 open PM questions) and Swipe Collage Custom (79 cases, 12 open PM questions). A 20.20.0 build was sent for testing on 12-16; no run has yet checked whether it contains the two features. The open questions are points the spec leaves unsaid, such as what the Android Back button does and whether Reset in the Filter room clears one photo or all; the cases are written on assumptions until PM answers. Ten roadmap items have no table: AI Edit Agent (Edit by Chat) Phase 3, Foldable Phone Support Phase 1, AI-Generated Content Labels, Artwork processing tasks in the Recent category, Swipe Collage animated thumbnails, Image to Video sample photo localization, the AI Agent Image to Video dialog for video duration, Text UI Refinement, Filter UI/UX optimization and the Content dialog sunse",
+          "zh": "GM 在 01-13。兩張測試表已寫好並核准，但都還沒執行：Batch Editing Phase 2（100 個案例，6 個問題待 PM 回覆）與 Swipe Collage Custom（79 個案例，12 個問題待 PM 回覆）。20.20.0 的 build 已在 12-16 送測，但還沒有任何一次執行確認過它是否包含這兩個功能。待解問題都是 spec 沒寫清楚的地方，例如 Android 返回鍵的行為、Filter 頁的 Reset 是清除一張還是全部照片；PM 回覆前，案例只能依假設撰寫。有十個路線圖項目沒有測試表：AI Edit Agent (Edit by Chat) Phase 3、Foldable Phone Support Phase 1、AI-Generated Content Labels、Artwork 處理中的任務顯示在 Recent 分類、Swipe Collage 動態縮圖、Image to Video 範例照片在地化、AI Agent 的 Image to Video 影片長度對話框、Text UI Refinement、Filter UI/UX 優化，以及 Content dialog 停用。"
         },
         "next": [
           {
             "do": {
-              "en": "Tell QA which Uma setting changes in 20.19.7, which log events it affects, and whether Mixpanel should still record them.",
-              "zh": "告訴 QA 20.19.7 改了哪個 Uma 設定、影響哪些 log event，以及 Mixpanel 是否還要繼續記錄這些事件。"
+              "en": "Run the 100 cases of Batch Editing Phase 2 for the first time, on the newest 20.20.0 build.",
+              "zh": "在最新的 20.20.0 build 上，第一次執行 Batch Editing Phase 2 的 100 個案例。"
             },
             "why": {
-              "en": "Without this there is nothing to compare the build against, so the item reaches the GM untested and a missing event only shows up in the data after release.",
-              "zh": "沒有這些資訊就無從比對 build，這個項目會在沒測過的情況下進 GM；漏掉的事件要到上架後才會在數據裡發現。"
-            },
-            "who": "RD",
-            "owner": "RD",
-            "gm": true,
-            "when": "now"
-          },
-          {
-            "do": {
-              "en": "Turn RD's answer into a short check list for the Uma setting change, by handing it to the agent as the spec.",
-              "zh": "把 RD 的說明當成 spec 交給 agent，整理成 Uma 設定調整的簡短檢查清單。"
-            },
-            "why": {
-              "en": "It waits on RD's answer and is already late. With the GM on 12-23 only a short check list fits; a full table would not be ready in time.",
-              "zh": "要等 RD 的說明，而且已經落後。GM 在 12-23，只來得及做簡短的檢查清單，完整的測試表來不及。"
-            },
-            "who": "QA",
-            "owner": "Willy",
-            "gm": true,
-            "when": "now"
-          },
-          {
-            "do": {
-              "en": "On the 20.19.7 build, use the main features while recording the phone's log, and check that each listed event is recorded the way RD described.",
-              "zh": "在 20.19.7 的 build 上操作主要功能並錄下手機 log，確認清單上的每個事件都照 RD 說明的方式記錄。"
-            },
-            "why": {
-              "en": "A 20.19.7 build already exists, so it waits only on the check list and is already late. It is the only test of this version's one roadmap item, so the GM on 12-23 cannot be signed off without it.",
-              "zh": "20.19.7 的 build 已經有了，只差檢查清單，而且已經落後。這是本版本唯一路線圖項目的唯一測試，沒做完就無法為 12-23 的 GM 簽核。"
+              "en": "A 20.20.0 build was sent to QA for testing on 12-16 and none of these cases has ever run. RD needs time to fix what the run finds before the GM on 01-13; if the build does not hold the feature yet, the run waits for the next one.",
+              "zh": "20.20.0 的 build 在 12-16 就已送測，這些案例卻從未執行過。RD 需要時間在 01-13 GM 前修正執行找到的問題；如果這個 build 還沒有這個功能，就等下一個 build 再跑。"
             },
             "who": "Agent",
             "owner": "Willy",
             "gm": true,
-            "when": "now"
-          }
-        ]
-      },
-      {
-        "version": "20.20.0",
-        "status": {
-          "en": "GM is on 01-13. Two tables are written and approved and neither has been run, because no 20.20.0 build with these features has been tested yet: Batch Editing Phase 2 (100 cases, 6 open PM questions) and Swipe Collage Custom (79 cases, 12 open PM questions). The open questions are points the spec leaves unsaid, such as what the Android Back button does and whether Reset in the Filter room clears one photo or all; the cases are written on assumptions until PM answers. Nine roadmap items have no table: AI Edit Agent (Edit by Chat) Phase 3, Foldable Phone Support Phase 1, AI-Generated Content Labels, Artwork processing tasks in the Recent category, Swipe Collage animated thumbnails, Image to Video sample photo localization, the AI Agent Image to Video dialog for video duration, Filter UI/UX optimization and the Content dialog sunset.",
-          "zh": "GM 在 01-13。兩張測試表已寫好並核准，但都還沒執行，因為還沒有在包含這些功能的 20.20.0 build 上測過：Batch Editing Phase 2（100 個案例，6 個問題待 PM 回覆）與 Swipe Collage Custom（79 個案例，12 個問題待 PM 回覆）。這些問題都是 spec 沒寫清楚的地方，例如 Android 返回鍵的行為、Filter 頁的 Reset 是清除一張還是全部照片；PM 回覆前，案例只能依假設撰寫。有九個路線圖項目沒有測試表：AI Edit Agent (Edit by Chat) Phase 3、Foldable Phone Support Phase 1、AI-Generated Content Labels、Artwork 處理中的任務顯示在 Recent 分類、Swipe Collage 動態縮圖、Image to Video 範例照片在地化、AI Agent 的 Image to Video 影片長度對話框、Filter UI/UX 優化，以及 Content dialog 停用。"
-        },
-        "next": [
+            "when": "now",
+            "feature": "phd/batch-editing-phase2",
+            "link": "progress"
+          },
           {
             "do": {
-              "en": "Hand the agent the specs of the nine 20.20.0 roadmap items with no table, starting with Foldable Phone Support Phase 1 and AI-Generated Content Labels.",
-              "zh": "把 20.20.0 九個沒有測試表的路線圖項目 spec 交給 agent 建表，先從 Foldable Phone Support Phase 1 與 AI-Generated Content Labels 開始。"
+              "en": "Run the 79 cases of Swipe Collage Custom for the first time, on the newest 20.20.0 build.",
+              "zh": "在最新的 20.20.0 build 上，第一次執行 Swipe Collage Custom 的 79 個案例。"
+            },
+            "why": {
+              "en": "None of these cases has ever run, so nothing is known yet about how the feature behaves on Android. A first run now leaves RD time to fix what it finds before the GM on 01-13.",
+              "zh": "這些案例從未執行過，這個功能在 Android 上的實際表現目前完全未知。現在先跑第一次，RD 才有時間在 01-13 GM 前修正找到的問題。"
+            },
+            "who": "Agent",
+            "owner": "Willy",
+            "gm": true,
+            "when": "now",
+            "feature": "phd/swipe-collage-custom",
+            "link": "progress"
+          },
+          {
+            "do": {
+              "en": "Hand the agent the specs of the ten 20.20.0 roadmap items with no table, starting with Foldable Phone Support Phase 1 and AI-Generated Content Labels.",
+              "zh": "把 20.20.0 十個沒有測試表的路線圖項目 spec 交給 agent 建表，先從 Foldable Phone Support Phase 1 與 AI-Generated Content Labels 開始。"
             },
             "why": {
               "en": "These items ship in 20.20.0 with no test cases at all. Foldable Phone Support is a Google Play requirement and needs a foldable phone, so it takes the longest to prepare.",
@@ -567,8 +538,8 @@
               "zh": "回覆 Swipe Collage Custom 的 12 個待解問題。"
             },
             "why": {
-              "en": "Until PM answers, those cases are judged against assumptions; an answer after the first run means running them again before the GM on 01-13. The date set for these answers, 12-23, has come.",
-              "zh": "PM 回覆前，這些案例只能依假設判定；若在第一次執行後才回覆，就得在 01-13 GM 前再跑一次。原訂的回覆日期 12-23 已到。"
+              "en": "Until PM answers, those cases are judged against assumptions, for example whether a page added to a custom canvas copies the first page. An answer after the first run means running them again before the GM on 01-13.",
+              "zh": "PM 回覆前，這些案例只能依假設判定，例如自訂畫布新增的頁面是否沿用第一頁的設定。若在第一次執行後才回覆，就得在 01-13 GM 前再跑一次。"
             },
             "who": "PM",
             "owner": "PM",
@@ -583,8 +554,8 @@
               "zh": "回覆 Batch Editing Phase 2 的 6 個待解問題。"
             },
             "why": {
-              "en": "The answers decide what is correct for those cases, for example whether Reset in the Filter room clears one photo or all of them.",
-              "zh": "這些答案決定案例的正確結果，例如 Filter 頁的 Reset 是清除一張還是全部照片。"
+              "en": "The answers decide what is correct for those cases, for example whether Reset in the Filter room clears one photo or all of them, and what the Android Back button does in each room.",
+              "zh": "這些答案決定案例的正確結果，例如 Filter 頁的 Reset 是清除一張還是全部照片，以及 Android 返回鍵在各個編輯頁的行為。"
             },
             "who": "PM",
             "owner": "PM",
@@ -592,21 +563,6 @@
             "when": "now",
             "feature": "phd/batch-editing-phase2",
             "link": "cases"
-          },
-          {
-            "do": {
-              "en": "Run the 179 cases of Batch Editing Phase 2 and Swipe Collage Custom for the first time, on the first 20.20.0 build that contains both features.",
-              "zh": "在第一個同時包含這兩個功能的 20.20.0 build 上，第一次執行 Batch Editing Phase 2 與 Swipe Collage Custom 的 179 個案例。"
-            },
-            "why": {
-              "en": "It waits only for that build. None of these cases has ever run, and RD needs time to fix what the run finds before the GM on 01-13.",
-              "zh": "只差那個 build。這些案例從未執行過，而 RD 需要時間在 01-13 GM 前修正執行找到的問題。"
-            },
-            "who": "Agent",
-            "owner": "Willy",
-            "gm": true,
-            "when": "plan",
-            "by": "2027-01-06"
           }
         ]
       },
@@ -688,8 +644,8 @@
   },
   "at": {
     "headline": {
-      "en": "The product's own AT suite ran build #440 on 12-18 (20.19.7): of the launch's 3510 tests, 3237 passed, 156 failed, 86 were blocked and 31 skipped, far fewer failures than on the build before. The failures now sit in a few features, most of all AI Background, where 12 of 14 tests failed; Willy looks after these results. Ten tables converted on 12-17 (P1 cases only) still wait to be confirmed, and the Xmas & NY Sale tests only work on the sale's own dates, so they come first.",
-      "zh": "產品本身的 AT 套件在 12-18 跑了 build #440（20.19.7）：整次執行的 3510 個測試中，3237 個通過、156 個失敗、86 個受阻、31 個略過，失敗數比上一個 build 少很多。失敗現在集中在少數幾個功能，最明顯的是 AI Background，14 個測試有 12 個失敗；這些結果由 Willy 負責。12-17 轉換的十張表（只含 P1 案例）仍在等人確認；Xmas & NY Sale 的測試只能在特賣期間的指定日期執行，所以要最先處理。"
+      "en": "The product's own AT suite last ran build #440 on 12-18 (20.19.7): of the launch's 3510 tests, 3237 passed, 156 failed, 86 were broken and 31 skipped. The failures sit in a few features, most of all AI Background, where 12 of 14 tests failed, and 33 of the 35 subscription item tests were broken; Willy looks after these results. Ten tables converted on 12-17 (P1 cases only) still wait to be confirmed. The Xmas & NY Sale tests only work on the sale's own dates: the parts up to 12-27 can no longer run, and the New Year part runs only from 12-28 to 01-02, so that table comes first.",
+      "zh": "產品本身的 AT 套件最近一次是 12-18 跑的 build #440（20.19.7）：整次執行的 3510 個測試中，3237 個通過、156 個失敗、86 個中斷、31 個略過。失敗集中在少數幾個功能，最明顯的是 AI Background，14 個測試有 12 個失敗，另外訂閱項目的 35 個測試有 33 個中斷；這些結果由 Willy 負責。12-17 轉換的十張表（只含 P1 案例）仍在等人確認。Xmas & NY Sale 的測試只能在特賣的指定日期執行：12-27 以前的部分已經無法執行，新年特賣的部分只能在 12-28 到 01-02 之間跑，所以這張表要最先處理。"
     },
     "next": [
       {
@@ -698,8 +654,8 @@
           "zh": "優先確認 Xmas & NY Sale 轉換後的檢查清單。"
         },
         "why": {
-          "en": "Its tests check the phone's date and skip on any other day. The Dec 11 to 24 part can run now; after that the chance is gone for this sale.",
-          "zh": "這些測試會檢查手機日期，不在指定日期就會略過。12-11 到 12-24 的部分現在就能執行，過了就錯過這次特賣。"
+          "en": "Its tests check the phone's date and skip on any other day. The four parts for the days up to 12-27 have already passed unrun; the New Year sale part can run from 12-28 to 01-02 only.",
+          "zh": "這些測試會檢查手機日期，不在指定日期就會略過。12-27 以前的四個部分已經來不及執行；新年特賣的部分只能在 12-28 到 01-02 之間執行。"
         },
         "who": "QA",
         "owner": "Willy",
@@ -709,17 +665,17 @@
       },
       {
         "do": {
-          "en": "Run the Dec 11 to 24 part of the Xmas & NY Sale tests on the AT phone.",
-          "zh": "在 AT 手機上執行 Xmas & NY Sale 測試中 12-11 到 12-24 的部分。"
+          "en": "Run the New Year sale part (12-28 to 01-02) of the Xmas & NY Sale tests on the AT phone.",
+          "zh": "在 AT 手機上執行 Xmas & NY Sale 測試中新年特賣（12-28 到 01-02）的部分。"
         },
         "why": {
-          "en": "It waits for the checklist to be confirmed and the code to be put in the AT repo. The part for the days before the sale can no longer run, as it ended on 12-10.",
-          "zh": "要等檢查清單確認、程式碼放進 AT repo。特賣開始前的部分只到 12-10，已經無法執行。"
+          "en": "It waits for the checklist to be confirmed and the code to be put in the AT repo. After 01-02 these ten tests skip, and the chance is gone for this sale.",
+          "zh": "要等檢查清單確認、程式碼放進 AT repo。過了 01-02 這十個測試就會略過，等於錯過這次特賣。"
         },
         "who": "QA",
         "owner": "Willy",
         "when": "plan",
-        "by": "2026-12-24",
+        "by": "2027-01-02",
         "feature": "phd/xmas-ny-sale",
         "link": "at"
       },
@@ -729,8 +685,8 @@
           "zh": "找出 AI Background 的 14 個測試在 build #440 有 12 個失敗的原因，再把其餘失敗的測試依原因分類。"
         },
         "why": {
-          "en": "When nearly every test of one feature fails, one shared cause is likely. The other clusters are AI Creative Studio (13 of 35 failed), My AI Artwork (17 of 211), the cutout and pen tool tests (12 of 57) and the Removal and adjustment tests (11 of 87). The build is 20.19.7, whose GM is on 12-23, so a real product bug among the 156 failures matters now.",
-          "zh": "一個功能的測試幾乎全部失敗，多半是同一個原因。其他集中的地方有 AI Creative Studio（35 個中 13 個失敗）、My AI Artwork（211 個中 17 個）、去背與筆刷工具的測試（57 個中 12 個），以及 Removal 與調整工具的測試（87 個中 11 個）。這個 build 是 20.19.7，GM 在 12-23，所以 156 個失敗裡若有真正的產品 bug，現在就要知道。"
+          "en": "When nearly every test of one feature fails, one shared cause is likely. The other clusters are AI Creative Studio (13 of 35 failed), My AI Artwork (17 of 211), the cutout and pen tool tests (12 of 57) and the Removal and adjustment tests (11 of 87). The build is 20.19.7, whose GM date of 12-23 has passed, so a real product bug among the 156 failures would already be in that version.",
+          "zh": "一個功能的測試幾乎全部失敗，多半是同一個原因。其他集中的地方有 AI Creative Studio（35 個中 13 個失敗）、My AI Artwork（211 個中 17 個）、去背與筆刷工具的測試（57 個中 12 個），以及 Removal 與調整工具的測試（87 個中 11 個）。這個 build 是 20.19.7，它的 GM 日期 12-23 已過，所以 156 個失敗裡若有真正的產品 bug，就已經在那個版本裡了。"
         },
         "who": "QA",
         "owner": "Willy",
@@ -738,12 +694,12 @@
       },
       {
         "do": {
-          "en": "Check why 86 tests were blocked and 31 skipped on build #440, and run them again once the cause is fixed.",
-          "zh": "確認 build #440 有 86 個測試受阻、31 個略過的原因，原因排除後重新執行這些測試。"
+          "en": "Find why 33 of the 35 subscription item tests were broken on build #440, then check the other 53 broken and the 31 skipped tests and run them again.",
+          "zh": "找出訂閱項目的 35 個測試在 build #440 有 33 個中斷的原因，再確認其餘 53 個中斷與 31 個略過的測試，並重新執行。"
         },
         "why": {
-          "en": "A blocked or skipped test checked nothing, so those parts of the app have no result on this build. Most sit beside the failures: 20 in My AI Artwork and 7 in AI Creative Studio.",
-          "zh": "受阻或略過的測試等於沒有檢查，App 的這些部分在這個 build 上沒有結果。它們大多和失敗的測試在同一處：My AI Artwork 有 20 個、AI Creative Studio 有 7 個。"
+          "en": "A broken or skipped test checked nothing, so those parts of the app have no result on this build. Nearly every subscription item test broke, which points to one shared cause. Others sit beside the failures: 20 broken in My AI Artwork and 7 in AI Creative Studio. Of the 31 skipped, 15 are collage tests.",
+          "zh": "中斷或略過的測試等於沒有檢查，App 的這些部分在這個 build 上沒有結果。訂閱項目的測試幾乎全部中斷，多半是同一個原因。其他中斷的測試則和失敗的在同一處：My AI Artwork 有 20 個、AI Creative Studio 有 7 個。31 個略過的測試中，有 15 個是拼貼的測試。"
         },
         "who": "QA",
         "owner": "Willy",
@@ -751,12 +707,12 @@
       },
       {
         "do": {
-          "en": "Run the remaining Xmas & NY Sale parts on their own dates, from midnight of 12-24 until the sale ends on 01-05.",
-          "zh": "從 12-24 午夜到 01-05 特賣結束，依各自的日期執行 Xmas & NY Sale 其餘的部分。"
+          "en": "Run the last Xmas & NY Sale parts on their own dates, from just before midnight of 01-02 until the sale ends on 01-05.",
+          "zh": "從 01-02 午夜前到 01-05 特賣結束，依各自的日期執行 Xmas & NY Sale 最後幾個部分。"
         },
         "why": {
-          "en": "Two parts must start just before midnight, on 12-24 and on 01-02. The last part checks the app after the sale and can run from 01-06.",
-          "zh": "有兩個部分必須在 12-24 與 01-02 的午夜前開始。最後一部分檢查特賣結束後的 app，01-06 起可以執行。"
+          "en": "The countdown part must start just before midnight of 01-02, and the paid-user part runs from 01-03 to 01-05. The last part checks the app after the sale and can run from 01-06.",
+          "zh": "倒數計時的部分必須在 01-02 午夜前開始，付費用戶的部分在 01-03 到 01-05 執行。最後一部分檢查特賣結束後的 app，01-06 起可以執行。"
         },
         "who": "QA",
         "owner": "Willy",

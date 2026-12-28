@@ -1,9 +1,9 @@
 {
   "product": "pdr",
   "platform": "android",
-  "written_at": "2026-12-28T00:45:28.082Z",
+  "written_at": "2026-12-28T06:57:27.686Z",
   "by": "Claude",
-  "fingerprint": "d824708d678433ae",
+  "fingerprint": "3d9ec7fe1bfae824",
   "facts": {
     "product": "pdr",
     "product_name": "PowerDirector",
@@ -43,7 +43,7 @@
           "(Mask) Rectangle and Parallel default mask size不要放滿全螢幕 (Invert會全黑，看起來像bug)",
           "(Mask) Add Heart and Star shapes",
           "Support add material from AI Creations",
-          "Auto-edit Template: JPN template (7)",
+          "Video Effect: Highlight (8)",
           "Title Animation: Loop >> Basic (1)"
         ],
         "tables": [
@@ -68,15 +68,19 @@
               "open": 18
             },
             "design_bugs": {
-              "filed": 5,
-              "open": 5
+              "filed": 20,
+              "open": 20
             },
             "mui_bugs": {
               "filed": 0,
               "open": 0
             },
             "mui": "due",
-            "design": "none",
+            "design": {
+              "screens": 40,
+              "differs": 38,
+              "unreviewed": 0
+            },
             "at": "waiting",
             "blocked_why": [
               {
@@ -429,31 +433,31 @@
       ],
       "suite": {
         "name": "Core AT suite",
-        "build": 814,
-        "build_on": "2026-12-23",
-        "version": "17.0.5",
+        "build": 815,
+        "build_on": "2026-12-24",
+        "version": "17.1.0",
         "tests": 5666,
-        "pass": 3316,
-        "fail": 350,
-        "skip": 2000,
+        "pass": 2134,
+        "fail": 1209,
+        "skip": 2323,
         "launch": {
-          "name": "SFT #349",
+          "name": "SFT #350",
           "tests": 7610,
-          "pass": 4363,
-          "fail": 395,
+          "pass": 2942,
+          "fail": 1258,
           "blocked": 0,
-          "skip": 2852
+          "skip": 3410
         },
         "worst": [
           {
-            "folder": "2_timeline_editing",
-            "fail": 158,
-            "tests": 237
+            "folder": "bft",
+            "fail": 968,
+            "tests": 1745
           },
           {
-            "folder": "bft",
-            "fail": 95,
-            "tests": 1745
+            "folder": "2_timeline_editing",
+            "fail": 161,
+            "tests": 237
           },
           {
             "folder": "text_to_image",
@@ -461,14 +465,14 @@
             "tests": 777
           },
           {
-            "folder": "1_import",
-            "fail": 28,
-            "tests": 113
+            "folder": "ai_video_upscaler",
+            "fail": 13,
+            "tests": 430
           },
           {
-            "folder": "ai_video_upscaler",
-            "fail": 14,
-            "tests": 430
+            "folder": "1_import",
+            "fail": 7,
+            "tests": 113
           }
         ]
       },
@@ -487,10 +491,7 @@
       ]
     }
   },
-  "comments_read": [
-    "e53f7394ff4f",
-    "1d51b2442ea1"
-  ],
+  "comments_read": [],
   "agentic": {
     "headline": {
       "en": "Two QA decisions block the 17.0.5 GM on 12-30. QA needs to agree on coverage for three Mariana stability fixes and the move from Mixpanel to UMA.",
@@ -500,8 +501,8 @@
       {
         "version": "17.0.5",
         "status": {
-          "en": "All four roadmap items for 17.0.5 lack test tables. QA needs to decide which items to cover with tables and which to test by hand. The AIGC Watermark findings from 17.0.0 are listed separately for review.",
-          "zh": "17.0.5 的四項功能都還沒有測試表，QA 需要決定哪些要建表、哪些要手動驗證。另列的 AIGC Watermark 問題來自 17.0.0，待 QA 審閱。"
+          "en": "All four roadmap items for 17.0.5 lack test tables. QA needs to decide which items to cover with tables and which to test by hand.",
+          "zh": "17.0.5 的四項功能都還沒有測試表，QA 需要決定哪些要建表、哪些要手動驗證。"
         },
         "next": [
           {
@@ -531,56 +532,24 @@
             "owner": "QA",
             "gm": true,
             "when": "now"
-          },
-          {
-            "do": {
-              "en": "Review the 12 AIGC Watermark eBug drafts, starting with clips added to the wrong saved project",
-              "zh": "審閱 AIGC Watermark 的 12 份 eBug 草稿，先看素材誤加到其他已存專案的問題"
-            },
-            "why": {
-              "en": "After leaving a project through a notification, adding a clip to another project can also change the first one.",
-              "zh": "透過通知離開專案後，使用者在其他專案新增素材時，原來的專案也可能跟著變動。"
-            },
-            "who": "QA",
-            "owner": "Ethan",
-            "gm": false,
-            "when": "now",
-            "feature": "pdr/aigc-watermark",
-            "link": "results"
-          },
-          {
-            "do": {
-              "en": "Identify which of the 24 AIGC Watermark and Menu design differences need an eBug",
-              "zh": "確認 AIGC Watermark 和選單的 24 項設計差異中，哪些需要提報 eBug"
-            },
-            "why": {
-              "en": "The sign-in label differs from the design. Other findings concern spacing, size and colour.",
-              "zh": "登入欄位的名稱與設計稿不同，其他差異包括間距、大小與顏色。"
-            },
-            "who": "QA",
-            "owner": "Ethan",
-            "gm": false,
-            "when": "now",
-            "feature": "pdr/aigc-watermark",
-            "link": "design"
           }
         ]
       },
       {
         "version": "17.1.0",
         "status": {
-          "en": "AI Music Generator has now been tested on two phones. The latest run, on 12-24 with the 12-23 build, recorded 157 passes, 41 failures and 18 blocked cases across all 216 cases; 40 of those are known problems carried over without a new test. Two bugs whose fixes are in code review still fail on that build, and nine failures wait for PM decisions.",
-          "zh": "AI Music Generator 已在兩支手機上測試完畢。最近一次於 12-24 以 12-23 的版本執行，216 項案例中 157 項通過、41 項失敗、18 項受阻，其中 40 項是沿用已知問題的結果，沒有重新測試。兩個修正仍在程式碼審查中的問題在該版本依然存在，另有九項失敗待 PM 確認。"
+          "en": "AI Music Generator has been tested on two phones. The latest run, on 12-24 with the 12-23 build, recorded 157 passes, 41 failures and 18 blocked cases across all 216 cases; 40 of those are known problems carried over without a new test. The design check of 12-24 compared 40 of 42 screens and found differences on 38: 15 design eBugs were filed, three drafts are held, and two points wait for Design. In all 38 eBugs are open, nine failures wait for PM decisions, and the 27 MUI cases have not run.",
+          "zh": "AI Music Generator 已在兩支手機上測試完畢。最近一次於 12-24 以 12-23 的版本執行，216 項案例中 157 項通過、41 項失敗、18 項受阻，其中 40 項是沿用已知問題的結果，沒有重新測試。12-24 的設計比對看了 42 個畫面中的 40 個，其中 38 個與設計稿有差異：已提報 15 個設計 eBug，另有三份草稿暫緩，兩個問題待 Design 回覆。目前共有 38 個 eBug 未結案，九項失敗待 PM 確認，27 項 MUI 案例尚未執行。"
         },
         "next": [
           {
             "do": {
-              "en": "Fix the 22 open high-severity AI Music Generator bugs, starting with the missing demo page",
-              "zh": "修正 AI Music Generator 目前 22 項未結案的重大問題，優先處理無法開啟示範頁的問題"
+              "en": "Fix the open high-severity AI Music Generator bugs, starting with the demo page that never opens",
+              "zh": "修正 AI Music Generator 未結案的重大問題，優先處理示範頁無法開啟的問題"
             },
             "why": {
-              "en": "The missing demo page blocks seven cases. Fixes for 13 of these bugs are in code review, but not yet in the build tested on 12-24. The newest one, filed on 12-28, is a playing time that stays at 00:00 after switching tabs (DRA262612P0303).",
-              "zh": "示範頁無法開啟，導致 7 項測試受阻。其中 13 項的修正正在程式碼審查，尚未進入 12-24 測試的版本。最新一項在 12-28 提報：切換分頁後再播放同一首歌，播放時間停在 00:00（DRA262612P0303）。"
+              "en": "Of the 38 open eBugs, 21 were filed as high severity, two of them from the design check of 12-24. The missing demo page alone blocks seven cases. On 12-28, fixes for 12 of the 21 were in code review, but two of those had still failed on the build tested on 12-24. The newest, filed on 12-28, is a playing time that stays at 00:00 after switching tabs (DRA262612P0303).",
+              "zh": "38 個未結案的 eBug 中，有 21 個提報為重大問題，其中兩個來自 12-24 的設計比對。光是示範頁無法開啟，就讓七項案例無法測試。12-28 時，這 21 個當中有 12 個的修正在程式碼審查中，但其中兩個在 12-24 測試的版本上仍然失敗。最新一個在 12-28 提報：切換分頁後再播放同一首歌，播放時間停在 00:00（DRA262612P0303）。"
             },
             "who": "RD",
             "owner": "RD",
@@ -639,12 +608,28 @@
           },
           {
             "do": {
-              "en": "Obtain the test data needed for six blocked AI Music Generator cases",
-              "zh": "備妥 AI Music Generator 六項受阻案例所需的測試資料"
+              "en": "Tell QA how the landscape language menu and the landscape 「Favorite」 of AI Music Generator should look",
+              "zh": "告訴 QA，AI Music Generator 橫向的語言選單和橫向「Favorite」應該長什麼樣子"
             },
             "why": {
-              "en": "Four checks need a sample that RD knows the content filter will reject. The others need a reference image and a low-credit account.",
-              "zh": "四項測試需要 RD 提供確定會被內容審查拒絕的範例，另兩項分別需要參考圖片和剩餘點數不足的帳號。"
+              "en": "In landscape the language menu covers its own field and 「Generate Song」, and the design draws it that way, so QA is holding a high-severity eBug draft until Design redraws the menu or says what is intended.",
+              "zh": "橫向時語言選單會蓋住自己的欄位和「Generate Song」，而設計稿本身就是這樣畫的，所以 QA 先保留一份重大問題的 eBug 草稿，等 Design 重畫選單或說明預期的樣子，再決定是否提報。"
+            },
+            "who": "Design",
+            "owner": "Design",
+            "gm": true,
+            "when": "now",
+            "feature": "pdr/ai-music-generator",
+            "link": "design"
+          },
+          {
+            "do": {
+              "en": "Obtain the test data needed for seven blocked AI Music Generator cases",
+              "zh": "備妥 AI Music Generator 七項受阻案例所需的測試資料"
+            },
+            "why": {
+              "en": "Five need content the content check refuses: a description from RD and a picture of a well-known copyrighted character. One needs an account with fewer than 30 credits, and one needs a task that fails only in part.",
+              "zh": "其中五項需要會被內容審查拒絕的素材：RD 提供的描述文字，以及一張知名版權角色的圖片。另外一項需要點數少於 30 的帳號，一項需要只有部分歌曲生成失敗的任務。"
             },
             "who": "QA",
             "owner": "Ethan Hsu",
@@ -720,19 +705,19 @@
           },
           {
             "do": {
-              "en": "Run the four blocked AI Storytelling cases of AIGC Watermark again on the 17.1.0 build",
-              "zh": "在 17.1.0 build 上重跑 AIGC Watermark 中四個受阻的 AI Storytelling 案例"
+              "en": "Fix the 13 lower-severity design differences of AI Music Generator filed on 12-24",
+              "zh": "修正 AI Music Generator 在 12-24 提報的 13 項較輕微的設計差異"
             },
             "why": {
-              "en": "On 17.0.0 every story failed to generate, so its watermark was never checked. The fix is in the 17.1.0 build of 12-21 (DRA262612P0225).",
-              "zh": "在 17.0.0 上每個故事都生成失敗，所以浮水印從未檢查過。修正已包含在 12-21 的 17.1.0 build（DRA262612P0225）。"
+              "en": "They concern font weight, colour and position, mostly in 「Manage」 and the song list, for example a disabled trash icon that is almost invisible. None blocks a test case.",
+              "zh": "內容是字重、顏色和位置的差異，多半在「Manage」和歌曲清單，例如停用狀態的垃圾桶圖示幾乎看不見。這些都不會擋住測試案例。"
             },
-            "who": "Agent",
-            "owner": "Ethan",
+            "who": "RD",
+            "owner": "RD",
             "gm": false,
             "when": "now",
-            "feature": "pdr/aigc-watermark",
-            "link": "results"
+            "feature": "pdr/ai-music-generator",
+            "link": "design"
           }
         ]
       }
@@ -740,10 +725,23 @@
   },
   "at": {
     "headline": {
-      "en": "The 12-23 AT launch on build 814 covered 7,610 tests, with 4,363 passed, 395 failed and 2,852 skipped. Four converted tables accounted for 45 failures and 852 skips. Both Reel Creator checklists await confirmation.",
-      "zh": "12-23 的 AT 測試使用版本 814，共 7,610 項，其中 4,363 項通過、395 項失敗、2,852 項略過。四份已轉換的測試表合計 45 項失敗、852 項略過。兩份 Reel Creator 清單都還待確認。"
+      "en": "The newest AT launch, on 12-24 with build 815, covered 7,610 tests: 2,942 passed, 1,258 failed and 3,410 were skipped. Of the 5,666 tests that come from no converted table, 1,209 failed, 968 of them in the basic function tests. The four converted tables still show build 814 of 12-23, with 45 failures and 852 skips. Both Reel Creator checklists await confirmation.",
+      "zh": "最新一次 AT 測試在 12-24 以版本 815 執行，共 7,610 項：2,942 項通過、1,258 項失敗、3,410 項略過。不屬於任何已轉換測試表的 5,666 項中有 1,209 項失敗，其中 968 項集中在基本功能測試。四份已轉換的測試表目前顯示的仍是 12-23 版本 814 的結果，合計 45 項失敗、852 項略過。兩份 Reel Creator 清單都還待確認。"
     },
     "next": [
+      {
+        "do": {
+          "en": "Find out why 968 of 1,745 basic function tests and 161 of 237 timeline editing tests failed in the 12-24 AT run",
+          "zh": "查明 12-24 的 AT 測試中，1,745 項基本功能測試為何有 968 項失敗，237 項時間軸編輯測試為何有 161 項失敗"
+        },
+        "why": {
+          "en": "Failures among the 5,666 core tests rose from 350 on build 814 to 1,209 on build 815. A jump this large usually has one shared cause, such as setup, sign-in or the first screen, so check that before reading single tests.",
+          "zh": "5,666 項核心測試的失敗數，從版本 814 的 350 項增加到版本 815 的 1,209 項。增加這麼多通常是同一個原因造成的，例如前置設定、登入或第一個畫面，請先確認這一點，再逐項看個別測試。"
+        },
+        "who": "QA",
+        "owner": "Allen",
+        "when": "now"
+      },
       {
         "do": {
           "en": "Prepare the missing Image to Video task, song and saved project for AIGC Watermark AT",
@@ -848,19 +846,6 @@
         "when": "now",
         "feature": "pdr/reel-creator-opus",
         "link": "at"
-      },
-      {
-        "do": {
-          "en": "Investigate why 158 of 237 timeline editing tests failed in the core AT suite",
-          "zh": "查明核心 AT 套件的 237 項時間軸編輯測試中，為何有 158 項失敗"
-        },
-        "why": {
-          "en": "Timeline editing accounts for 158 of the 350 failures across 5,666 core tests on build 814. Check for a shared setup or navigation failure first.",
-          "zh": "版本 814 的 5,666 項核心測試共有 350 項失敗，其中 158 項集中在時間軸編輯。先確認是否有共用的設定或操作步驟出錯。"
-        },
-        "who": "QA",
-        "owner": "Allen",
-        "when": "now"
       },
       {
         "do": {
