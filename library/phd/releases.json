@@ -2,7 +2,7 @@
  "_note": "The GM date of each app version per platform and its roadmap items (priority, category, title as on the sheet), read from the Kanban roadmap by scripts/roadmap.ts (user, 2026-12-02; the pages server re-reads it every few hours). Items are kept for releases whose GM is at most 90 days past, releases up to a year past. Do not edit by hand: the next read replaces it.",
  "source": "Kanban App Compiled Roadmap (Google Sheets 17ohWkcbvz9qhg-ZoYImtGWFcAxti4myKib4ePd1b74Q)",
  "tab": "PhDM Roadmap",
- "read": "2026-12-24",
+ "read": "2026-12-29",
  "releases": [
   {
    "platform": "android",
@@ -706,11 +706,6 @@
     },
     {
      "priority": "2",
-     "category": "MX",
-     "title": "Partner Program: Support Custom Offer Codes for KOLs"
-    },
-    {
-     "priority": "2",
      "category": "UX",
      "title": "Edit room: adjust the animation for entering feature, phase 2"
     }
@@ -1234,16 +1229,6 @@
     {
      "priority": "1",
      "category": "Photo",
-     "title": "AI Removal: Add Passerby segmentation"
-    },
-    {
-     "priority": "1",
-     "category": "Photo",
-     "title": "Makeup: Engine upgrade & content refinement"
-    },
-    {
-     "priority": "1",
-     "category": "Photo",
      "title": "Adjustment: supports subject detection"
     },
     {
@@ -1270,6 +1255,23 @@
      "priority": "1",
      "category": "GAI",
      "title": "Image to Video: supports start/end frame in Custom"
+    }
+   ]
+  },
+  {
+   "platform": "ios",
+   "version": "20.20.0",
+   "gm": "2027-05-26",
+   "items": [
+    {
+     "priority": "1",
+     "category": "Photo",
+     "title": "AI Removal: Add Passerby segmentation"
+    },
+    {
+     "priority": "1",
+     "category": "Photo",
+     "title": "Makeup: Engine upgrade & content refinement"
     },
     {
      "priority": "2",
@@ -1279,14 +1281,14 @@
     {
      "priority": "2",
      "category": "UX",
-     "title": "Photo picker: support (batch) crop in GAI features' ref. image flow"
+     "title": "Edit room: adjust the animation for entering feature, phase 1"
     }
    ]
   },
   {
    "platform": "ios",
-   "version": "20.20.0",
-   "gm": "2027-05-26",
+   "version": "20.21.0",
+   "gm": "2027-07-07",
    "items": [
     {
      "priority": "1",
@@ -1322,11 +1324,6 @@
      "priority": "2",
      "category": "GAI",
      "title": "Hair volume: upgrade to Gemini 3 & feature room UIUX optimization (including Hairstyle, Hair volume)"
-    },
-    {
-     "priority": "2",
-     "category": "UX",
-     "title": "Edit room: adjust the animation for entering feature, phase 1"
     },
     {
      "priority": "2",
