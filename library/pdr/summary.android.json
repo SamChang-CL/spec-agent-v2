@@ -1,9 +1,9 @@
 {
   "product": "pdr",
   "platform": "android",
-  "written_at": "2026-12-29T04:52:42.801Z",
+  "written_at": "2026-12-29T06:52:34.045Z",
   "by": "Claude",
-  "fingerprint": "7e9a14e64d9ba62a",
+  "fingerprint": "afb9f6a535586cac",
   "facts": {
     "product": "pdr",
     "product_name": "PowerDirector",
@@ -68,15 +68,19 @@
               "open": 18
             },
             "design_bugs": {
-              "filed": 5,
-              "open": 5
+              "filed": 20,
+              "open": 20
             },
             "mui_bugs": {
               "filed": 0,
               "open": 0
             },
             "mui": "run",
-            "design": "none",
+            "design": {
+              "screens": 40,
+              "differs": 38,
+              "unreviewed": 0
+            },
             "at": "waiting",
             "blocked_why": [
               {
@@ -493,8 +497,8 @@
   ],
   "agentic": {
     "headline": {
-      "en": "Two QA decisions block the 17.0.5 GM on 12-30: how to test the three Mariana stability fixes and the move from Mixpanel to UMA; neither has a test table. For 17.1.0, GM on 01-13, Ethan has 16 AI Music Generator fixes to verify and 37 language eBug drafts to review.",
-      "zh": "17.0.5 將於 12-30 GM，還有兩項待 QA 決定：Mariana 三項穩定性修正與 Mixpanel 轉 UMA 要怎麼測，兩者都沒有測試表。17.1.0（01-13 GM）方面，AI Music Generator 有 16 個修正等 Ethan 驗證，另有 37 份語言問題的 eBug 草稿等 Ethan 審閱。"
+      "en": "Two QA decisions block the 17.0.5 GM on 12-30: how to test the three Mariana stability fixes and the move from Mixpanel to UMA. For 17.1.0, GM on 01-13, Ethan and Allen have 18 AI Music Generator fixes to verify, and Ethan has 37 language eBug drafts to review.",
+      "zh": "17.0.5 將於 12-30 GM，還有兩項待 QA 決定：Mariana 三項穩定性修正與 Mixpanel 轉 UMA 要怎麼測。17.1.0（01-13 GM）方面，AI Music Generator 有 18 個修正等 Ethan 與 Allen 驗證，另有 37 份語言問題的 eBug 草稿等 Ethan 審閱。"
     },
     "versions": [
       {
@@ -569,21 +573,21 @@
       {
         "version": "17.1.0",
         "status": {
-          "en": "GM is on 2027-01-13. The last full run of AI Music Generator, on 12-24, gave 157 passes, 41 failures and 18 blocked cases of 216; 40 of those results were carried from known problems without a new test. All 23 eBugs filed from the table are still open, but the 12-28 build carries fixes for 16 of them, the missing demo page included, and none is fully verified yet. RD still has six: five high-severity and one minor. RD proposes not to fix one more, and nine of the 41 failures wait for PM questions that have not been sent. The MUI test finished on 12-29 on the 12-28 build: 15 of its 27 cases passed and 12 failed. The new generator has 28 texts that stay in English in all 26 languages, ten languages show cut text, and one failure is a question for PM. Its 37 eBug drafts wait for review and none is filed. Fourteen roadmap items have no table.",
-          "zh": "GM 在 2027-01-13。AI Music Generator 最近一次完整測試在 12-24：216 個案例中 157 個通過、41 個失敗、18 個受阻，其中 40 個是沿用已知問題的結果，沒有重新測試。由這個表格提交的 23 個 eBug 都還沒結案，但 12-28 的 build 已包含其中 16 個的修正（包括無法開啟示範頁的問題），目前都還沒完整驗證。RD 手上還有 6 個：5 個高嚴重度、1 個輕微。另有 1 個 RD 提議不修，還有 9 個失敗案例在等尚未送出的 PM 問題。MUI 測試已於 12-29 在 12-28 的 build 上完成：27 個案例中 15 個通過、12 個失敗。新生成頁有 28 段文字在 26 種語言中都還是英文，10 種語言有文字被截斷，另有一個失敗要由 PM 確認。37 份 eBug 草稿等待審閱，尚未提交。另有 14 個路線圖項目沒有表格。"
+          "en": "GM is on 2027-01-13. The last full run of AI Music Generator, on 12-24, gave 157 passes, 41 failures and 18 blocked cases of 216; 40 of those results were carried from known problems without a new test. All 38 eBugs filed from the table are still open: 23 from the test runs and 15 from the design check of 12-24. The 12-28 build carries fixes for 18 of them, the missing demo page included, and none is fully verified yet. RD still has 19: six high-severity and 13 minor, 12 of the minor ones small differences from the Design. RD proposes not to fix one more, and nine of the 41 failures wait for PM questions that have not been sent. The MUI test finished on 12-29 on the 12-28 build: 15 of its 27 cases passed and 12 failed. The new generator has 28 texts that stay in English in all 26 languages, ten languages show cut text, and one failure is a question for PM. Its 37 eBug drafts wait for rev",
+          "zh": "GM 在 2027-01-13。AI Music Generator 最近一次完整測試在 12-24：216 個案例中 157 個通過、41 個失敗、18 個受阻，其中 40 個是沿用已知問題的結果，沒有重新測試。由這個表格提交的 38 個 eBug 都還沒結案：23 個來自測試，15 個來自 12-24 的設計比對。12-28 的 build 已包含其中 18 個的修正（包括無法開啟示範頁的問題），目前都還沒完整驗證。RD 手上還有 19 個：6 個高嚴重度、13 個輕微，輕微的當中有 12 個是與設計稿的細微差異。另有 1 個 RD 提議不修，還有 9 個失敗案例在等尚未送出的 PM 問題。MUI 測試已於 12-29 在 12-28 的 build 上完成：27 個案例中 15 個通過、12 個失敗。新生成頁有 28 段文字在 26 種語言中都還是英文，10 種語言有文字被截斷，另有一個失敗要由 PM 確認。37 份 eBug 草稿等待審閱，尚未提交。另有 14 個路線圖項目沒有表格。"
         },
         "next": [
           {
             "do": {
-              "en": "Verify the 16 AI Music Generator fixes in the 12-28 build and re-run the cases they failed or blocked",
-              "zh": "在 12-28 的 build 上驗證 AI Music Generator 的 16 項修正，並重跑因此失敗或受阻的案例"
+              "en": "Verify the 18 AI Music Generator fixes in the 12-28 build and re-run the cases they failed or blocked",
+              "zh": "在 12-28 的 build 上驗證 AI Music Generator 的 18 項修正，並重跑因此失敗或受阻的案例"
             },
             "why": {
-              "en": "They include the demo page that never opened, which blocked seven cases, and 13 other high-severity eBugs. In the language check of 12-29 the demo page, the way back to AI Magic and the 「Report」 menu item looked fixed, but that was not a full check.",
-              "zh": "其中包括曾使 7 個案例受阻的示範頁無法開啟問題，以及另外 13 個高嚴重度 eBug。12-29 的語言測試中，示範頁、返回 AI Magic 與「Report」選單項目看起來都已修好，但那不是完整驗證。"
+              "en": "Sixteen come from the test runs, among them the demo page that never opened, which blocked seven cases, and 13 other high-severity eBugs. Two come from the design check and are Allen’s to verify: the menu fill that sticks out of its rounded corners and the ticked checkbox in 「Manage」. In the language check of 12-29 the demo page, the way back to AI Magic and the 「Report」 menu item looked fixed, but that was not a full check.",
+              "zh": "其中 16 項來自測試，包括曾使 7 個案例受阻的示範頁無法開啟問題，以及另外 13 個高嚴重度 eBug。另外 2 項來自設計比對，由 Allen 驗證：選單底色超出圓角，以及「Manage」中已勾選方塊的樣式。12-29 的語言測試中，示範頁、返回 AI Magic 與「Report」選單項目看起來都已修好，但那不是完整驗證。"
             },
             "who": "Agent",
-            "owner": "Ethan",
+            "owner": "Ethan / Allen",
             "gm": true,
             "when": "now",
             "feature": "pdr/ai-music-generator",
@@ -591,12 +595,12 @@
           },
           {
             "do": {
-              "en": "Fix the five high-severity AI Music Generator eBugs still open, starting with the song that is returned twice and charged twice",
-              "zh": "修正 AI Music Generator 仍未解決的 5 個高嚴重度 eBug，優先處理同一首歌回傳兩次並重複扣點的問題"
+              "en": "Fix the six high-severity AI Music Generator eBugs still open, starting with the song that is returned twice and charged twice",
+              "zh": "修正 AI Music Generator 仍未解決的 6 個高嚴重度 eBug，優先處理同一首歌回傳兩次並重複扣點的問題"
             },
             "why": {
-              "en": "The other four: no refund when the network drops during a generation, saved songs that fall silent for up to eight seconds and then go on (DRA262612P0280), a plain server error shown for refused content, and a song length that cannot go below 00:30. None has a fix in a build yet.",
-              "zh": "其餘四個：生成途中斷網後沒有退點；已儲存的歌曲中途靜音最長約 8 秒後又繼續（DRA262612P0280）；內容被拒絕時只顯示一般的伺服器錯誤；歌曲長度無法設定到 00:30 以下。這些修正都還沒有進 build。"
+              "en": "The other five: no refund when the network drops during a generation, saved songs that fall silent for up to eight seconds and then go on (DRA262612P0280), a plain server error shown for refused content, a song length that cannot go below 00:30 and, from the design check, a failed song’s warning icon shown in red. The fix for the icon is in code review; none is in a build yet.",
+              "zh": "其餘五個：生成途中斷網後沒有退點；已儲存的歌曲中途靜音最長約 8 秒後又繼續（DRA262612P0280）；內容被拒絕時只顯示一般的伺服器錯誤；歌曲長度無法設定到 00:30 以下；以及設計比對發現的失敗歌曲警告圖示顯示為紅色。圖示的修正正在程式碼審查，這些都還沒有進 build。"
             },
             "who": "RD",
             "owner": "Yutung Lee / Remus Chiang",
@@ -699,6 +703,22 @@
             "by": "2027-01-05",
             "feature": "pdr/ai-music-generator",
             "link": "results"
+          },
+          {
+            "do": {
+              "en": "Fix the 12 minor design differences of AI Music Generator that are not in a build yet",
+              "zh": "修正 AI Music Generator 尚未進 build 的 12 個輕微設計差異"
+            },
+            "why": {
+              "en": "The design check of 12-24 found them: text weight, colours and positions on the 「Manage」 bar, the song rows and the Music page. Two fixes are in code review and ten are still with RD; none changes what a user can do.",
+              "zh": "這些是 12-24 設計比對發現的問題：「Manage」列、歌曲列與 Music 頁面上的字重、顏色與位置。其中 2 個的修正正在程式碼審查，10 個還在 RD 手上；都不影響使用者能做的操作。"
+            },
+            "who": "RD",
+            "owner": "Yutung Lee",
+            "gm": false,
+            "when": "now",
+            "feature": "pdr/ai-music-generator",
+            "link": "design"
           },
           {
             "do": {
