@@ -123,8 +123,11 @@ test('the Dashboard remembers the Version menu per product, platform and tab, an
   // the memory itself, with a browser's storage stood in for (and one that refuses every write)
   const c = tpl.indexOf('const keepVer ='), end = tpl.indexOf('\n', c);
   const mk = (store: { getItem(k: string): string | null; setItem(k: string, v: string): void }) => new Function('localStorage', `${tpl.slice(a, end)}
-    return { go(prod, plat, tab) { Object.assign(VIEW, { prod, plat, tab }); keep(); landVer(); return VIEW.ver; },
-      choose(v) { setVer(v); keepVer(); }, open(prod, plat, tab, ver) { Object.assign(VIEW, { prod, plat, tab }); setVer(ver); landVer(); return VIEW.ver; } };`)(store);
+    const at = (prod, plat, tab) => { Object.assign(VIEW, { prod, plat, tab }); if (tab === 'next') Object.assign(TODO, { prod, plat }); };
+    return { go(prod, plat, tab) { at(prod, plat, tab); keep(); landVer(); return VIEW.ver; },
+      // To do on every product and platform, or on all of one product's or one platform's ('' = all)
+      todo(prod, plat) { VIEW.tab = 'next'; Object.assign(TODO, { prod, plat }); keep(); landVer(); return VIEW.ver; },
+      choose(v) { setVer(v); keepVer(); }, open(prod, plat, tab, ver) { at(prod, plat, tab); setVer(ver); landVer(); return VIEW.ver; } };`)(store);
   const data = new Map<string, string>(), real = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
   const refusing = { getItem: (): string | null => { throw new Error('denied'); }, setItem: (): void => { throw new Error('denied'); } };
   for (const store of [real, refusing]) {
@@ -144,10 +147,37 @@ test('the Dashboard remembers the Version menu per product, platform and tab, an
     d.choose('');
     assert.equal(d.go('pdr', 'android', 'runs'), '16.9.0');
     assert.equal(d.go('pdr', 'android', 'next'), '', 'the default chosen again leaves no entry');
+    // To do across products (2026-12-29) keeps a choice of its own per filter: every product, one product, one platform
+    assert.equal(d.todo('', ''), '');
+    d.choose('all');
+    assert.equal(d.go('pdr', 'android', 'next'), '', 'one product and platform keeps its own');
+    assert.equal(d.todo('pdr', ''), '', 'so does one product on every platform');
+    assert.equal(d.todo('', 'ios'), '', 'and one platform of every product');
+    assert.equal(d.go('pdr', 'android', 'runs'), '16.9.0', 'another tab is not touched');
+    assert.equal(d.todo('', ''), 'all');
+    d.choose('');
   }
   assert.deepEqual(JSON.parse(data.get('spec-agent-v2-dash')!), { tab: 'next', vers: { 'pdr/android/runs': '16.9.0' } });
   // a second window that still shows the default never erases what another window chose
   const w1 = mk(real), w2 = mk(real);
   w1.go('pdr', 'ios', 'next'); w2.go('pdr', 'ios', 'next'); w2.choose('next3'); w1.go('pdr', 'ios', 'runs');
   assert.equal(w1.go('pdr', 'ios', 'next'), 'next3');
+});
+
+test('To do lists a step under each person its owner names, and under the kind of work when nobody is named (2026-12-29)', () => {
+  const tpl = readFileSync(join(import.meta.dirname, '..', 'boards-page.tpl'), 'utf8');
+  const a = tpl.indexOf('const ROLES = ['), b = tpl.indexOf('\n', tpl.indexOf('const byWhen =', a));
+  assert.ok(a >= 0 && b > a);
+  const { stepPeople, forWho, byWhen, TODO } = new Function(`const TODO = { who: '' }; ${tpl.slice(a, b)}; return { stepPeople, forWho, byWhen, TODO };`)() as {
+    stepPeople(s: object): string[]; forWho(s: object): boolean; byWhen<T>(l: T[]): T[]; TODO: { who: string } };
+  assert.deepEqual(stepPeople({ owner: 'Ethan / Allen', who: 'QA' }), ['Ethan', 'Allen']);
+  assert.deepEqual(stepPeople({ owner: 'Sam Chang，Ethan、Allen', who: 'RD' }), ['Sam Chang', 'Ethan', 'Allen']);
+  assert.deepEqual(stepPeople({ who: 'PM' }), ['PM'], 'a summary from before owners were named');
+  const shared = { owner: 'Ethan / Allen', who: 'QA' }, qa = { owner: 'QA', who: 'QA' };
+  assert.ok(forWho(shared) && forWho(qa), 'everyone: every step');
+  TODO.who = 'allen'; assert.ok(forWho(shared), 'whatever the case of the name in the address'); assert.ok(!forWho(qa));
+  TODO.who = 'QA'; assert.ok(forWho(qa)); assert.ok(!forWho(shared), 'a named step is not also listed under its kind of work');
+  // the steps to do now keep the agent's order; the planned ones follow by the date each must meet
+  const l = [{ id: 1, when: 'plan', by: '2027-01-18' }, { id: 2, when: 'now' }, { id: 3, when: 'plan', by: '2027-01-06' }, { id: 4 }];
+  assert.deepEqual(byWhen(l).map(x => x.id), [2, 4, 3, 1]);
 });

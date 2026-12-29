@@ -826,3 +826,42 @@ belongs to no skill.
   it should not only have feature, it should also have "general modification" or "dashboard improvement" etc.
   putting these as separate sub tabs also works」. Built as a kind on each wish and the kinds as the chips above the
   list. The agent's calls: a fourth kind 「Other」, and a dashboard improvement shown under every product and platform.
+- **To do is global (user, 2026-12-29).** 「for the todo tab, how feasible is it to make it a global thing and no longer
+  a per product/platform combination thing? provide a breakdown and a plan for changing it」. The breakdown found the
+  page already receives every product's and platform's summary (`allSummaries`) and only its rendering picked one, so
+  a global view is a change to `renderNext`; one merged summary was advised against: every run would rewrite
+  products it never looked at, one file would conflict between computers, it would be out of date whenever anything
+  anywhere moved, and it would undo 「each product and platform is its own」 (2026-12-07). The plan had five phases;
+  the user chose 「Build phase 1」: the global view over the summaries as they are. Not built: a list of what blocks
+  a GM across products with a filter by person (owner names are written several ways, 「Ethan」 / 「Ethan Hsu」, and
+  PowerDirector names no `qa_owner`), and an agent-written headline across products. Decided by the agent and open
+  to change: sections in the menus' order, the AT card and comments folded inside a section, one comment thread per
+  product and platform, the filter kept in the address and not remembered by the browser.
+- **To do: GM blockers across products, whose steps (user, 2026-12-29, 「Build phase 2」).** The second phase of the plan
+  above: a list of what blocks a GM across products ordered by GM date, with a filter by person. The summaries named
+  one person two ways (「Ethan」 on three tables, 「Ethan Hsu」 on one named by hand), so `library/people.json` got
+  `aliases` and the page, `save` and the facts go through it; only that pair was merged, because the repo already
+  reads the login ETHAN_HSU as 「Ethan」. The plan also said to name a `qa_owner` for PowerDirector: not done, since
+  the user had ruled on 2026-12-22 「for now leave them as QA, there is jira tickets that could be checked」; those
+  steps are listed under 「No one named yet」. Decided by the agent and open to change: the filter is a menu beside
+  Version and narrows the whole tab, not the list alone; the list follows the Version menu (the next GMs by
+  default); it shows a step without its why and its marks; the person chosen is kept in the address only.
+- **To do: the overview across products (user, 2026-12-29, 「continue to the next phase」).** The plan's last phase, set
+  down as optional (「only if the computed digest is not enough」); its phases 3 and 4, rules and checks, had been
+  done with each build, so this was the one left. One merged summary had been advised against, so the overview is not
+  one: it is a headline made of the saved summaries and of nothing else, in a file of its own, written after them.
+  Decided by the agent and open to change: it is out of date when a summary is saved again, not when figures move;
+  at a run's wrap-up it is written with the other summaries as they stand (their versions and listed steps, not
+  their headlines); it shows only with no filter; it takes no comments. The first one was left to be written with
+  the next refresh of the four summaries, all out of date that day.
+- **To do: one concise page, key points per combination (user, 2026-12-29, after the three phases above).** 「I guess I
+  wasn't clear enough? I meant that making a page that includes all products and platforms together, so they're all
+  on one page and is more concise and only include key points for each combination」. The agent had read 「global」 as
+  every product's and platform's full list on one tab, stacked as sections (phase 1), and built two more phases on
+  it without once showing a sketch of the page. Changed the same day: the page of every product and platform is a
+  grid of compact cards (headline, next GM, how many steps block it and who has them, the figures that are not zero,
+  one line for AT); the full list is one click away and unchanged; the cross-product list of GM blockers moved under
+  the cards and starts folded; the name in the top bar leads to this page. Kept from the phases: the menus as
+  filters, the by-person menu, one spelling per person, the overview across products. The skill now holds the
+  headline to about 45 words, since a card shows it. Lesson kept as a page rule: a page that gathers several
+  products shows key points, and its shape is agreed before it is built.

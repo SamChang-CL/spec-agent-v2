@@ -58,7 +58,8 @@ See [Save](../../../../scripts/review.ts), [run events](../../../../scripts/run-
 
 ## Why is To do stale? What still needs an agent?
 
-`node scripts/summary.ts due` lists missing or stale summaries, update requests and unread feedback.
+`node scripts/summary.ts due` lists missing or stale summaries, update requests and unread feedback, and
+the overview across products as `all` when a summary was saved since it was written.
 It can trigger TR lookups. For strictly offline work see [saved status](metrics-and-status.md).
 The Claude Code session-start hook reports work due. An agent writes the summary after relevant events
 such as a test, Save, filing, QA Report, AT conversion or new AT results. A reader's comment is information

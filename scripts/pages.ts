@@ -43,7 +43,7 @@ import { join, relative, sep } from 'node:path';
 import { pipeline } from 'node:stream';
 import { createGzip, gzip } from 'node:zlib';
 import { filedBugs, hasDraft, listBoards, newestPlan, openDrafts } from './lib/boards.ts';
-import { addComment, allSummaries, askUpdate, deleteComment, markStep } from './lib/summary.ts';
+import { addComment, allSummaries, askUpdate, deleteComment, markStep, overviewView } from './lib/summary.ts';
 import { addWish, allWishes, deleteWish } from './lib/wishlist.ts';
 import { trPending } from './lib/tr-info.ts';
 import { housekeeping } from './lib/housekeeping.ts';
@@ -644,12 +644,13 @@ const atRefreshing = new Map<string, Promise<Awaited<ReturnType<typeof refreshAt
 // changes (dashStamp). What no file announces has an age limit instead: a run going quiet and the day turning over,
 // 10 s while a run is going (the figures a run counts from zero are read again every 10 s), a minute otherwise.
 // While a change is being written from a page (a mark, a comment, a Refresh) nothing is kept: its answer is the new list.
-let boardsKept: { at: number; stamp: number; running: boolean; products: ReturnType<typeof listBoards>; summaries: ReturnType<typeof allSummaries>; wishes: ReturnType<typeof allWishes> } | null = null;
+let boardsKept: { at: number; stamp: number; running: boolean; products: ReturnType<typeof listBoards>; summaries: ReturnType<typeof allSummaries>; overview: ReturnType<typeof overviewView>; wishes: ReturnType<typeof allWishes> } | null = null;
 const boardsLists = () => {
   const now = Date.now(), k = boardsKept;
   if (k && !writes && k.stamp === dashStamp && now - k.at < (k.running ? 10_000 : 60_000)) return k;
   const stamp = dashStamp, products = listBoards();
-  return boardsKept = { at: now, stamp, products, summaries: allSummaries(products), wishes: allWishes(), running: products.some(pr => (pr.features as any[]).some(f => f.platforms.some((p: any) => p.last?.live))) };
+  const summaries = allSummaries(products);
+  return boardsKept = { at: now, stamp, products, summaries, overview: overviewView(summaries), wishes: allWishes(), running: products.some(pr => (pr.features as any[]).some(f => f.platforms.some((p: any) => p.last?.live))) };
 };
 // Who is asking. `local`: from this computer (it may delete any To do comment). `edit`: the marks kept in the library
 // (AT, Skip, Link job, a CS issue's version and category) may be set from here: this computer, and never the hub, whose
@@ -658,7 +659,7 @@ const boardsLists = () => {
 type Asking = import('node:http').IncomingMessage;
 const HUB_SAVES_NOTHING = 'The hub saves nothing. Make this change on your own computer\'s pages (node scripts/pages.ts), then send it with node scripts/hub.ts push.';
 const mayEdit = (req: Asking) => isLocal(req.socket.remoteAddress) && !hubMode.on;
-const boardsData = (req: Asking) => { const { products, summaries, wishes } = boardsLists(); return { products, gai: { ...gaiView(), file: gaiFileState() }, cs: csPlatforms(), summaries, wishes, local: isLocal(req.socket.remoteAddress), edit: mayEdit(req), refreshing: [...refreshing.keys()], atRefreshing: [...atRefreshing.keys()], trPending: trPending(), live: live().length, idleMinutes: IDLE_MS / 60_000 }; };
+const boardsData = (req: Asking) => { const { products, summaries, overview, wishes } = boardsLists(); return { products, gai: { ...gaiView(), file: gaiFileState() }, cs: csPlatforms(), summaries, overview, wishes, local: isLocal(req.socket.remoteAddress), edit: mayEdit(req), refreshing: [...refreshing.keys()], atRefreshing: [...atRefreshing.keys()], trPending: trPending(), live: live().length, idleMinutes: IDLE_MS / 60_000 }; };
 // what the Dashboard starts from: the version of the list it was drawn with and the stamps of that moment
 const boardsJson = (req: Asking) => { const body = JSON.stringify(boardsData(req)); return { body, v: versionOf(body) }; };
 const loginPage = (next: string, error = '') => withShared(readFileSync(script('login-page.tpl'), 'utf8')).replace('__NEXT__', () => esc(next)).replace('__HIDE__', error ? '' : ' hidden').replace('__ERROR__', () => esc(error));

@@ -149,6 +149,25 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
 - **Each product and platform is its own (2026-12-07).** On the Dashboard, in a summary and in its versions, a product
   on one platform never takes versions, GM dates, results, bugs or answers from another platform or product
   (`scripts/PAGES.md`, `whats-next/SKILL.md`).
+- **To do is one concise page of every product and platform (2026-12-29).** A compact card each with its key points
+  only (the headline, per version the GM date, how many steps block the GM and who has them, the figures that are not
+  zero, one line for AT); never the full lists stacked. A card's name, or the product and platform menus (「All
+  products」 and 「All platforms」 first), open one's full list, which shows as before and leads back. Each card is
+  still that product's and platform's own summary, written and saved on its own (`scripts/PAGES.md`,
+  `whats-next/SKILL.md`).
+- **A page that gathers several products or platforms shows key points (2026-12-29).** One short block per item, the
+  detail one click away; ask what the gathered page should hold before stacking every item's full page on it
+  (`AGENTS-HISTORY.md`, same day: three phases were built on a guess at 「global」).
+- **To do: GM blockers across products, whose steps, one spelling per person (2026-12-29).** Under the cards, folded
+  until asked for, 「Blocks a GM: handle first」 lists every step marked `gm` for the versions shown, a group per
+  version, the nearest GM first, computed in the page; a menu beside Version keeps the tab to one person's steps (`who=<name>`); a person is listed
+  under one name: add another spelling to `library/people.json` › `aliases`, never merge two names on a guess
+  (`scripts/PAGES.md`, `whats-next/SKILL.md`, `lib/summary.ts` `teamName`).
+- **To do: the overview across products (2026-12-29).** On top of the page of every product and platform,
+  two or three sentences an agent writes from the saved summaries, after them (`node scripts/summary.ts all facts` →
+  a draft → `all save`; `due` lists it as `all`), kept in `library/summary.json`, never edited by hand; only what the
+  summaries say, marked when one was saved again since (`whats-next/SKILL.md` › *The overview across products*,
+  `scripts/PAGES.md`).
 - **Roadmap from Kanban (2026-12-02).** GM dates, roadmap items and versions come from the Kanban sheet (the pages
   server every 6 hours, or `node scripts/roadmap.ts all fetch`); never hand-edit `releases.json`; fix a feature's
   `release.json` only where the script reports an item it cannot match (`scripts/PAGES.md`).

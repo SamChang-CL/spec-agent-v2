@@ -307,6 +307,10 @@ below). For one capability's software: `node scripts/install.ts <its id> --apply
 
 - **Pick it when** you want the agent to update a stale To do summary. The server displays the last saved
   text alongside the current figures. For the triggering events see [automation](automation-and-schedules.md).
+- **What the tab shows**: one concise page, a card per product and platform with its key points; a card's name,
+  or the product and platform menus, open that one's full list. A folded list gathers what blocks a GM across
+  products, and a third menu keeps the page to one person's steps. A summary is
+  still written per product and platform; the overview across products is written from them, after them.
 - **Set up once**: the base set-up only.
 - **Use**: "Refresh the dashboard summary." A reader can also press 「Ask for an update」 on the page; the next
   session picks it up.

@@ -306,7 +306,7 @@ When a goal could belong to two capabilities, this is how they divide. The full 
 
 **To do** (`whats-next`)
 - The agent refreshes the summary at device-test wrap-up, after a Save, filing, AT conversion or new AT build
-  reading. **Ask for an update** leaves a request. The server displays saved text and current figures separately.
+  reading, then the overview across products that sums the summaries up. **Ask for an update** leaves a request. The server displays saved text and current figures separately.
 - Say: "Refresh the dashboard summary."
 
 **Crashes and known bugs** (`crash-rate`)
@@ -382,8 +382,10 @@ When a goal could belong to two capabilities, this is how they divide. The full 
 - Say: "Open the dashboard.", "Start the pages so my colleague can open them.", "Stop the page server."
 
 **Pages** (`node scripts/pages.ts`)
-- The Dashboard opens on 「To do」: per product and platform, an agent's summary of the tasks to plan or do now
-  for the versions under way and for AT, with comments from any reader.
+- The Dashboard opens on 「To do」: one concise page with a card per product and platform (the headline of an
+  agent's summary, the next GM, how many steps block it and who has them). A card opens that one's full list of
+  tasks to plan or do now, with comments from any reader; a folded list gathers what blocks a GM across products,
+  and a menu keeps the page to one person's steps.
 - 「Wishlist」, the tab right of CS issues: any reader leaves a wish per product and platform (a feature, a
   general modification, a dashboard improvement or other; each kind a sub tab) and filters them by kind and feature.
 - The Dashboard lists every product, platform and table; each table has Cases, Progress, Results, Coverage and Design

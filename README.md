@@ -734,7 +734,9 @@ second start just prints the running server's address.
 
 - Choose the **product**, then the **platform** (PC, Mac, Android, iOS; one with no table yet is dimmed).
 - Six tabs: **To do** (an agent's summary, per product and platform, of the tasks to plan or do now for
-  the versions under way and for AT, with readers' comments; it opens on the next GM), **Agentic runs** (tested by the
+  the versions under way and for AT, with readers' comments; it opens on one concise page, a card per product and
+  platform with its key points, under an overview across products; a card opens that one's full list, a folded
+  list gathers what blocks a GM, a menu keeps it to one person's steps, and each card opens on its next GM), **Agentic runs** (tested by the
   agent, waiting for AT conversion), **Regression (AT)** (converted, with their Jenkins results), **Crashes &
   known bugs** (crash rates an agent read from iDelphiva, and the eBug report as the team's weekly report counts it,
   snapshotted every Monday at 08:00), **CS issues** and **Wishlist** (anyone who can open the page leaves a wish: for a
@@ -1024,7 +1026,7 @@ current list.
 | `figma` | Read the full Design Figma data and check the app against it during a table run or in a standalone pass. |
 | `at-conversion` | A finished table (Android, or iOS where the product has an iOS AT repo) → AT checklist in the team's sheet format and pytest code in that repo's shape |
 | `domain-knowledge` | Facts no spec states, filed at CyberLink, product or feature scope |
-| `whats-next` | Refreshes the Dashboard's 「To do」 summary after every test on a device (run, recheck, MUI, design check, verification), Save, filing or AT conversion |
+| `whats-next` | Refreshes the Dashboard's 「To do」 summary after every test on a device (run, recheck, MUI, design check, verification), Save, filing or AT conversion, then the overview across products |
 | `crash-rate` | Crash rates from the connected iDelphiva account and open eBugs from eCL on Crashes & known bugs. CS issues shows the D+7 and D+30 readings by version and checks S1 CS eBugs and D+7 crash-free users. Hub sync can include these readings. |
 | `cs-report` | CS summary opens ticket groups by default. Browse store reviews, linked issues, CS eBugs, unassigned issues and cumulative feature requests. Hub sync can include these readings. |
 | `gai-engines` | Microsoft 365 MCP supplies the original SharePoint workbook. The script extracts engine names, status, schedules and report links without opening a browser or registering a Graph app. Hub sync can include the reading. |
@@ -1141,7 +1143,7 @@ files by default. The internal helpers below are called by their owners.
 | `cs.ts [due] \| <product> show <platform> \| keys <report> \| template <report> \| save <report> <draft.json> --by <who> \| sheet \| correct <report> <key> [--version …] [--category …] --by <who>` | Customer-support readings for the CS issues tab, including missing weekly reports, saved issue keys, draft format, saving a reading and reading the suggestion sheet. Remote hub sync can copy both. |
 | `known-bugs.ts <product> <platform> [--cached] [--json] \| import <weekly.json>` | The product's eBug report, counted as the team's weekly eBug report is (Current, Others and each one's postponed; bugs new in the current version apart): writes this week's point and its list snapshot, prints the figures; `import <weekly.json>` takes in the team's weekly history (reading only) |
 | `quality.ts <product> <platform> [--cached] [--json] \| escapes [<version>] \| tag <BugCode> <case\|agent\|scope\|clear> … \| mark <BugCode> [--source …] [--fix …] [--version …] \| due \| summarize <draft.json> --by …` | Quality after release per version of the roadmap (found before GM, escaped, [CS], hotfixes, DRE, shares, crash-free D+7 / D+30, KPI light), CS-only summaries, source records and why each bug was missed (kept in `library/<product>/escapes.<platform>.json`) |
-| `summary.ts due \| <product> <platform> facts \| save <draft.json> --by <agent> \| show \| owner <feature> "<Name>, <Name>"` | The Dashboard's 「To do」 summaries: which need writing, today's facts for the agent, and saving its draft |
+| `summary.ts due \| <product> <platform> facts \| save <draft.json> --by <agent> \| show \| owner <feature> "<Name>, <Name>" \| all facts \| all save <draft.json> --by <agent> \| all show` | The Dashboard's 「To do」 summaries: which need writing, today's facts for the agent, and saving its draft; `all` is the overview across products, written from the saved summaries |
 | `knowledge.ts <feature> [<platform>] [--for analysis\|run\|ebug\|verify\|at] …` | Merged domain knowledge, validation, inbox |
 | `page-lint.ts` | Holds pages to the shared components and HTML rules |
 | `skill-lint.ts`, `sync-skills.ts` | Check product and platform boundaries. Both `skill-lint.ts` and `npm test` check catalog IDs, references, local links, the script index and command examples. `sync-skills.ts` copies skills to `.codex/skills/`. |

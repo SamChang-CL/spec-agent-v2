@@ -65,7 +65,7 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   table's owners come from its eBug filing (user, 2026-12-16:** "use the ebug filing when running the case to mark
   them … alternatively before running new tests ask the user for the name"**):** the Creator of every ticket in the
   table's `filed_bugcodes.json`, most tickets first, shown by the name the team uses (the login's first part;
-  `library/people.json` › `names` where that differs); a table with nothing filed is asked about before its run
+  `library/people.json` › `names` where that differs, and since 2026-12-29 its `aliases` for another spelling of the same person); a table with nothing filed is asked about before its run
   starts (`run.md` › *Before a run*), and a name given by hand (`feature.json` › `owners` › `<platform>`,
   `node scripts/summary.ts <product> <platform> owner <feature> ["<Name>, <Name>"]`; with no names it prints who and
   why) wins over the filers. They are given to the agent in the facts and left out of the fingerprint; `save` refuses
@@ -122,6 +122,79 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   figure (`launchBand`); the suite's row stays the tests no table was converted into. Pass, Fail,
   Blocked and Skipped each have a colour (green, rose, apricot, indigo `--skip`): the figures above 0 in the
   table, the bar under a name and the heading's gauge (`stackGauge`) all use the same four.
+- **「To do」 is one concise page of every product and platform (user, 2026-12-29:** "make it a global thing and no
+  longer a per product/platform combination thing", then, on seeing every full list stacked on one page: "making a
+  page that includes all products and platforms together, so they're all on one page and is more concise and only
+  include key points for each combination"**).** Where the tab is not kept to one product on one platform it shows a
+  **compact card per product and platform**, in the menus' order, in as many equal columns as fit (two on a desktop,
+  one on a phone). A card holds the key points and nothing else: its name (「PowerDirector Android」), when the
+  summary was written and 「Up to date」 or 「Figures changed since」; the headline the summary opens with, at reading
+  size; then per version the Version menu shows (the next GM by default) a hairline, the version, 「Next GM」, the GM
+  date and the days left, the cases-run gauge, and one line of facts: 「Blocks the GM n」 with who has those steps as
+  name-and-count badges (the one with the most first), 「Can wait n」, and only the figures that are not zero (Fail,
+  Blocked, Open eBugs, PM questions, roadmap items without a table, 「No table yet」, 「Not run yet」, Running); one
+  line for the AT side (steps to do, the newest launch's tests and failures); and 「Open the full list, with why and
+  comments」. No step text, no why, no marks, no comments and no 「Ask for an update」 on this page. **The full list is
+  one click away:** a card's name or that link opens the product's and platform's full list, which is the tab as it
+  was before 2026-12-29 (the line on top, 「Agentic runs: to do」 with its version cards, 「Regression (AT): to do」,
+  「Comments」); its top line opens with 「All products and platforms」, which leads back, and each move has its own
+  history entry so Back returns. **The menus filter (this tab only):** 「All products」 and 「All platforms」 come
+  first and are where a visit lands; one product shows its platforms' cards, one platform every product's, and one
+  product on one platform its full list. A platform nothing listed has a table on is dimmed; a platform the product
+  chosen has no table on gives way to all of that product's platforms. The other tabs stay on one product and
+  platform: a product or platform chosen on To do moves them too, 「All」 does not, and a link on a full list to
+  Agentic runs or Regression (AT) opens that tab on the list's own product and platform. **Address:**
+  `?prod=all&plat=all&tab=next`; an address that names To do with a product and platform opens that full list, so
+  links from before 2026-12-29 keep working; one that names no tab (a table page's 「All features」) leaves the filter
+  as it is. **The name goes home:** 「Spec Agent v2」 in the top bar opens this page for every product and platform
+  and for everyone. **Version menu:** each card goes by its own roadmap, so 「Next GM」 is each one's own next GM, a
+  longer choice is offered when it adds a version to at least one card, and the choice is remembered per filter
+  (`all/all/next`, `pdr/all/next`, and `pdr/android/next` as before). **Each card is still its own (user,
+  2026-12-07):** the summary is written, saved, asked for, commented on and marked per product and platform as
+  before; `lib/summary.ts`, `summary.ts` and the draft did not change for this. The headline is the one text a card
+  shows, so the skill keeps it short (`TODO`, `renderNext`, `briefHtml`, `pairHtml` in `scripts/boards-page.tpl`;
+  `whats-next/SKILL.md` › *Wording*).
+- **「To do」: what blocks a GM across products, and whose steps (user, 2026-12-29, phase 2 of the global tab).**
+  **「Blocks a GM: handle first」** is a card under the compact ones on the page of every product and platform,
+  **folded to its heading and counts until asked for** so the page stays the key points, and open when a person is
+  chosen: every step its summary marks as blocking the GM (`gm`), for the versions the Version menu shows, a group per
+  version in the order of their GM dates (the nearest first, one with no date last). A group's head is the version by
+  its full name (「PowerDirector Android 17.0.5」), the GM date, the days left and how many steps; the name opens that
+  product's and platform's full list on the version's card, with every version shown. Each step is one row as the
+  full list has it (what to do, who, 「By」 for a planned one, the page to open), the steps to do now first; why and
+  the 「Mark done」 controls stay on the full list, and a step marked there shows struck through here. It is computed in the page from the saved summaries: no agent writes
+  it and nothing is stored. It folds from its heading, and is left out when one product on one platform is chosen
+  (that card says the same). **Whose steps:** a second menu beside Version, 「Everyone's steps」 first, then every name
+  the steps listed carry with how many it would list as the other menus stand (`Willy (16)`), people under 「By
+  person」 and the kinds of work nobody is named for under 「No one named yet」 (「QA」, 「PM」, 「RD」). A name chosen
+  keeps the page to the steps that name it (a step two people share is listed for each): a compact card counts
+  their steps only and one with none is left out, the list of what blocks a GM opens, a full list shows only the
+  cards that hold a step of theirs, a line says how many steps are theirs, and the choice is in the address (`who=<name>`, read whatever its case); it is not
+  remembered by the browser. A name chosen stays in the menu with 0 when the versions shown hold nothing of theirs,
+  and one note says so and points at 「All versions」. **One spelling per person:** a step's owner reaches the page in
+  the team's spelling, whatever the saved summary wrote: `library/people.json` › `aliases` gives the name the team
+  uses for another spelling (「Ethan Hsu」: 「Ethan」; a full name from Jira, a name typed by hand), read whatever its
+  case; `save`, a table's owners (`feature.json`, `summary.ts … owner`), `qa_owner` and the AT results owner go
+  through it too, so new summaries are saved with one spelling (`teamName`, `teamOwner` in `lib/summary.ts`). When a
+  person shows under two names in the menu, add the alias; never merge two names on a guess. PowerDirector's QA steps
+  with no tester stay 「QA」 (user, 2026-12-22: 「for now leave them as QA」), so they are listed under 「No one named
+  yet」 (`renderNext`, `stepPeople`, `forWho` in `scripts/boards-page.tpl`).
+- **「To do」: the overview across products (user, 2026-12-29, the last phase of the global tab).** On top of the page
+  of every product and platform, over the cards, 「Across products / 跨產品總覽」: a label line with who wrote it and when and 「Up to date」
+  or, in apricot, 「Summaries rewritten since」 (its hover names which), then two or three sentences at the size of a
+  section's headline. Shown only where the tab lists every product and platform for everyone: a product, platform or
+  person chosen leaves it out, since it speaks of all of them; with none saved nothing is shown. **Made of the
+  summaries, not of the facts:** an agent writes it after them from `node scripts/summary.ts all facts` (each saved
+  summary's headlines and, per version under way today, the steps that block its GM with who has each) and saves it
+  with `all save <draft.json> --by`, which takes a draft only when its `written_from` is the fingerprint of the
+  summaries as saved now and every product and platform listed has one. It is `library/summary.json` (committed,
+  never edited by hand): the headline in both languages, who and when, and the summaries it stands on with the time
+  each was saved. **Out of date** means one of those was saved again, added or dropped since; a summary whose own
+  figures moved on is that summary's matter until it is written again. `summary.ts due` lists it as `all`, after
+  the summaries, and the session-start note says so. No comments, marks or 「Ask for an update」 of its own: those
+  stay with each product and platform. It reaches the page with the Dashboard's data (`overview`; `overviewView`
+  in `lib/summary.ts`), so it shows without a reload like a saved summary (`renderNext` in
+  `scripts/boards-page.tpl`, `whats-next/SKILL.md` › *The overview across products*).
 - **「Crashes & known bugs」, the Dashboard's last tab (user, 2026-12-10).** Right of Regression (AT) (tab id `live`),
   for the product and platform chosen; no toolbar or legend of the Dashboard's own. **Crash rate first** (the figure
   that matters most from iDelphiva): iDelphiva is an MCP connector of an agent's session, so the server cannot read
@@ -393,11 +466,12 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   Every step with a filter and search kept in the address (`?show=F|S|N|flaky&q=`); the open [AT Found] eBugs; the
   AT code. On the Dashboard a converted table's line links 「AT results」 and its Fail figure opens the failures.
 - **The name goes home (user, 2026-12-07).** 「Spec Agent v2」 in the Dashboard's top bar is a link to where the
-  Dashboard starts: To do, with no version filter or search, on the product and platform shown.
+  Dashboard starts: To do, with no version filter or search, on the product and platform shown (since 2026-12-29: on
+  the page of every product and platform, for everyone).
 - **Dashboard (user, 2026-11-25).** The pages server's first page is the Dashboard: To do (2026-12-07, above), then two tabs, Agentic runs (tables
   waiting for their conversion to AT) and Regression (AT) (converted), then Crashes & known bugs (2026-12-10, above) and CS issues (2026-12-23, above), above them the product switch and then its platform switch (user, 2026-11-26: product first, then platform;
   PowerDirector, PhotoDirector, Promeo, MyEdit Web · PC, Mac, Android, iOS, one without a table dimmed; platforms are
-  never listed together), one toolbar (Version, Sort, Search), then per product and app version
+  never listed together, except on To do, which lists every product and platform since 2026-12-29, above), one toolbar (Version, Sort, Search), then per product and app version
   (16.9.0, never the build or the TR, and no build number anywhere on the page) one aligned line per feature: Cases,
   Last run, Pass, Fail, Blocked (a column each), eBugs open / filed, Questions, MUI, Design, AT, and a total line.
   **Running (2026-12-04):** the last run recorded a result or stamped a device command in its `activity.log` in the

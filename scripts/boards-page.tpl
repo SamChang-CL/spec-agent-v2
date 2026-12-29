@@ -63,11 +63,21 @@
    State    the view (product, platform, tab, version, sort, search) is in the address, so a link opens the same view;
             the browser also remembers it for the next visit without one.
    Quiet    the AT menu (Waiting · Mark as AT · Not AT-capable) is borderless until the pointer or focus is on its line.
-   Default  a visit without a view in its address opens PowerDirector · Android (user, 2026-11-27); a link's view wins.
+   Default  a visit without a view in its address opens To do on every product and platform (user, 2026-12-29), and
+            the other tabs on PowerDirector · Android (user, 2026-11-27); a link's view wins.
    Next tab 「To do」, the first tab (user, 2026-12-07): an agent's summary of what is to be done next for the
             agentic versions under way and for the AT side, with today's figures on each card, a mark when the figures
             moved on since it was written, 「Ask for an update」 and the readers' comments (lib/summary.ts,
             scripts/summary.ts). Every card folds to its heading and figures, one by one or all at once. No toolbar or legend there: it is read, not searched.
+            Global (user, 2026-12-29: one page of every product and platform, concise, the key points of each):
+            a compact card per product and platform, side by side (its headline, per version shown the GM date,
+            how many steps block the GM and who has them, the figures that are not zero, one line for AT). A
+            card's name opens that one's full list, which shows as before and leads back; the product and
+            platform menus do the same (「All products」 and 「All platforms」 first, prod=all&plat=all). On top,
+            with no filter: 「Across products」, two or three sentences an agent wrote from the summaries
+            (library/summary.json; scripts/summary.ts all …). Under the cards, folded: 「Blocks a GM: handle
+            first」, every step marked as blocking its GM, the nearest GM first. A menu beside Version keeps the
+            page to one person's steps (who=<name>). Each card is that product's and platform's own.
    Live tab 「Crashes & known bugs」, right of Regression (AT) (user, 2026-12-10): the crash rates an agent read from
             iDelphiva (lib/crash.ts) and the product's open eBugs read from eCL (lib/known-bugs.ts); renderLive.
    AT tab   one line per table in the regression suite (user, 2026-11-27): its latest completed Jenkins build as Tests,
@@ -244,6 +254,24 @@ h2 .fold:hover, h3 .fold:hover { background: var(--hover) }
 h3 { margin: 0; font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.03em; line-height: 1.3; font-variant-numeric: tabular-nums }
 .vcard.shut > :not(.vhd):not(.fx) { display: none } .vcard.shut > .fx { margin-top: 4px } /* folded: its heading and today's figures stay */
 .sumtop .ghost + .ghost { margin-left: 0 }
+/* The page of every product and platform (user, 2026-12-29: all on one page, concise, the key points of each): compact
+   cards in as many equal columns as fit. A card: its name (which opens the full list) with when the summary was written
+   and whether it still holds; the headline at reading size; per version a hairline, its name, GM date and gauge, then
+   one line of facts (how many steps block the GM and who has them first); one line for the AT side; the way in. */
+.briefs { --cb-min: 440px; --cb-gap: 12px; margin-top: 24px } .card.vcard.brief { margin-top: 0 } .sumtop + .briefs { margin-top: 12px }
+.brief h2 { font-size: var(--fs-lg) } .brief .bl { margin: 8px 0 0; max-width: 76ch; text-wrap: pretty }
+.brief .bv, .brief .bat { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line) } .brief .bv h3 { font-size: var(--fs-md); letter-spacing: 0 }
+.brief .fx .badge { vertical-align: 1px } .brief .bmore { margin: 12px 0 0; font-size: var(--fs-sm); color: var(--muted) }
+[data-pair] .sg h3 { margin: 0 0 8px; font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0; line-height: inherit; color: var(--ink) } [data-pair] .sg h3 .meta { margin-left: 4px; color: var(--muted); font-weight: 500 }
+/* The overview across products (user, 2026-12-29): a label line (who wrote it, whether a summary was saved again
+   since), then its sentences at the size of a section's headline. */
+.over .sec.sub { margin: 24px 0 8px } .over .sec.sub h2 { font-size: var(--fs-md); font-weight: 600; letter-spacing: 0 } .over .lede { margin: 4px 0 0 }
+/* What blocks a GM, across products (user, 2026-12-29): a card under the compact ones, folded until asked for; a group
+   per version (its name opens that full list, then the GM date and how many steps), each step on one row as its list
+   has it, without the why and the marks: those are read there. */
+.digest .sg + .sg { margin-top: 24px } .digest .sg:first-child { margin-top: 0 }
+.digest .dgh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 8px } .digest .dgh h3 { font-size: var(--fs-md); font-weight: 600; letter-spacing: 0; line-height: inherit }
+.digest .steps .why, .digest .steps .acts, .digest .steps .go:not(:has(a)) { display: none }
 .vhd .right { margin-left: auto; display: inline-flex; align-items: center; gap: 8px }
 .fx { margin-top: 8px; color: var(--muted); font-size: var(--fs-sm) } .fx b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums } .fx b.x { color: var(--fail) } .fx b.am { color: var(--amber) }
 .vcard .st { margin: 12px 0 0; max-width: 76ch } .vcard .st summary { width: fit-content; min-height: 24px; cursor: pointer; color: var(--muted); font-size: var(--fs-sm); font-weight: 500 } .vcard .st summary:hover { color: var(--ink) }
@@ -583,7 +611,7 @@ footer { color: var(--muted); font-size: var(--fs-sm); margin-top: 24px }
 <nav class="cb-tabs" aria-label="Spec Agent v2"><a class="cb-brand" id="brand" href="/?tab=next"><b>Spec Agent v2</b></a><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="prods"></select></span><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="plats"></select></span><button type="button" class="cb-upd" id="signin" hidden data-en="Signed out · Sign in again" data-zh="已登出 · 重新登入">Signed out · Sign in again</button><span class="cb-note">__NOTE__</span><a class="cb-set" href="/settings/" data-en="Settings" data-zh="設定">Settings</a><span class="cb-lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="zh">中文</button></span></nav>
 <div class="nav2"><div class="tabs" id="tabs" role="tablist"></div></div>
 <h1 id="t"></h1>
-<div class="bar"><input id="q" type="search" autocomplete="off"><select id="fver"></select><select id="sort"></select></div>
+<div class="bar"><input id="q" type="search" autocomplete="off"><select id="fver"></select><select id="fwho" hidden></select><select id="sort"></select></div>
 <div class="legend"><div class="cb-meta"><span id="cnt" class="cnt" role="status" aria-live="polite"></span><span id="rm"></span><span id="rmread"></span></div><span id="lg" class="lgk"></span></div>
 <main id="list" role="tabpanel"></main>
 <p id="none" hidden></p>
@@ -890,13 +918,19 @@ const dashMem = () => { if (DASH_OWN) return DASH_OWN; try { return dashRead(loc
 const dashSave = m => { try { localStorage.setItem('spec-agent-v2-dash', JSON.stringify(m)); DASH_OWN = null; } catch (e) { DASH_OWN = m; } };
 let VIEW = { tab: dashMem().tab || 'next', ver: '' };
 VIEW.prod = 'pdr'; VIEW.plat = 'android';
+// 「To do」 is global (user, 2026-12-29): it lists every product and platform, and the two menus of the top bar filter
+// it there. TODO is that filter ('' = all, where a visit lands). The other tabs stay on one product and platform,
+// VIEW.prod / VIEW.plat; a product or platform chosen on To do moves them too, so the next tab opens on it.
+// `who` (same day): whose steps it lists, a name as the summaries give it; '' = everyone's.
+const TODO = { prod: '', plat: '', who: '' };
 // VER_OF: the product/platform/tab VIEW.ver is the choice of ('' = not read yet). render() calls landVer() once the
 // product and platform are settled: arriving on another one (a menu, a tab, a link with no ver=) shows what this
 // browser remembers for it, else the default. setVer() is a choice made for the view shown (the menu, a link's ver=).
 // keep() saves the tab only; keepVer() saves the version, and only where the reader chose one (the Version menu, a
 // link on the page that names a version): never a ver= merely opened or gone back to, nor what render() corrected.
 let VER_OF = '';
-const verKeyOf = () => `${VIEW.prod}/${VIEW.plat}/${VIEW.tab}`;
+// (To do's choice belongs to its filter: 「all/all/next」 for every product, 「pdr/android/next」 for one alone, as before)
+const verKeyOf = () => VIEW.tab === 'next' ? `${TODO.prod || 'all'}/${TODO.plat || 'all'}/next` : `${VIEW.prod}/${VIEW.plat}/${VIEW.tab}`;
 const setVer = v => { VIEW.ver = v; VER_OF = verKeyOf(); };
 const landVer = () => { const k = verKeyOf(); if (k !== VER_OF) { VIEW.ver = dashMem().vers[k] ?? ''; VER_OF = k; } };
 const keep = () => { const m = dashMem(); m.tab = VIEW.tab; dashSave(m); };
@@ -938,19 +972,24 @@ function writeRelease(u, s) {
 // The view is also in the address (?prod=pdr&plat=android&tab=runs&ver=16.9.0&sort=name&q=…), so a link opens the same
 // view; a link's view wins over what this browser remembers, and is remembered only once the reader changes something.
 const fromUrl = () => { const u = new URLSearchParams(location.search), g = k => u.get(k) ?? '';
-  if (g('prod')) VIEW.prod = g('prod'); if (g('plat')) VIEW.plat = g('plat'); if (['next', 'runs', 'at', 'live', 'rel', 'wish'].includes(g('tab'))) VIEW.tab = g('tab');
+  if (['next', 'runs', 'at', 'live', 'rel', 'wish'].includes(g('tab'))) VIEW.tab = g('tab');
+  // To do's filter is what an address that names To do says (prod=all, or none: every product); a link to another
+  // tab, or one that names no tab (a table page's 「All features」), leaves it as it is
+  if (g('tab') === 'next') { TODO.prod = g('prod') === 'all' ? '' : g('prod'); TODO.plat = g('plat') === 'all' ? '' : g('plat'); TODO.who = g('who').trim().slice(0, 60); }
+  if (g('prod') && g('prod') !== 'all') VIEW.prod = g('prod'); if (g('plat') && g('plat') !== 'all') VIEW.plat = g('plat');
   KB.week = g('kweek'); GAI_ST = g('gst');
   if (VIEW.tab === 'rel') REL_VIEWS.set(`${VIEW.prod}/${VIEW.plat}`, readRelease(u));
   CR = ['w', 'm', 'y', 'all'].includes(g('crange')) ? g('crange') : 'm';
   if (u.has('ver')) setVer(g('ver')); else VER_OF = ''; if (SORTS.some(x => x[0] === g('sort'))) SORT = g('sort'); if (g('q')) $('q').value = g('q'); };
 fromUrl();
 addEventListener('popstate', () => { VIEW.ver = ''; $('q').value = ''; fromUrl(); keep(); render(); });
-const toUrl = () => { const u = new URLSearchParams(), q = $('q').value.trim();
+const toUrl = () => { const u = new URLSearchParams(), q = $('q').value.trim(), todo = VIEW.tab === 'next' && VIEW.prod !== GAI;
   // (GAI's address is ?prod=gai with its search and status: it has no platform, tab, version or sort)
-  for (const [k, v] of VIEW.prod === GAI ? [['prod', GAI], ['q', q], ['gst', GAI_ST]] : [['prod', VIEW.prod], ['plat', VIEW.plat], ['tab', VIEW.tab], ['ver', VIEW.ver], ['sort', SORT], ['q', q]]) if (v || k === 'ver') u.set(k, v);
+  for (const [k, v] of VIEW.prod === GAI ? [['prod', GAI], ['q', q], ['gst', GAI_ST]] : [['prod', todo ? TODO.prod || 'all' : VIEW.prod], ['plat', todo ? TODO.plat || 'all' : VIEW.plat], ['tab', VIEW.tab], ['ver', VIEW.ver], ['sort', SORT], ['q', q]]) if (v || k === 'ver') u.set(k, v);
   // the known bugs' own filters, on their tab only
   if (VIEW.prod !== GAI && VIEW.tab === 'live') for (const [k, v] of [['kweek', KB.week], ['crange', CR === 'm' ? '' : CR]]) if (v) u.set(k, v);
   if (VIEW.prod !== GAI && VIEW.tab === 'rel') writeRelease(u, releaseState());
+  if (todo && TODO.who) u.set('who', TODO.who);
   const next = `${location.pathname}?${u}`; if (next !== location.pathname + location.search) history.replaceState(null, '', next); };
 const draftAt = d => (d.match(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)/) ?? []).slice(1).reduce((a, x, i) => a + ['', '-', '-', 'T', ':', ':'][i] + x, '');
 const activity = f => f.platforms.flatMap(p => [p.last?.at, p.approved_at, ...p.drafts.map(draftAt)]).filter(Boolean).map(t => t.slice(0, 19)).sort().at(-1) ?? '';
@@ -958,8 +997,16 @@ const attention = f => f.platforms.reduce((n, p) => n + (p.waiting?.questions ??
 const fails = f => f.platforms.reduce((n, p) => n + (shown(p)?.fail ?? 0), 0);
 const byName = (a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' });
 const order = (a, b) => SORT === 'name' ? byName(a, b) : SORT === 'attention' ? attention(b) - attention(a) || fails(b) - fails(a) || byName(a, b) : activity(b).localeCompare(activity(a)) || byName(a, b);
-// ---- 「To do」 (user, 2026-12-07): the agent's summary for this product and platform (D.summaries, lib/summary.ts)
-const WHO = () => ({ QA: tx('For QA', 'QA 處理'), Agent: tx('For the agent', 'Agent 處理'), PM: tx('For PM', 'PM 處理'), RD: tx('For RD', 'RD 處理'), Design: tx('For Design', '設計處理') });
+// ---- 「To do」 (user, 2026-12-07): what an agent wrote is to be done next, per product and platform (D.summaries,
+// lib/summary.ts). Global since 2026-12-29 (user: 「make it a global thing and no longer a per product/platform
+// combination thing」; the same day, on seeing every full list stacked on one page: 「all on one page … more concise
+// and only include key points for each combination」): the tab opens on one page of every product and platform that
+// has a table, a compact card each (briefHtml), and the two menus of the top bar filter it (TODO; 「All products」 and
+// 「All platforms」 first, where a visit lands). One product on one platform chosen, from the menus or by a card's
+// name, shows its full list as before (pairHtml). A card and a list are that product's and platform's own summary
+// and nothing else: its own roadmap and next GM, its own 「Ask for an update」, comments and step marks (each product
+// and platform is its own, user 2026-12-07).
+const WHO =() => ({ QA: tx('For QA', 'QA 處理'), Agent: tx('For the agent', 'Agent 處理'), PM: tx('For PM', 'PM 處理'), RD: tx('For RD', 'RD 處理'), Design: tx('For Design', '設計處理') });
 // beside a step's owner (user, 2026-12-16: a step names who does it): the kind of work it is
 const ROLE = () => ({ QA: 'QA', Agent: tx('with the agent', '搭配 Agent'), PM: 'PM', RD: 'RD', Design: tx('Design', '設計') });
 const ownerBadge = s => s.owner ? `<span class="badge own" title="${cbEsc(tx(`Who does it: ${s.owner} (${ROLE()[s.who] ?? s.who})`, `負責人：${s.owner}（${ROLE()[s.who] ?? s.who}）`))}"><b>${cbEsc(s.owner)}</b>${s.owner.trim().toLowerCase() === String(s.who).toLowerCase() ? '' : `<span>${cbEsc(ROLE()[s.who] ?? s.who)}</span>`}</span>` : `<span class="badge">${WHO()[s.who] ?? cbEsc(s.who)}</span>`;
@@ -975,19 +1022,30 @@ const signedAs = () => { try { return localStorage.getItem('spec-agent-v2-q-by')
 // A version's steps since 2026-12-16 (user: the tab holds what blocks the GM and must be handled first): 「Blocks the
 // GM」 first, then 「Can wait」; inside each, the steps to do now in the agent's order, then the planned ones by date.
 // The AT side has no GM and keeps Do now / Plan, as does a summary whose steps do not say (saved before then).
-function stepsHtml(list) {
-  const byWhen = l => [...l.filter(s => s.when !== 'plan'), ...l.filter(s => s.when === 'plan').sort((a, b) => a.by.localeCompare(b.by))];
-  const group = (cls, label, l, note = '') => l.length ? `<div class="sg ${cls}"><h4>${label} <span class="meta">${l.length}</span></h4>${note ? `<p class="sgn">${note}</p>` : ''}${stepList(l)}</div>` : '';
+// (stepsHtml › `plat`: the platform of the summary the steps belong to, for their links; `H`: the groups' heading, one
+// level under the heading over them: a version card's title, or the AT side's heading)
+// Whose a step is, as the names it is listed under (user, 2026-12-29: a person's steps across products): each person
+// its owner names, in the team's one spelling (the server's, lib/summary.ts teamOwner), or the kind of work when a
+// summary saved before 2026-12-16 names nobody. A step two people share is listed for each.
+const ROLES = ['QA', 'Agent', 'PM', 'RD', 'Design'];
+const stepPeople = s => { const l = String(s.owner ?? '').split(/\s*[\/,、，]\s*/).filter(Boolean); return l.length ? l : [s.who]; };
+const sameName = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+const forWho = s => !TODO.who || stepPeople(s).some(n => sameName(n, TODO.who));
+// the steps to do now in the agent's order, then the planned ones by the date each must be done by
+const byWhen = l => [...l.filter(s => s.when !== 'plan'), ...l.filter(s => s.when === 'plan').sort((a, b) => a.by.localeCompare(b.by))];
+// (`only`: the list is one person's, so an empty 「Blocks the GM」 group is left out: it would say nothing blocks the GM)
+function stepsHtml(list, plat, H = 'h4', only = false) {
+  const group = (cls, label, l, note = '') => l.length ? `<div class="sg ${cls}"><${H}>${label} <span class="meta">${l.length}</span></${H}>${note ? `<p class="sgn">${note}</p>` : ''}${stepList(l, plat)}</div>` : '';
   if (list.some(s => s.gm != null)) { const blocks = byWhen(list.filter(s => s.gm)), rest = byWhen(list.filter(s => !s.gm));
-    return (blocks.length ? group('gm', tx('Blocks the GM: handle first', '會擋 GM：優先處理'), blocks) : `<div class="sg gm"><h4>${tx('Blocks the GM', '會擋 GM')} <span class="meta">0</span></h4><p class="sgn">${tx('Nothing is blocking the GM now.', '目前沒有會擋 GM 的事項。')}</p></div>`)
+    return (blocks.length ? group('gm', tx('Blocks the GM: handle first', '會擋 GM：優先處理'), blocks) : only ? '' : `<div class="sg gm"><${H}>${tx('Blocks the GM', '會擋 GM')} <span class="meta">0</span></${H}><p class="sgn">${tx('Nothing is blocking the GM now.', '目前沒有會擋 GM 的事項。')}</p></div>`)
       + group('later', tx('Can wait: does not block the GM', '可稍後：不擋 GM'), rest); }
   const now = list.filter(s => s.when !== 'plan'), plan = list.filter(s => s.when === 'plan').sort((a, b) => a.by.localeCompare(b.by));
   return group('now', tx('Do now', '現在執行'), now) + group('plan', tx('Plan', '排入計畫'), plan);
 }
-function stepList(list) {
+function stepList(list, plat) {
   const feats = new Map(D.products.flatMap(p => p.features.map(f => [f.id, f.title])));
   return `<ol class="steps">${list.map(s => { const title = feats.get(s.feature), page = s.link ?? 'results';
-    const href = s.feature && title ? `/${s.feature}/${VIEW.plat}/${page === 'at' ? 'at/' : page === 'at-results' ? 'at/results/' : `${page}/${page === 'results' ? '?run=latest&res=all' : ''}`}` : '';
+    const href = s.feature && title ? `/${s.feature}/${plat}/${page === 'at' ? 'at/' : page === 'at-results' ? 'at/results/' : `${page}/${page === 'results' ? '?run=latest&res=all' : ''}`}` : '';
     // a reader's word on the step (user, 2026-12-07): done or not relevant, signed, shown struck through until the next
     // summary; anyone can take it back
     const m = s.mark, said = m ? `<span class="mk ${m.mark}">${m.mark === 'done' ? tx('Done', '已完成') : tx('Not relevant', '不適用')}</span><span>${cbEsc(m.by || tx('Someone', '匿名'))} · ${cbWhen(m.at)}</span><button type="button" class="lk" data-mark="" data-key="${s.key}">${tx('Undo', '復原')}</button>`
@@ -998,57 +1056,89 @@ function stepList(list) {
 // across redraws in this visit
 const ST_OPEN = new Set();
 const daysUntil = ymd => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(ymd); if (!m) return null; const n = new Date(); return Math.round((Date.UTC(+m[1], m[2] - 1, +m[3]) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); };
-const statusHtml = (id, label, text) => { const k = `${VIEW.prod}/${VIEW.plat}/${id}`; return `<details class="st" data-st="${cbEsc(k)}"${ST_OPEN.has(k) ? ' open' : ''}><summary>${label}</summary><p>${text}</p></details>`; };
+const statusHtml = (pair, id, label, text) => { const k = `${pair}/${id}`; return `<details class="st" data-st="${cbEsc(k)}"${ST_OPEN.has(k) ? ' open' : ''}><summary>${label}</summary><p>${text}</p></details>`; };
 const fact = (label, v, cls) => `<span>${label} <b${cls && v ? ` class="${cls}"` : ''}>${v}</b></span>`;
 let NEXT_KEY = '';
 const C_DRAFT = {};   // comment drafts, per product/platform
-$('list').addEventListener('input', e => { if (e.target.id === 'ctext') C_DRAFT[e.target.dataset.view] = e.target.value; });
+$('list').addEventListener('input', e => { if (e.target.classList?.contains('ctext')) C_DRAFT[e.target.dataset.view] = e.target.value; });
 $('list').addEventListener('toggle', e => { const k = e.target.dataset?.st; if (k) ST_OPEN[e.target.open ? 'add' : 'delete'](k); }, true);
-function renderNext(prodName, nTables) {
+// the products and platforms To do lists: every one with a table (D.summaries), in the menus' order, kept to the filter
+const todoPairs = PRODS => PRODS.flatMap(([id]) => PLATS.filter(pl => D.summaries?.[id]?.[pl]).map(pl => [id, pl]))
+  .filter(([id, pl]) => (!TODO.prod || TODO.prod === id) && (!TODO.plat || TODO.plat === pl));
+function renderNext(PRODS, nTables) {
   $('none').hidden = true;
-  const S = D.summaries?.[VIEW.prod]?.[VIEW.plat], where = `${prodName} ${platName(VIEW.plat)}`;
+  const nameOf = id => PRODS.find(p => p[0] === id)?.[1] ?? id;
+  // `multi`: the filter does not name one product on one platform, so each summary gets a section with its heading
+  const multi = !(TODO.prod && TODO.plat);
   // the versions shown (user, 2026-12-07), as on Agentic runs: by default the next GM's card only; 「Next 2 GMs」… the
   // cards of the next 2… roadmap versions (a version with no table and no draft has no card); 「All versions」 every
-  // version under way. Only this product's and platform's own roadmap counts. The toolbar holds the Version menu alone.
+  // version under way. Each product and platform goes by its own roadmap: 「Next GM」 is each one's own next GM, and a
+  // longer choice is offered when it adds a card to at least one of those listed. The toolbar holds the Version menu and,
+  // since 2026-12-29, the menu of whose steps are listed.
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
-  const upcoming = (D.products.find(p => p.id === VIEW.prod)?.releases ?? []).filter(r => r.platform === VIEW.plat && r.gm >= today)
-    .sort((a, b) => a.gm.localeCompare(b.gm) || verKey(a.version).localeCompare(verKey(b.version))).map(r => r.version);
-  const allVers = (S?.facts.versions ?? []).filter(v => v.ongoing), hasCard = new Set(allVers.map(v => v.version));
-  const cardsIn = n => upcoming.slice(0, n).filter(v => hasCard.has(v)).length;
-  const offered = upcoming.length && hasCard.has(upcoming[0]) ? upcoming.map((_, i) => i + 1).filter(n => n === 1 || cardsIn(n) > cardsIn(n - 1)) : [];
+  const views = todoPairs(PRODS).map(([prod, plat]) => { const S = D.summaries[prod][plat];
+    const upcoming = (D.products.find(p => p.id === prod)?.releases ?? []).filter(r => r.platform === plat && r.gm >= today)
+      .sort((a, b) => a.gm.localeCompare(b.gm) || verKey(a.version).localeCompare(verKey(b.version))).map(r => r.version);
+    const allVers = S.facts.versions.filter(v => v.ongoing), hasCard = new Set(allVers.map(v => v.version));
+    const cardsIn = n => upcoming.slice(0, n).filter(v => hasCard.has(v)).length;
+    const offered = upcoming.length && hasCard.has(upcoming[0]) ? upcoming.map((_, i) => i + 1).filter(n => n === 1 || cardsIn(n) > cardsIn(n - 1)) : [];
+    return { prod, plat, S, upcoming, allVers, offered }; });
+  const offered = [...new Set(views.flatMap(x => x.offered))].sort((a, b) => a - b);
   if (VIEW.ver === 'next1' || (VIEW.ver !== 'all' && !/^next\d+$/.test(VIEW.ver))) VIEW.ver = '';
   if (/^next\d+$/.test(VIEW.ver)) { const n = offered.filter(k => k <= +VIEW.ver.slice(4)).at(-1) ?? 1; VIEW.ver = n > 1 ? `next${n}` : ''; }
   const nShow = offered.length ? (VIEW.ver === 'all' ? 0 : VIEW.ver ? +VIEW.ver.slice(4) : 1) : 0;
-  const shownVers = nShow ? new Set(upcoming.slice(0, nShow)) : null;
+  // what each one lists: the cards of the versions shown, and the steps on them and on its AT side
+  for (const x of views) { const sum = x.S.summary, shownVers = nShow && x.offered.length ? new Set(x.upcoming.slice(0, nShow)) : null;
+    x.vers = x.allVers.filter(v => !shownVers || shownVers.has(v.version));
+    x.written = new Map((sum?.agentic.versions ?? []).map(v => [v.version, v]));
+    x.steps = [...x.vers.flatMap(v => x.written.get(v.version)?.next ?? []), ...(sum?.at.next ?? [])]; }
+  // Whose steps (user, 2026-12-29): a second menu beside Version. Every name the steps listed carry, with how many
+  // it would list as the other menus stand; people first, then the kinds of work nobody is named for yet. A name
+  // chosen stays in the menu when the versions shown hold nothing of theirs, so the way back is always there.
+  const tally = new Map();
+  for (const x of views) for (const st of x.steps) for (const n of stepPeople(st)) { const k = [...tally.keys()].find(t => sameName(t, n)) ?? n; tally.set(k, (tally.get(k) ?? 0) + 1); }
+  if (TODO.who) TODO.who = [...tally.keys()].find(t => sameName(t, TODO.who)) ?? TODO.who;
+  const isRole = n => ROLES.some(r => sameName(r, n)), names = [...new Set([...tally.keys(), ...(TODO.who ? [TODO.who] : [])])].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+  const wopt = n => `<option value="${cbEsc(n)}"${TODO.who === n ? ' selected' : ''}>${cbEsc(n)} (${tally.get(n) ?? 0})</option>`, wgroup = (label, l) => l.length ? `<optgroup label="${cbEsc(label)}">${l.map(wopt).join('')}</optgroup>` : '';
+  $('fwho').hidden = !names.length; $('fwho').setAttribute('aria-label', tx('Whose steps', '誰的待辦'));
+  $('fwho').innerHTML = `<option value=""${TODO.who ? '' : ' selected'}>${tx("Everyone's steps", '所有人的待辦')}</option>` + wgroup(tx('By person', '依負責人'), names.filter(n => !isRole(n))) + wgroup(tx('No one named yet', '尚未指定人員'), names.filter(isRole));
+  const who = cbEsc(TODO.who), nMine = views.reduce((n, x) => n + x.steps.filter(forWho).length, 0), mine = l => TODO.who ? l.filter(forWho) : l;
   const vopt = (v, label) => `<option value="${v}"${VIEW.ver === v ? ' selected' : ''}>${cbEsc(label)}</option>`;
-  document.querySelector('.bar').hidden = !S || !allVers.length; $('q').hidden = true; $('sort').hidden = true;
+  document.querySelector('.bar').hidden = !views.some(x => x.allVers.length) && !names.length; $('q').hidden = true; $('sort').hidden = true;
   $('fver').setAttribute('aria-label', tx('Versions shown', '顯示的版本'));
   $('fver').innerHTML = (offered.length ? `<optgroup label="${cbEsc(tx('Upcoming GMs', '即將到來的 GM'))}">${offered.map(n => n === 1 ? vopt('', tx('Next GM', '下一個 GM')) : vopt(`next${n}`, tx(`Next ${n} GMs`, `接下來 ${n} 個 GM`))).join('')}</optgroup>` : '')
     + vopt(offered.length ? 'all' : '', tx('All versions', '全部版本'));
   $('f').textContent = tx('The sentences are written by an agent (Claude or Codex) from the figures of the day it names; the figures on each card are today\'s. All times Taipei.', '文字由 Agent（Claude 或 Codex）依其註明日期的數字撰寫；每張卡片上的數字為今日數字。時間皆為台北時間。');
   toUrl();
-  if (!S) { NEXT_KEY = ''; $('list').innerHTML = ''; $('none').hidden = false; $('none').textContent = nTables ? tx(`No ${where} table yet.`, `${where} 還沒有表格。`) : tx(`No table for ${prodName} yet.`, `${prodName} 還沒有表格。`); return; }
+  if (!views.length) { NEXT_KEY = ''; $('list').innerHTML = ''; $('none').hidden = false;
+    const p = TODO.prod && nameOf(TODO.prod), pl = TODO.plat && platName(TODO.plat);
+    $('none').textContent = p && pl && nTables(TODO.prod) ? tx(`No ${p} ${pl} table yet.`, `${p} ${pl} 還沒有表格。`) : p ? tx(`No table for ${p} yet.`, `${p} 還沒有表格。`)
+      : pl ? tx(`No ${pl} table yet.`, `${pl} 還沒有表格。`) : tx('No table yet.', '還沒有表格。'); return; }
   // drawn again only when what it shows changed: a redraw would empty a comment being typed
-  const key = JSON.stringify([L, VIEW.prod, VIEW.plat, VIEW.ver, D.local, D.edit, S, myComments(), FOLD]);
+  const key = JSON.stringify([L, TODO, VIEW.ver, D.local, D.edit, views.map(x => x.S), D.overview, myComments(), FOLD]);
   if (key === NEXT_KEY && $('list').firstChild) return;
   NEXT_KEY = key;
+  const CHEV = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>';
+  const mineIds = new Set(myComments());
+  // with a person chosen, the line on top says how many steps are theirs (the menu beside Version is the way back)
+  const whoFact = TODO.who ? `<span role="status">${nMine ? tx(`${nMine} ${nMine === 1 ? 'step' : 'steps'} for ${who}`, `${who} 的待辦 ${nMine} 項`) : tx(`No step for ${who}`, `沒有 ${who} 的待辦`)}</span>` : '';
+  // The full list of one product on one platform: its summary line, the versions under way, the AT side, its comments.
+  const pairHtml = ({ prod, plat, S, allVers, vers, written }) => {
+  const prodName = nameOf(prod), where = `${prodName} ${platName(plat)}`, pair = `${prod}/${plat}`, pid = `${prod}-${plat}`;
   const sum = S.summary, F = S.facts;
   // the line on top: who wrote it and when, whether the figures moved on since, and the way to ask for a new one
   const state = !sum ? `<span class="badge amber">${tx('Not written yet', '尚未撰寫')}</span>` : S.stale ? `<span class="badge amber">${tx('Figures changed since', '數字已有變動')}</span>` : `<span class="badge go">${tx('Up to date', '最新')}</span>`;
   const asked = S.asked ? `<span>${tx(`Update asked ${cbWhen(S.asked.at)}${S.asked.by ? ` by ${cbEsc(S.asked.by)}` : ''}: the next agent session writes it`, `${cbWhen(S.asked.at)}${S.asked.by ? ` ${cbEsc(S.asked.by)} ` : ''}已要求更新：下一個 Agent 工作階段會撰寫`)}</span>`
     : `<button type="button" class="ghost" data-ask title="${cbEsc(tx('Leaves a request for the next Claude or Codex session in this repo (node scripts/summary.ts due)', '留下請求，由此專案的下一個 Claude 或 Codex 工作階段處理（node scripts/summary.ts due）'))}">${tx('Ask for an update', '要求更新')}</button>`;
   const changes = sum && S.stale && S.changes.length ? `<details><summary>${tx(`What changed since it was written (${S.changes.length})`, `撰寫後的變動（${S.changes.length}）`)}</summary><ul>${S.changes.map(c => `<li>${tt(c)}</li>`).join('')}</ul></details>` : '';
-  const top = () => `<div class="sumtop"><span class="cb-meta">${sum ? `<span>${tx(`Written ${cbWhen(sum.written_at)} by ${cbEsc(sum.by)}`, `${cbWhen(sum.written_at)} 由 ${cbEsc(sum.by)} 撰寫`)}</span>` : `<span>${tx('An agent writes this summary: node scripts/summary.ts due', '此摘要由 Agent 撰寫：node scripts/summary.ts due')}</span>`}<span class="cb-nodot">${state}</span></span>${asked}${foldAll}${changes}</div>`;
+  const wrote = `${sum ? `<span>${tx(`Written ${cbWhen(sum.written_at)} by ${cbEsc(sum.by)}`, `${cbWhen(sum.written_at)} 由 ${cbEsc(sum.by)} 撰寫`)}</span>` : `<span>${tx('An agent writes this summary: node scripts/summary.ts due', '此摘要由 Agent 撰寫：node scripts/summary.ts due')}</span>`}<span class="cb-nodot">${state}</span>`;
   // one card per version under way (today's facts), with what the agent wrote for it
   const stageTag = v => v.stage === 'next' ? `<span class="badge go">${tx('Next GM', '下一個 GM')}</span>` : v.stage === 'past' ? `<span class="badge">${tx('GM passed', '已過 GM')}</span>` : '';
-  const written = new Map((sum?.agentic.versions ?? []).map(v => [v.version, v]));
-  const vers = allVers.filter(v => !shownVers || shownVers.has(v.version));
+  // with a person chosen: only the cards that hold a step of theirs, and the AT side only when it does
+  const cards = TODO.who ? vers.filter(v => mine(written.get(v.version)?.next ?? []).length) : vers, atSteps = mine(sum?.at.next ?? []);
   // every card folds to its heading and figures (user, 2026-12-07), remembered per browser like the versions elsewhere
-  const CHEV = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>';
-  const fkey = id => `next/${VIEW.prod}/${VIEW.plat}/${id}`, shut = id => !!FOLD[fkey(id)];
-  const foldBtn = (id, label) => `<button type="button" class="fold" data-fold="${cbEsc(fkey(id))}" aria-expanded="${!shut(id)}" aria-controls="c-${cbEsc(id)}">${CHEV}${label}</button>`;
-  const cardIds = [...vers.map(v => v.version), 'at', 'comments'], allShut = cardIds.every(shut);
-  const foldAll = `<button type="button" class="ghost" data-foldall="${allShut ? 'open' : 'shut'}" data-ids="${cbEsc(cardIds.map(fkey).join('|'))}">${allShut ? tx('Expand all', '全部展開') : tx('Collapse all', '全部收合')}</button>`;
+  const fkey = id => `next/${pair}/${id}`, shut = id => !!FOLD[fkey(id)], cardId = id => `c-${pid}-${id}`;
+  const foldBtn = (id, label) => `<button type="button" class="fold" data-fold="${cbEsc(fkey(id))}" aria-expanded="${!shut(id)}" aria-controls="${cbEsc(cardId(id))}">${CHEV}${label}</button>`;
   const vCard = v => { const w = written.get(v.version), t = v.tables, sumOf = k => t.reduce((n, x) => n + x[k], 0), cases = sumOf('cases'), ran = sumOf('ran');
     const open = t.reduce((n, x) => n + x.bugs.open + x.design_bugs.open + x.mui_bugs.open, 0), name = v.version === 'none' ? tx('Not tested yet', '尚未測試') : v.version;
     // the countdown is counted here, from the reader's own date: a page left open overnight, or a summary written
@@ -1056,19 +1146,20 @@ function renderNext(prodName, nTables) {
     const left = v.gm ? daysUntil(v.gm) : null;
     const gm = v.gm ? `<span>GM <b>${cbEsc(v.gm)}</b>${left != null && left >= 0 ? ` · ${left === 0 ? tx('today', '今天') : tx(`in ${left} ${left === 1 ? 'day' : 'days'}`, `還有 ${left} 天`)}` : ''}</span>` : '';
     const gauge = cases ? `<span class="right"><span class="gauge"><i style="width:${ran / cases * 100}%"></i></span><span class="mono"><b>${num(ran)}</b>/${num(cases)}</span><span class="meta">${tx('cases run', '案例已執行')}</span></span>` : '';
-    const facts = [t.length ? `<span><a class="cb-link" href="?prod=${VIEW.prod}&plat=${VIEW.plat}&tab=runs&ver=${encodeURIComponent(v.version)}" data-go="runs" data-ver="${cbEsc(v.version)}">${tx(`${t.length} ${t.length === 1 ? 'table' : 'tables'}`, `${t.length} 個表格`)}</a></span>` : `<span>${tx('No table yet', '尚無表格')}</span>`,
+    const facts = [t.length ? `<span><a class="cb-link" href="?prod=${prod}&plat=${plat}&tab=runs&ver=${encodeURIComponent(v.version)}" data-go="runs" data-ver="${cbEsc(v.version)}">${tx(`${t.length} ${t.length === 1 ? 'table' : 'tables'}`, `${t.length} 個表格`)}</a></span>` : `<span>${tx('No table yet', '尚無表格')}</span>`,
       ran ? fact(tx('Pass', '通過'), num(sumOf('pass'))) : cases ? `<span>${tx('Not run yet', '尚未執行')}</span>` : '', ran ? fact(tx('Fail', '失敗'), num(sumOf('fail')), 'x') : '', ran ? fact(tx('Blocked', '受阻'), num(sumOf('blocked')), 'am') : '',
       t.length ? fact(tx('Open eBugs', '未結 eBug'), num(open), 'x') : '', t.length ? fact(tx('PM questions', 'PM 待答問題'), num(sumOf('questions_open'))) : '',
       t.some(x => x.running) ? `<span class="cb-nodot"><span class="badge blue">${tx('Running', '執行中')}</span></span>` : '',
       v.uncovered_items.length ? `<span title="${cbEsc(v.uncovered_items.join('\n'))}">${tx('Roadmap items without a table', '尚無表格的路線圖項目')} <b class="am">${v.uncovered_items.length}</b></span>` : ''].filter(Boolean).join('');
-    const body = w ? `${statusHtml(v.version, tx('Where this version stands', '此版本目前狀況'), tt(w.status))}${w.next.length ? stepsHtml(w.next) : `<p class="none">${tx('Nothing to do for this version now.', '此版本目前沒有待辦事項。')}</p>`}`
+    const body = w ? `${statusHtml(pair, v.version, tx('Where this version stands', '此版本目前狀況'), tt(w.status))}${w.next.length ? stepsHtml(mine(w.next), plat, 'h4', !!TODO.who) : `<p class="none">${tx('Nothing to do for this version now.', '此版本目前沒有待辦事項。')}</p>`}`
       : `<p class="none">${sum ? tx('Not in the summary yet: this version came under way after it was written.', '尚未列入摘要：此版本在摘要撰寫後才開始進行。') : tx('The summary is not written yet; the figures above are today\'s.', '摘要尚未撰寫；以上為今日數字。')}</p>`;
-    return `<article class="card vcard${shut(v.version) ? ' shut' : ''}" id="c-${cbEsc(v.version)}" aria-label="${cbEsc(`${prodName} ${name}`)}"><div class="vhd"><h3>${foldBtn(v.version, cbEsc(`${prodName} ${name}`))}</h3><span class="meta cb-meta"><span class="cb-nodot">${stageTag(v)}</span>${gm}</span>${gauge}</div><div class="fx cb-meta">${facts}</div>${body}</article>`; };
-  const agentic = `<section><div class="sec"><h2>${tx('Agentic runs: to do', 'Agent 執行：待辦')}</h2><span class="meta">${vers.length < allVers.length ? tx(`${vers.length} of ${allVers.length} versions under way shown`, `顯示 ${allVers.length} 個進行中版本中的 ${vers.length} 個`) : tx(`${allVers.length} ${allVers.length === 1 ? 'version' : 'versions'} under way`, `${allVers.length} 個版本進行中`)}</span></div>${sum ? `<p class="lede">${tt(sum.agentic.headline)}</p>` : ''}${vers.map(vCard).join('') || `<div class="card vcard"><p class="none" style="margin:0">${tx('No version is under way: no table or draft belongs to a version still before its GM.', '沒有進行中的版本：尚未 GM 的版本都還沒有表格或草稿。')}</p></div>`}</section>`;
+    const title = cbEsc(`${prodName} ${name}`);
+    return `<article class="card vcard${shut(v.version) ? ' shut' : ''}" id="${cbEsc(cardId(v.version))}" aria-label="${title}"><div class="vhd"><h3>${foldBtn(v.version, title)}</h3><span class="meta cb-meta"><span class="cb-nodot">${stageTag(v)}</span>${gm}</span>${gauge}</div><div class="fx cb-meta">${facts}</div>${body}</article>`; };
+  const agentic = `<section><div class="sec"><h2>${tx('Agentic runs: to do', 'Agent 執行：待辦')}</h2><span class="meta">${cards.length < allVers.length ? tx(`${cards.length} of ${allVers.length} versions under way shown`, `顯示 ${allVers.length} 個進行中版本中的 ${cards.length} 個`) : tx(`${allVers.length} ${allVers.length === 1 ? 'version' : 'versions'} under way`, `${allVers.length} 個版本進行中`)}</span></div>${sum ? `<p class="lede">${tt(sum.agentic.headline)}</p>` : ''}${cards.map(vCard).join('') || `<div class="card vcard"><p class="none" style="margin:0">${TODO.who ? tx(`No step for ${who} on the versions shown.`, `顯示的版本中沒有 ${who} 的待辦。`) : tx('No version is under way: no table or draft belongs to a version still before its GM.', '沒有進行中的版本：尚未 GM 的版本都還沒有表格或草稿。')}</p></div>`}</section>`;
   // the AT side: today's figures of the converted tables and the product's suite, then the agent's steps
   const A = F.at, inAt = A.tables.filter(x => x.state === 'in-at'), toConfirm = A.tables.length - inAt.length, sumA = k => A.tables.reduce((n, x) => n + x[k], 0);
   const resFacts = (r, tests) => [fact(tx('Tests', '測試'), num(tests)), fact(tx('Pass', '通過'), num(r.pass), 'ok'), fact(tx('Fail', '失敗'), num(r.fail), 'x'), r.blocked ? fact(tx('Broken', '中斷'), num(r.blocked), 'am') : '', fact(tx('Skipped', '略過'), num(r.skip), 'sk')].join('');
-  const atFacts = [`<span><a class="cb-link" href="?prod=${VIEW.prod}&plat=${VIEW.plat}&tab=at" data-go="at">${tx(`${A.tables.length} converted ${A.tables.length === 1 ? 'table' : 'tables'}`, `${A.tables.length} 個已轉換表格`)}</a></span>`,
+  const atFacts = [`<span><a class="cb-link" href="?prod=${prod}&plat=${plat}&tab=at" data-go="at">${tx(`${A.tables.length} converted ${A.tables.length === 1 ? 'table' : 'tables'}`, `${A.tables.length} 個已轉換表格`)}</a></span>`,
     A.tables.length ? resFacts({ pass: sumA('pass'), fail: sumA('fail'), skip: sumA('skip') }, sumA('tests')) : '',
     toConfirm ? fact(tx('Waiting to be confirmed', '待確認'), toConfirm, 'am') : '', fact(tx('Ready to convert', '可轉換'), A.candidates.length),
     ].filter(Boolean).join('');
@@ -1077,13 +1168,11 @@ function renderNext(prodName, nTables) {
   const LA = A.suite?.launch;
   const launchFacts = LA ? `<div class="fx cb-meta" style="margin-top:0"><span>${cbEsc(A.suite.name)} #${A.suite.build}${LA.name ? ` · ${cbEsc(LA.name)}` : ''}</span>${resFacts(LA, LA.tests)}</div>` : '';
   const atGaugeN = LA?.tests ? stackGauge({ total: LA.tests, ...LA }) : '';
-  const atBody = sum ? `${statusHtml('at', tx('Where AT stands', 'AT 目前狀況'), tt(sum.at.headline))}${sum.at.next.length ? stepsHtml(sum.at.next) : `<p class="none">${tx('Nothing to do for AT now.', 'AT 目前沒有待辦事項。')}</p>`}` : `<p class="none">${tx('The summary is not written yet; the figures above are today\'s.', '摘要尚未撰寫；以上為今日數字。')}</p>`;
-  const at = `<section><div class="sec"><h2>${foldBtn('at', tx('Regression (AT): to do', '回歸測試（AT）：待辦'))}</h2>${atGaugeN}</div><article class="card vcard${shut('at') ? ' shut' : ''}" id="c-at" aria-label="${cbEsc(tx('Regression (AT)', '回歸測試（AT）'))}">${launchFacts}<div class="fx cb-meta"${launchFacts ? '' : ' style="margin-top:0"'}>${atFacts}</div>${atBody}</article></section>`;
+  const atBody = sum ? `${statusHtml(pair, 'at', tx('Where AT stands', 'AT 目前狀況'), tt(sum.at.headline))}${sum.at.next.length ? stepsHtml(atSteps, plat, 'h3', !!TODO.who) : `<p class="none">${tx('Nothing to do for AT now.', 'AT 目前沒有待辦事項。')}</p>`}` : `<p class="none">${tx('The summary is not written yet; the figures above are today\'s.', '摘要尚未撰寫；以上為今日數字。')}</p>`;
+  const at = TODO.who && !atSteps.length ? '' : `<section><div class="sec"><h2>${foldBtn('at', tx('Regression (AT): to do', '回歸測試（AT）：待辦'))}</h2>${atGaugeN}</div><article class="card vcard${shut('at') ? ' shut' : ''}" id="${cardId('at')}" aria-label="${cbEsc(tx('Regression (AT)', '回歸測試（AT）'))}">${launchFacts}<div class="fx cb-meta"${launchFacts ? '' : ' style="margin-top:0"'}>${atFacts}</div>${atBody}</article></section>`;
   // comments: anyone who can open the page; a draft being typed survives a redraw
   // (a draft belongs to the product and platform it was typed under: switching views never carries it along)
-  const vk = `${VIEW.prod}/${VIEW.plat}`, was = $('ctext'), same = was?.dataset.view === vk;
-  const draft = { text: C_DRAFT[vk] ?? '', by: $('cby')?.value ?? signedAs(), focus: same ? document.activeElement?.id : '', sel: was ? [was.selectionStart, was.selectionEnd] : [0, 0] };
-  const mineIds = new Set(myComments());
+  const draft = { text: C_DRAFT[pair] ?? '', by: $(`cby-${pid}`)?.value ?? signedAs() };
   // each comment is a block of its own (user, 2026-12-07: 「hard to see」): the writer's initial, name and time on one
   // line, the words at reading size, and whether the summary shown was written with it in view
   const nNew = S.comments.filter(c => !c.read).length, sumDay = sum ? cbWhen(sum.written_at).slice(0, 5) : '';
@@ -1091,45 +1180,123 @@ function renderNext(prodName, nTables) {
     const state = !sum ? '' : c.read ? `<span class="badge" title="${cbEsc(tx('The summary now shown was written with this comment in view', '目前的摘要撰寫時已參考此留言'))}">${tx(`Read for the ${sumDay} summary`, `${sumDay} 摘要已參考`)}</span>` : `<span class="badge amber" title="${cbEsc(tx('Written after the summary now shown: the next one is written with it in view', '寫於目前摘要之後：下一版摘要撰寫時會參考'))}">${tx('New since the summary', '摘要後新增')}</span>`;
     return `<li class="cm${c.read ? '' : ' new'}"><span class="av" aria-hidden="true">${cbEsc([...name.trim()][0]?.toUpperCase() ?? '?')}</span><div class="bd"><div class="who"><b>${cbEsc(name)}</b><time datetime="${cbEsc(c.at)}">${cbWhen(c.at)}</time>${state}${D.local || mineIds.has(c.id) ? `<button type="button" class="ghost" data-del="${cbEsc(c.id)}">${tx('Delete', '刪除')}</button>` : ''}</div><p>${cbEsc(c.text)}</p></div></li>`; }).join('');
   const count = `<span>${S.comments.length ? tx(`${S.comments.length} on ${where}`, `${where}：${S.comments.length} 則`) : tx(`None on ${where} yet`, `${where} 尚無留言`)}</span>${nNew && sum ? `<span><b class="am">${tx(`${nNew} new since the summary`, `${nNew} 則為摘要後新增`)}</b></span>` : ''}`;
-  const comments = `<section><div class="sec"><h2>${foldBtn('comments', tx('Comments', '留言'))}</h2><span class="meta cb-meta">${count}</span></div><div class="card vcard" id="c-comments"${shut('comments') ? ' hidden' : ''}>${cms ? `<ul class="cms">${cms}</ul>` : `<p class="cnone">${tx('No comment yet. Say what is wrong, missing or already done: the next summary is written with it in view.', '尚無留言。寫下哪裡不對、缺了什麼或已完成的事：下一版摘要撰寫時會參考。')}</p>`}
-    <form class="cform" id="cform"><h3>${tx('Add a comment', '新增留言')}</h3><div class="row"><label for="cby">${tx('Your name', '你的名字')}</label><input id="cby" type="text" maxlength="60" autocomplete="name" value="${cbEsc(draft.by)}"></div>
-    <label for="ctext">${tx('Comment', '留言')}</label><textarea id="ctext" maxlength="2000" required data-view="${cbEsc(vk)}" placeholder="${cbEsc(tx('What is wrong, missing or already done?', '哪裡不對、缺了什麼，或哪些已完成？'))}">${cbEsc(draft.text)}</textarea>
+  const comments = `<section><div class="sec"><h2>${foldBtn('comments', tx('Comments', '留言'))}</h2><span class="meta cb-meta">${count}</span></div><div class="card vcard" id="${cardId('comments')}"${shut('comments') ? ' hidden' : ''}>${cms ? `<ul class="cms">${cms}</ul>` : `<p class="cnone">${tx('No comment yet. Say what is wrong, missing or already done: the next summary is written with it in view.', '尚無留言。寫下哪裡不對、缺了什麼或已完成的事：下一版摘要撰寫時會參考。')}</p>`}
+    <form class="cform"><h3>${tx('Add a comment', '新增留言')}</h3><div class="row"><label for="cby-${pid}">${tx('Your name', '你的名字')}</label><input id="cby-${pid}" class="cby" type="text" maxlength="60" autocomplete="name" value="${cbEsc(draft.by)}"></div>
+    <label for="ctext-${pid}">${tx('Comment', '留言')}</label><textarea id="ctext-${pid}" class="ctext" maxlength="2000" required data-view="${cbEsc(pair)}" placeholder="${cbEsc(tx('What is wrong, missing or already done?', '哪裡不對、缺了什麼，或哪些已完成？'))}">${cbEsc(draft.text)}</textarea>
     <div class="row"><button type="submit" class="solid">${tx('Post comment', '送出留言')}</button><span class="hint">${tx('Everyone who can open this page sees it. Comments are kept on the computer that serves these pages.', '所有能開啟此頁的人都看得到。留言保存在提供此頁面的電腦上。')}</span></div></form></div></section>`;
-  $('list').innerHTML = top() + agentic + at + comments;
-  if (draft.focus === 'ctext' || draft.focus === 'cby') { const el = $(draft.focus); el.focus(); if (draft.focus === 'ctext') el.setSelectionRange(...draft.sel); }
+  // the line on top opens with the way back to the page of every product and platform (2026-12-29), then who wrote the
+  // summary and whether the figures moved on; then the three parts
+  const cardIds = [...cards.map(v => v.version), ...(at ? ['at'] : []), 'comments'], allShut = cardIds.every(shut);
+  const foldAll = `<button type="button" class="ghost" data-foldall="${allShut ? 'open' : 'shut'}" data-ids="${cbEsc(cardIds.map(fkey).join('|'))}">${allShut ? tx('Expand all', '全部展開') : tx('Collapse all', '全部收合')}</button>`;
+  return `<div data-pair="${pair}"><div class="sumtop"><span class="cb-meta"><span><a class="cb-link" href="?prod=all&plat=all&tab=next" data-all>${tx('All products and platforms', '所有產品與平台')}</a></span>${wrote}${whoFact}</span>${asked}${foldAll}${changes}</div>${agentic}${at}${comments}</div>`; };
+  // the field being typed in keeps the focus and the caret across the redraw (each form is known by its product and platform)
+  const act = document.activeElement, typing = act && $('list').contains(act) && /^(ctext|cby)-/.test(act.id) ? act.id : '', caret = typing.startsWith('ctext-') ? [act.selectionStart, act.selectionEnd] : null;
+  // One product on one platform: its full list, as the tab had it before 2026-12-29.
+  if (!multi) { $('list').innerHTML = pairHtml(views[0]); const back = typing && $(typing); if (back) { back.focus(); if (caret) back.setSelectionRange(...caret); } return; }
+  // The page of every product and platform (user, 2026-12-29: 「all on one page … more concise and only include key
+  // points for each combination」): one compact card each, side by side where the window has the room. A card holds
+  // what a reader outside the run needs first: the headline its summary opens with, then per version shown its GM
+  // date and the days left, how many steps block the GM and who has them, and only the figures that are not zero;
+  // one line for the AT side; whether the summary still matches today's figures. The steps themselves, why, the
+  // marks, the comments and 「Ask for an update」 are one click away: the card's name opens that product's and
+  // platform's full list, and the line on top of it leads back here. With a person chosen a card counts their steps
+  // only, and one that holds none is left out.
+  // The overview across products (user, 2026-12-29): two or three sentences an agent wrote from the summaries below
+  // (lib/summary.ts overviewView; scripts/summary.ts all …), on top of the page of every product and platform, for
+  // everyone. A filter leaves it out: it speaks of all of them. It says when a summary was saved again since.
+  const O = D.overview, ov = O?.overview;
+  const over = ov && !TODO.prod && !TODO.plat && !TODO.who ? `<section class="over" aria-label="${cbEsc(tx('Across products', '跨產品總覽'))}"><div class="sec sub"><h2>${tx('Across products', '跨產品總覽')}</h2><span class="meta cb-meta"><span>${tx(`Written ${cbWhen(ov.written_at)} by ${cbEsc(ov.by)}`, `${cbWhen(ov.written_at)} 由 ${cbEsc(ov.by)} 撰寫`)}</span><span class="cb-nodot">${O.stale
+    ? `<span class="badge amber" title="${cbEsc(tx('Saved again since: ', '之後重新撰寫：') + O.since.map(x => { const [p, pl] = x.split(' '); return `${nameOf(p)} ${platName(pl)}`; }).join(', '))}">${tx('Summaries rewritten since', '摘要已有更新')}</span>`
+    : `<span class="badge go">${tx('Up to date', '最新')}</span>`}</span></span></div><p class="lede">${tt(ov.headline)}</p></section>` : '';
+  const badge = S => !S.summary ? `<span class="badge amber">${tx('Not written yet', '尚未撰寫')}</span>` : S.stale ? `<span class="badge amber">${tx('Figures changed since', '數字已有變動')}</span>` : `<span class="badge go">${tx('Up to date', '最新')}</span>`;
+  const briefHtml = ({ prod, plat, S, vers, written }) => {
+    const sum = S.summary, A = S.facts.at, where = `${nameOf(prod)} ${platName(plat)}`, atSteps = mine(sum?.at.next ?? []);
+    const rows = vers.map(v => ({ v, w: written.get(v.version), steps: mine(written.get(v.version)?.next ?? []) })).filter(r => !TODO.who || r.steps.length);
+    if (TODO.who && !rows.length && !atSteps.length) return '';
+    const href = `?prod=${prod}&plat=${plat}&tab=next${TODO.who ? `&who=${encodeURIComponent(TODO.who)}` : ''}`;
+    const vRow = ({ v, w, steps }) => { const t = v.tables, sumOf = k => t.reduce((n, x) => n + x[k], 0), cases = sumOf('cases'), ran = sumOf('ran');
+      const open = t.reduce((n, x) => n + x.bugs.open + x.design_bugs.open + x.mui_bugs.open, 0), name = v.version === 'none' ? tx('Not tested yet', '尚未測試') : v.version, left = v.gm ? daysUntil(v.gm) : null;
+      // who has the steps that block the GM: a name and how many, the one with the most first
+      const blocks = steps.filter(st => st.gm), by = new Map(); for (const st of blocks) for (const n of stepPeople(st)) by.set(n, (by.get(n) ?? 0) + 1);
+      const has = [...by].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([n, k]) => `<span class="badge own" title="${cbEsc(tx(`${n}: ${k} of the steps that block the GM`, `${n}：會擋 GM 的待辦中有 ${k} 項`))}"><b>${cbEsc(n)}</b><span>${k}</span></span>`).join(' ');
+      const said = !w ? `<span>${sum ? tx('Not in the summary yet', '尚未列入摘要') : tx('Summary not written yet', '摘要尚未撰寫')}</span>`
+        : blocks.length ? `<span>${tx('Blocks the GM', '會擋 GM')} <b class="x">${blocks.length}</b></span><span class="cb-nodot">${has}</span>`
+        : `<span>${TODO.who ? tx(`Nothing of ${who}'s blocks the GM`, `${who} 沒有會擋 GM 的待辦`) : tx('Nothing is blocking the GM', '沒有會擋 GM 的事項')}</span>`;
+      const facts = [said, w && steps.length > blocks.length ? fact(tx('Can wait', '可稍後'), steps.length - blocks.length) : '',
+        ran && sumOf('fail') ? fact(tx('Fail', '失敗'), num(sumOf('fail')), 'x') : '', ran && sumOf('blocked') ? fact(tx('Blocked', '受阻'), num(sumOf('blocked')), 'am') : '',
+        open ? fact(tx('Open eBugs', '未結 eBug'), num(open), 'x') : '', sumOf('questions_open') ? fact(tx('PM questions', 'PM 待答問題'), num(sumOf('questions_open'))) : '',
+        !t.length ? `<span>${tx('No table yet', '尚無表格')}</span>` : cases && !ran ? `<span>${tx('Not run yet', '尚未執行')}</span>` : '',
+        v.uncovered_items.length ? `<span title="${cbEsc(v.uncovered_items.join('\n'))}">${tx('Roadmap items without a table', '尚無表格的路線圖項目')} <b class="am">${v.uncovered_items.length}</b></span>` : '',
+        t.some(x => x.running) ? `<span class="cb-nodot"><span class="badge blue">${tx('Running', '執行中')}</span></span>` : ''].filter(Boolean).join('');
+      const gauge = cases ? `<span class="right"><span class="gauge"><i style="width:${ran / cases * 100}%"></i></span><span class="mono"><b>${num(ran)}</b>/${num(cases)}</span><span class="meta">${tx('cases run', '案例已執行')}</span></span>` : '';
+      return `<div class="bv"><div class="vhd"><h3>${cbEsc(name)}</h3><span class="meta cb-meta">${v.stage === 'next' ? `<span class="cb-nodot"><span class="badge go">${tx('Next GM', '下一個 GM')}</span></span>` : ''}${v.gm ? `<span>GM <b>${cbEsc(v.gm)}</b></span>` : `<span>${tx('No GM date yet', '尚無 GM 日期')}</span>`}${left != null && left >= 0 ? `<span>${left === 0 ? tx('today', '今天') : tx(`in ${left} ${left === 1 ? 'day' : 'days'}`, `還有 ${left} 天`)}</span>` : ''}</span>${gauge}</div><div class="fx cb-meta">${facts}</div></div>`; };
+    // the AT side in one line: its steps, and the newest launch where one was read
+    const LA = A.suite?.launch, atLine = (TODO.who ? atSteps.length : sum?.at.next.length || LA?.tests || A.tables.length) ? `<div class="fx cb-meta bat"><span>${tx('Regression (AT)', '回歸測試（AT）')}</span>${sum ? fact(tx('To do', '待辦'), atSteps.length) : ''}${TODO.who ? '' : LA?.tests ? fact(tx('Tests', '測試'), num(LA.tests)) + fact(tx('Fail', '失敗'), num(LA.fail), 'x') : A.tables.length ? fact(tx('Converted tables', '已轉換表格'), A.tables.length) : ''}</div>` : '';
+    return `<article class="card vcard brief" id="b-${prod}-${plat}" data-pair="${prod}/${plat}" aria-label="${cbEsc(where)}"><div class="vhd"><h2><a class="cb-link" href="${href}" data-open>${cbEsc(where)}</a></h2><span class="meta cb-meta">${sum ? `<span>${tx(`Written ${cbWhen(sum.written_at)}`, `${cbWhen(sum.written_at)} 撰寫`)}</span>` : ''}<span class="cb-nodot">${badge(S)}</span></span></div>${sum ? `<p class="bl">${tt(sum.agentic.headline)}</p>` : ''}${rows.map(vRow).join('')}${atLine}<p class="bmore"><a class="cb-link" href="${href}" data-open>${tx('Open the full list, with why and comments', '開啟完整清單，含原因與留言')}</a></p></article>`; };
+  const cards = views.map(briefHtml).filter(Boolean);
+  // What blocks a GM, across products (user, 2026-12-29), under the cards: every step marked as blocking its GM for
+  // the versions shown, a group per version, the nearest GM first; computed here from the saved summaries, nothing an
+  // agent writes. Folded until asked for, so the page stays the key points; open when a person is chosen, since it
+  // is then the list of their steps. Each row is the step as its full list has it (what to do, who, the date a
+  // planned one must meet, the page to open); why, and the marks, stay there, and the group's name opens it.
+  const groups = views.flatMap((x, i) => x.vers.map(v => ({ x, i, v, steps: byWhen((x.written.get(v.version)?.next ?? []).filter(st => st.gm && forWho(st))) }))).filter(g => g.steps.length)
+    .sort((a, b) => (a.v.gm || '9999').localeCompare(b.v.gm || '9999') || a.i - b.i || verKey(a.v.version).localeCompare(verKey(b.v.version)));
+  const nGm = groups.reduce((n, g) => n + g.steps.length, 0), dshut = FOLD['next/gm-steps'] ?? !TODO.who, steps = n => tx(`${n} ${n === 1 ? 'step' : 'steps'}`, `${n} 項`);
+  const rows = groups.map(({ x, v, steps: l }) => { const name = v.version === 'none' ? tx('Not tested yet', '尚未測試') : v.version, left = v.gm ? daysUntil(v.gm) : null;
+    return `<div class="sg" data-pair="${x.prod}/${x.plat}"><div class="dgh"><h3><a class="cb-link" href="?prod=${x.prod}&plat=${x.plat}&tab=next&ver=all" data-jump="${cbEsc(v.version)}">${cbEsc(`${nameOf(x.prod)} ${platName(x.plat)} ${name}`)}</a></h3><span class="meta cb-meta">${v.gm ? `<span>GM <b>${cbEsc(v.gm)}</b></span>` : `<span>${tx('No GM date yet', '尚無 GM 日期')}</span>`}${left != null && left >= 0 ? `<span>${left === 0 ? tx('today', '今天') : tx(`in ${left} ${left === 1 ? 'day' : 'days'}`, `還有 ${left} 天`)}</span>` : ''}<span>${steps(l.length)}</span></span></div>${stepList(l, x.plat)}</div>`; }).join('');
+  const digest = `<section class="digest${dshut ? ' folded' : ''}" id="digest" aria-label="${cbEsc(tx('Blocks a GM', '會擋 GM'))}"><div class="sec"><h2><button type="button" class="fold" data-fold="next/gm-steps" aria-expanded="${!dshut}" aria-controls="c-digest">${CHEV}${tx('Blocks a GM: handle first', '會擋 GM：優先處理')}</button></h2><span class="meta cb-meta"><span>${steps(nGm)}</span><span>${tx(`${groups.length} ${groups.length === 1 ? 'version' : 'versions'}`, `${groups.length} 個版本`)}</span><span>${tx('nearest GM first', '依 GM 日期排序')}</span></span></div><div class="card vcard" id="c-digest"${dshut ? ' hidden' : ''}>${rows || `<p class="none" style="margin:0">${TODO.who ? tx(`Nothing of ${who}'s blocks a GM on the versions shown.`, `顯示的版本中，${who} 沒有會擋 GM 的待辦。`) : tx('Nothing is blocking a GM on the versions shown.', '顯示的版本中沒有會擋 GM 的事項。')}</p>`}</div></section>`;
+  $('list').innerHTML = over + (TODO.who ? `<div class="sumtop"><span class="cb-meta">${whoFact}</span></div>` : '')
+    + (cards.length ? `<div class="briefs cb-grid">${cards.join('')}</div>` : `<div class="card vcard brief"><p class="none" style="margin:0">${tx(`No step for ${who} on the versions shown. Choose 「All versions」, or 「Everyone's steps」, in the menus above.`, `顯示的版本中沒有 ${who} 的待辦。請在上方選單選擇「全部版本」或「所有人的待辦」。`)}</p></div>`)
+    + (TODO.who && !nMine ? '' : digest);
 }
-async function sumPost(path, body) {
-  const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product: VIEW.prod, platform: VIEW.plat, ...body }) }), j = await r.json();
+// which product and platform a control of the list belongs to: the section (or the single summary) it sits in
+const pairOf = el => { const pair = el.closest('[data-pair]')?.dataset.pair ?? '', [product = '', platform = ''] = pair.split('/'); return { pair, product, platform }; };
+// who signs an ask or a mark: the name typed in that summary's comment form, else the one this browser signed with last
+const signer = at => $(`cby-${at.product}-${at.platform}`)?.value.trim() || signedAs();
+async function sumPost(path, at, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product: at.product, platform: at.platform, ...body }) }), j = await r.json();
   if (!r.ok) throw new Error(j.error ?? r.status);
   D = j; return j;
 }
 const rememberMine = id => { try { localStorage.setItem('spec-agent-v2-my-comments', JSON.stringify([...new Set([...myComments(), id])].slice(-200))); } catch (e) {} };
 $('list').addEventListener('submit', async e => {
-  if (e.target.id !== 'cform') return; e.preventDefault();
-  const text = $('ctext').value.trim(), by = $('cby').value.trim(), b = e.target.querySelector('button[type=submit]'); if (!text) return;
+  const form = e.target.closest?.('form.cform'); if (!form) return; e.preventDefault();
+  const at = pairOf(form), ta = form.querySelector('.ctext'), text = ta.value.trim(), by = form.querySelector('.cby').value.trim(), b = form.querySelector('button[type=submit]'); if (!text) return;
   b.disabled = true;
   try { try { if (by) localStorage.setItem('spec-agent-v2-q-by', by); } catch (err) {}
-    const j = await sumPost('/summary/comment', { by, text, token: cid() }); rememberMine(j.added); delete C_DRAFT[`${VIEW.prod}/${VIEW.plat}`]; $('ctext').value = ''; render(); toast(cbEsc(tx('Comment posted.', '留言已送出。'))); }
+    const j = await sumPost('/summary/comment', at, { by, text, token: cid() }); rememberMine(j.added); delete C_DRAFT[at.pair]; ta.value = ''; render(); toast(cbEsc(tx('Comment posted.', '留言已送出。'))); }
   catch (err) { b.disabled = false; alert(tx(`Not posted: ${err.message}`, `未送出：${err.message}`)); }
 });
 $('list').addEventListener('click', async e => {
   const go = e.target.closest('[data-go]');
   // its own history entry (the view otherwise replaces the address in place), so Back returns to the summary
-  if (go) { e.preventDefault(); history.pushState(null, '', location.href); VIEW.tab = go.dataset.go; if (go.dataset.ver != null) { setVer(go.dataset.ver); keepVer(); } else keep(); render(); scrollTo(0, 0); $(`tab-${VIEW.tab}`)?.focus(); return; }
+  // (and on the product and platform of the summary the link sits in, whatever the other tabs were on)
+  if (go) { e.preventDefault(); history.pushState(null, '', location.href); const at = pairOf(go); if (at.platform) { VIEW.prod = at.product; VIEW.plat = at.platform; } VIEW.tab = go.dataset.go; if (go.dataset.ver != null) { setVer(go.dataset.ver); keepVer(); } else keep(); render(); scrollTo(0, 0); $(`tab-${VIEW.tab}`)?.focus(); return; }
+  // From the page of every product and platform to one's full list and back (2026-12-29), each with its own history
+  // entry so Back returns; a link opened in a new tab goes by its address. A card's name or 「See all … steps」 opens
+  // that product's and platform's list; a version's name in the list of what blocks a GM opens it on that version's
+  // card, with every version shown so the card is there; 「All products and platforms」 on a full list leads back.
+  const open = e.target.closest('[data-open], [data-jump], [data-all]');
+  if (open) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); history.pushState(null, '', location.href);
+    if (open.dataset.all != null) { TODO.prod = ''; TODO.plat = ''; render(); scrollTo(0, 0); return; }
+    const at = pairOf(open), ver = open.dataset.jump; TODO.prod = VIEW.prod = at.product; TODO.plat = VIEW.plat = at.platform;
+    if (ver == null) { render(); scrollTo(0, 0); return; }
+    setVer('all'); FOLD[`next/${at.pair}/${ver}`] = false; try { localStorage.setItem('spec-agent-v2-fold', JSON.stringify(FOLD)); } catch (x) {}
+    render(); const card = $(`c-${at.product}-${at.platform}-${ver}`); if (card) { card.scrollIntoView({ block: 'start' }); card.querySelector('.fold')?.focus({ preventScroll: true }); } return; }
   const all = e.target.closest('[data-foldall]');
   if (all) { for (const k of all.dataset.ids.split('|')) FOLD[k] = all.dataset.foldall === 'shut'; try { localStorage.setItem('spec-agent-v2-fold', JSON.stringify(FOLD)); } catch (x) {} render(); document.querySelector('[data-foldall]')?.focus(); return; }
   const ask = e.target.closest('[data-ask]');
-  if (ask) { ask.disabled = true;
-    try { await sumPost('/summary/ask', { by: $('cby')?.value.trim() || signedAs() }); render(); toast(cbEsc(tx('Update asked: the next Claude or Codex session in this repo writes it.', '已要求更新：此專案的下一個 Claude 或 Codex 工作階段會撰寫。'))); }
+  if (ask) { ask.disabled = true; const at = pairOf(ask);
+    try { await sumPost('/summary/ask', at, { by: signer(at) }); render(); toast(cbEsc(tx('Update asked: the next Claude or Codex session in this repo writes it.', '已要求更新：此專案的下一個 Claude 或 Codex 工作階段會撰寫。'))); }
     catch (err) { ask.disabled = false; alert(tx(`Not asked: ${err.message}`, `未送出：${err.message}`)); } return; }
   const mk = e.target.closest('[data-mark]');
-  if (mk) { mk.disabled = true; const key = mk.dataset.key;
-    try { await sumPost('/summary/step', { key, mark: mk.dataset.mark, by: $('cby')?.value.trim() || signedAs() }); render(); document.querySelector(`[data-key="${key}"]`)?.focus(); }
+  if (mk) { mk.disabled = true; const key = mk.dataset.key, at = pairOf(mk);
+    try { await sumPost('/summary/step', at, { key, mark: mk.dataset.mark, by: signer(at) }); render(); document.querySelector(`[data-pair="${at.pair}"] [data-key="${key}"]`)?.focus(); }
     catch (err) { mk.disabled = false; alert(tx(`Not saved: ${err.message}`, `未儲存：${err.message}`)); } return; }
   const del = e.target.closest('[data-del]');
-  if (del) { del.disabled = true;
-    try { const j = await sumPost('/summary/comment', { delete: del.dataset.del, token: cid() }), c = j.deleted; render();
-      toast(cbEsc(tx('Comment deleted.', '留言已刪除。')), async () => { const k = await sumPost('/summary/comment', { by: c.by, text: c.text, token: cid(), restore: c }); rememberMine(k.added); render(); }); }
+  if (del) { del.disabled = true; const at = pairOf(del);
+    try { const j = await sumPost('/summary/comment', at, { delete: del.dataset.del, token: cid() }), c = j.deleted; render();
+      toast(cbEsc(tx('Comment deleted.', '留言已刪除。')), async () => { const k = await sumPost('/summary/comment', at, { by: c.by, text: c.text, token: cid(), restore: c }); rememberMine(k.added); render(); }); }
     catch (err) { del.disabled = false; alert(tx(`Not deleted: ${err.message}`, `未刪除：${err.message}`)); } }
 });
 // ---- 「Wishlist」 (user, 2026-12-28): the tab right of CS issues, for this product and platform. Anyone who can open
@@ -2129,11 +2296,17 @@ function render() {
   if (!PRODS.some(p => p[0] === VIEW.prod)) VIEW.prod = [...PRODS].sort((a, b) => nProd(b[0]) - nProd(a[0]))[0][0];
   const prodName = PRODS.find(p => p[0] === VIEW.prod)[1], mine = tables.filter(x => x.f.product === VIEW.prod);
   $('prods').setAttribute('aria-label', tx('Product', '產品')); $('plats').setAttribute('aria-label', tx('Platform', '平台'));
-  $('prods').innerHTML = PRODS.map(([id, name]) => `<option value="${id}"${VIEW.prod === id ? ' selected' : ''}>${cbEsc(name)}</option>`).join('');
+  // On To do (user, 2026-12-29) the two menus filter the list of every product and platform: 「All products」 and 「All
+  // platforms」 come first. A filter that names what the catalog does not hold is dropped, and a platform the product
+  // chosen has no table on gives way to all of that product's platforms.
+  const gai = VIEW.prod === GAI, todo = VIEW.tab === 'next' && !gai, sumOn = (id, pl) => !!D.summaries?.[id]?.[pl];
+  if (TODO.prod && (TODO.prod === GAI || !PRODS.some(p => p[0] === TODO.prod))) TODO.prod = '';
+  if (TODO.plat && (!PLATS.includes(TODO.plat) || (TODO.prod && !sumOn(TODO.prod, TODO.plat) && PLATS.some(pl => sumOn(TODO.prod, pl))))) TODO.plat = '';
+  $('prods').innerHTML = (todo ? `<option value="*"${TODO.prod ? '' : ' selected'}>${tx('All products', '全部產品')}</option>` : '')
+    + PRODS.map(([id, name]) => `<option value="${id}"${(todo ? TODO.prod : VIEW.prod) === id ? ' selected' : ''}>${cbEsc(name)}</option>`).join('');
   // GAI has no platform and no tabs: the platform menu and the tab row go, and the page is its list of engines
-  const gai = VIEW.prod === GAI;
   $('plats').closest('.crumb').hidden = gai; document.querySelector('.nav2').hidden = gai;
-  if (gai) { NEXT_KEY = ''; LIVE_KEY = ''; QUAL_KEY = ''; WISH_KEY = ''; renderGai(); return; }
+  if (gai) { NEXT_KEY = ''; LIVE_KEY = ''; QUAL_KEY = ''; WISH_KEY = ''; $('fwho').hidden = true; renderGai(); return; }
   $('fver').hidden = false;   // GAI's own bar is the search box alone
   // the platform: the one chosen while this product has tables on it, else the one with the most; one without a table
   // cannot be chosen
@@ -2143,7 +2316,9 @@ function render() {
   const csPl = VIEW.tab === 'rel' ? D.cs?.[VIEW.prod] ?? [] : [], okPlat = pl => nPlat(pl) > 0 || csPl.includes(pl);
   if (!okPlat(VIEW.plat)) VIEW.plat = mine.length ? [...PLATS].sort((a, b) => nPlat(b) - nPlat(a))[0] : csPl[0] ?? '';
   landVer();
-  $('plats').innerHTML = (VIEW.plat ? '' : `<option value="" selected disabled hidden>${tx('No platform yet', '尚無平台')}</option>`) + PLATS.map(pl => `<option value="${pl}"${VIEW.plat === pl ? ' selected' : ''}${okPlat(pl) ? '' : ' disabled'}>${platName(pl)}</option>`).join('');
+  const todoPlat = pl => PRODS.some(([id]) => (!TODO.prod || TODO.prod === id) && sumOn(id, pl));
+  $('plats').innerHTML = todo ? `<option value="*"${TODO.plat ? '' : ' selected'}>${tx('All platforms', '全部平台')}</option>` + PLATS.map(pl => `<option value="${pl}"${TODO.plat === pl ? ' selected' : ''}${todoPlat(pl) ? '' : ' disabled'}>${platName(pl)}</option>`).join('')
+    : (VIEW.plat ? '' : `<option value="" selected disabled hidden>${tx('No platform yet', '尚無平台')}</option>`) + PLATS.map(pl => `<option value="${pl}"${VIEW.plat === pl ? ' selected' : ''}${okPlat(pl) ? '' : ' disabled'}>${platName(pl)}</option>`).join('');
   const platted = mine.filter(x => x.p.platform === VIEW.plat), nAt = platted.filter(isAt).length;
   $('tabs').innerHTML = [['next', tx('To do', '待辦事項'), 0, tx('Tasks to plan or do now for the versions under way and for AT, summarised by an agent', '進行中版本與 AT 現在該規劃或執行的工作，由 Agent 摘要')], ['runs', tx('Agentic runs', 'Agent 執行'), platted.length - nAt, tx('Tables tested by the agent, waiting for their conversion to AT', '由 Agent 測試、待轉成 AT 的表格')], ['at', tx('Regression (AT)', '回歸測試（AT）'), nAt, tx('Tables converted to automated tests', '已轉成自動化測試的表格')], ['live', tx('Crashes & known bugs', '當機與已知問題'), 0, tx('Crash rates from iDelphiva and the open eBugs of this product in eCL', '來自 iDelphiva 的當機率，以及此產品在 eCL 的未結 eBug')], ['rel', tx('CS issues', '客服問題'), 0, tx('Compare customer service eBugs by release and explore weekly issues with no reported version', '依版本比較客服 eBug，並查看週報中未指明版本的問題')], ['wish', tx('Wishlist', '願望清單'), 0, tx('Wishes for this product\'s features, from anyone who can open the page', '任何能開啟此頁的人，為此產品的功能許下的願望')]]
     .map(([id, label, n, tip]) => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-controls="list" aria-selected="${VIEW.tab === id}" tabindex="${VIEW.tab === id ? 0 : -1}" title="${cbEsc(tip)}">${label}</button>`).join('');
@@ -2155,7 +2330,8 @@ function render() {
   // forgets the other tabs' keys, or coming back to one whose key still matched kept what another tab had drawn
   // (user, 2026-12-16: Agentic runs → Crashes → CS issues could still show the crash page)
   if (VIEW.tab !== 'wish') WISH_KEY = '';
-  if (VIEW.tab === 'next') { LIVE_KEY = ''; QUAL_KEY = ''; renderNext(prodName, mine.length); return; }
+  $('fwho').hidden = true;   // To do's own menu: renderNext shows it
+  if (VIEW.tab === 'next') { LIVE_KEY = ''; QUAL_KEY = ''; renderNext(PRODS, nProd); return; }
   if (VIEW.tab === 'live') { NEXT_KEY = ''; QUAL_KEY = ''; renderLive(prodName); return; }
   if (VIEW.tab === 'rel') { NEXT_KEY = ''; LIVE_KEY = ''; renderRel(prodName); return; }
   if (VIEW.tab === 'wish') { NEXT_KEY = ''; LIVE_KEY = ''; QUAL_KEY = ''; renderWish(prodName); return; }
@@ -2289,11 +2465,11 @@ function autoAt(groups) {
 $('list').addEventListener('click', e => { const b = e.target.closest('[data-fold]'); if (!b) return;
   FOLD[b.dataset.fold] = b.getAttribute('aria-expanded') === 'true'; try { localStorage.setItem('spec-agent-v2-fold', JSON.stringify(FOLD)); } catch (x) {}
   render(); document.querySelector(`[data-fold="${CSS.escape(b.dataset.fold)}"]`)?.focus(); });
-// the name in the top bar: back to where the Dashboard starts (To do with the versions remembered for it, no search), keeping the
-// product and platform; its own history entry, so Back returns to the tab left
+// the name in the top bar: back to where the Dashboard starts (To do with the versions remembered for it, no search): since
+// 2026-12-29 the page of every product and platform, for everyone; its own history entry, so Back returns to the view left
 $('brand').onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault();
-  if (VIEW.tab !== 'next') history.pushState(null, '', location.href);
-  VIEW.tab = 'next'; $('q').value = ''; keep(); render(); scrollTo(0, 0); $('tab-next')?.focus(); };
+  if (VIEW.tab !== 'next' || TODO.prod || TODO.plat || TODO.who) history.pushState(null, '', location.href);
+  VIEW.tab = 'next'; TODO.prod = TODO.plat = TODO.who = ''; $('q').value = ''; keep(); render(); scrollTo(0, 0); $('tab-next')?.focus(); };
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { VIEW.tab = b.dataset.tab; keep(); render(); } };
 // the tabs move with the arrow keys, Home and End (the tab pattern): the new tab is chosen and keeps the focus
 $('tabs').onkeydown = e => {
@@ -2301,10 +2477,12 @@ $('tabs').onkeydown = e => {
   const j = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: all.length - 1 }[e.key]; if (j === undefined) return;
   e.preventDefault(); VIEW.tab = all[(j + all.length) % all.length].dataset.tab; keep(); render(); $(`tab-${VIEW.tab}`).focus();
 };
-$('plats').onchange = () => { VIEW.plat = $('plats').value; keep(); render(); };
+// (on To do the menus set its filter, 「*」 = all; a product or platform chosen there is also where the other tabs open)
+$('plats').onchange = () => { const v = $('plats').value; if (VIEW.tab === 'next') TODO.plat = v === '*' ? '' : v; if (v !== '*') VIEW.plat = v; keep(); render(); };
 // (the search box is one for the features and one for GAI's engines: its words stay on the side they were typed for)
-$('prods').onchange = () => { const was = VIEW.prod; VIEW.prod = $('prods').value; if ((was === GAI) !== (VIEW.prod === GAI)) $('q').value = ''; keep(); render(); };
+$('prods').onchange = () => { const v = $('prods').value, was = VIEW.prod; if (VIEW.tab === 'next' && v !== GAI) TODO.prod = v === '*' ? '' : v; if (v !== '*') VIEW.prod = v; if ((was === GAI) !== (VIEW.prod === GAI)) $('q').value = ''; keep(); render(); };
 $('fver').onchange = () => { setVer($('fver').value); keepVer(); render(); };
+$('fwho').onchange = () => { TODO.who = $('fwho').value; render(); };
 $('q').oninput = render;
 // the AT menu (this computer only): save through the pages server, redraw from its answer; a table that leaves this tab
 // says where it went, with an Undo (no confirm box)
