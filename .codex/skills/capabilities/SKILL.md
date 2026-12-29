@@ -382,10 +382,11 @@ When a goal could belong to two capabilities, this is how they divide. The full 
 - Say: "Open the dashboard.", "Start the pages so my colleague can open them.", "Stop the page server."
 
 **Pages** (`node scripts/pages.ts`)
-- The Dashboard opens on 「To do」: one concise page with a card per product and platform (the headline of an
-  agent's summary, the next GM, how many steps block it and who has them). A card opens that one's full list of
-  tasks to plan or do now, with comments from any reader; a folded list gathers what blocks a GM across products,
-  and a menu keeps the page to one person's steps.
+- The Dashboard opens on 「To do」, a section of its own in the first menu (before the products; no platform, no
+  tabs): one concise page with a card per product and platform (the headline of an agent's summary, the next GM,
+  how many steps block it and who has them). A card opens that one's full list of tasks to plan or do now, with
+  comments from any reader; a folded list gathers what blocks a GM across products, and a menu keeps the page to
+  one person's steps. A product's tab row ends with a 「To do」 link to its own list.
 - 「Wishlist」, the tab right of CS issues: any reader leaves a wish per product and platform (a feature, a
   general modification, a dashboard improvement or other; each kind a sub tab) and filters them by kind and feature.
 - The Dashboard lists every product, platform and table; each table has Cases, Progress, Results, Coverage and Design

@@ -865,3 +865,24 @@ belongs to no skill.
   filters, the by-person menu, one spelling per person, the overview across products. The skill now holds the
   headline to about 45 words, since a card shows it. Lesson kept as a page rule: a page that gathers several
   products shows key points, and its shape is agreed before it is built.
+- **To do is a section of its own, like GAI (user, 2026-12-29).** After keeping the concise page (「Yes, keep it」),
+  the user asked: 「would it be better to just remove todo tab from all the combinations and make it its own thing
+  like the GAI one?」. The agent's answer was yes: on the To do tab the two top menus were a filter (「All products」,
+  「All platforms」) and on every other tab they picked one product and platform, so changing tabs changed what the
+  menus showed; a section on the products' layer, as GAI is, ends that, makes To do the page the name leads to and
+  keeps one pattern. Named as its costs: one more click from a product's tabs to its list, no product or platform
+  filter, and new addresses. The user: 「Yes, build it」. Built the same day: To do is the first choice of the first
+  menu with no platform menu and no tab row; a product's row has five tabs and ends with a 「To do」 link to that
+  product's and platform's full list; a full list opens with the way back and its product and platform; addresses
+  from when it was a tab still open the same view. Decided by the agent and open to change: the link and its
+  one-word label, the larger name on a full list, no product filter on the page of every product, and that To do
+  chosen in the menu always opens that page.
+  **The checkout was 15 commits behind main, where the GAI section lives.** The To do work was committed locally,
+  replayed on the newest main in a scratch copy (conflicts in the Dashboard template, `pages.ts`, the four
+  summaries and five rule and doc files), tested there, and this checkout was then moved to it in one step, since
+  other sessions had uncommitted files here. Four ledgers of theirs had rows that main had also added to: their rows
+  went back after main's, and where main had taken the same number they were renumbered after main's last, with
+  every citation (README › *Bring your branch up to date with main*): AI Music Generator's REQ-008 and REQ-009 became
+  REQ-009 and REQ-010, Reel Creator Opus's REQ-056 to REQ-064 became REQ-057 to REQ-065, and the PowerDirector
+  knowledge inbox's I-419 to I-427 became I-421 to I-429. The PowerDirector Android summary was written again for
+  the 15 design eBugs the update brought in, then the overview.

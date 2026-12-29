@@ -118,7 +118,7 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
 - **Usability and HTML standards (2026-12-02).** Nielsen's heuristics, the WHATWG HTML standard, WCAG 2.2 AA and
   Vercel's Web Interface Guidelines; a results page passes the keyboard-only acceptance test (`page-checks.md` ›
   *Usability and HTML standards*).
-- **「To do」 summaries (2026-12-07).** The Dashboard's first tab shows, per product and platform, an agent's
+- **「To do」 summaries (2026-12-07).** The Dashboard's To do section (its first tab until 2026-12-29) shows, per product and platform, an agent's
   summary of the tasks to plan or do now for the agentic versions under way and for AT, with readers' comments. The
   `whats-next` skill rewrites it as the last step of every test on a device (2026-12-10: an agentic run, a
   recheck, an MUI run, a design check, a TR's bug verification; stopped or blocked ones too), and after a Save, filed eBugs, a QR, an AT
@@ -127,7 +127,7 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
   (`~/.spec-agent-v2/summary/`, never in git). A session that starts with summaries due says so once (Claude Code: the
   SessionStart hook in `.claude/settings.json`; Codex: run `node scripts/summary.ts due` first). Under way = before its GM with a table or at least a draft: no version
   past its GM, none with only roadmap items. Every card folds (`whats-next/SKILL.md`, `scripts/PAGES.md`).
-- **To do: do now or plan (2026-12-08).** The first tab is 「To do / 待辦事項」; every step is `now` (can start today)
+- **To do: do now or plan (2026-12-08).** It is named 「To do / 待辦事項」; every step is `now` (can start today)
   or `plan` with the date it must be done by, shown as two groups (`whats-next/SKILL.md` › *The draft*,
   `scripts/PAGES.md`).
 - **To do: GM blockers first, named owners, plain words (2026-12-16).** A version's steps say whether they block
@@ -151,16 +151,20 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
   (`scripts/PAGES.md`, `whats-next/SKILL.md`).
 - **To do is one concise page of every product and platform (2026-12-29).** A compact card each with its key points
   only (the headline, per version the GM date, how many steps block the GM and who has them, the figures that are not
-  zero, one line for AT); never the full lists stacked. A card's name, or the product and platform menus (「All
-  products」 and 「All platforms」 first), open one's full list, which shows as before and leads back. Each card is
-  still that product's and platform's own summary, written and saved on its own (`scripts/PAGES.md`,
-  `whats-next/SKILL.md`).
+  zero, one line for AT); never the full lists stacked. A card's name opens that one's full list, which shows as
+  before, says whose it is and leads back. Each card is still that product's and platform's own summary, written and
+  saved on its own (`scripts/PAGES.md`, `whats-next/SKILL.md`).
+- **To do is a section of its own, like GAI (user, 2026-12-29).** The first choice of the Dashboard's first menu,
+  before the products, with no platform menu and no tab row; a product's tab row has no To do tab, and ends with a
+  「To do」 link to that product's and platform's full list where it has a summary. Its address is `?prod=todo`
+  (`of=` and `plat=` for a full list); an address from when it was a tab (`tab=next`) still opens the same view;
+  the name in the top bar leads to it (`scripts/PAGES.md` › *「To do」 is a section of its own*).
 - **A page that gathers several products or platforms shows key points (2026-12-29).** One short block per item, the
   detail one click away; ask what the gathered page should hold before stacking every item's full page on it
   (`AGENTS-HISTORY.md`, same day: three phases were built on a guess at 「global」).
 - **To do: GM blockers across products, whose steps, one spelling per person (2026-12-29).** Under the cards, folded
   until asked for, 「Blocks a GM: handle first」 lists every step marked `gm` for the versions shown, a group per
-  version, the nearest GM first, computed in the page; a menu beside Version keeps the tab to one person's steps (`who=<name>`); a person is listed
+  version, the nearest GM first, computed in the page; a menu beside Version keeps the section to one person's steps (`who=<name>`); a person is listed
   under one name: add another spelling to `library/people.json` › `aliases`, never merge two names on a guess
   (`scripts/PAGES.md`, `whats-next/SKILL.md`, `lib/summary.ts` `teamName`).
 - **To do: the overview across products (2026-12-29).** On top of the page of every product and platform,

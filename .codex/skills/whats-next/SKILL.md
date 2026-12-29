@@ -1,21 +1,22 @@
 ---
 name: whats-next
-description: Refresh the Dashboard's 「To do / 待辦事項」 tab (formerly 「What's next」) - the summary, per product and platform, of the tasks to plan or do now for every agentic version under way and for the AT side, written by the agent from the library's current facts and saved for the pages server to show, and the overview across products that sums those summaries up. Run it every time a test on a device completes (the last step of an agentic run's phase wrap-up, and of a recheck, an MUI run, a design check and a TR's bug verification), after a table is saved, eBugs are filed, a QA Report is filed, a table is converted to AT or a new AT build is read, when a reader pressed 「Ask for an update」 or commented under a summary, and when the user asks to refresh, update or rewrite the dashboard summary or the next steps. Not for changing a table, a run or an eBug, and not for the Dashboard's layout.
+description: Refresh the Dashboard's 「To do / 待辦事項」 section (formerly the 「What's next」 tab) - the summary, per product and platform, of the tasks to plan or do now for every agentic version under way and for the AT side, written by the agent from the library's current facts and saved for the pages server to show, and the overview across products that sums those summaries up. Run it every time a test on a device completes (the last step of an agentic run's phase wrap-up, and of a recheck, an MUI run, a design check and a TR's bug verification), after a table is saved, eBugs are filed, a QA Report is filed, a table is converted to AT or a new AT build is read, when a reader pressed 「Ask for an update」 or commented under a summary, and when the user asks to refresh, update or rewrite the dashboard summary or the next steps. Not for changing a table, a run or an eBug, and not for the Dashboard's layout.
 ---
 
 # To do: the Dashboard's summary
 
 **Before starting (2026-12-08).** Team preferences: `preferences/pages.md` (repo root; read it first).
 
-The Dashboard's first tab tells a reader, per product and platform, the tasks to plan or do now: for every agentic
+The Dashboard's To do section tells a reader, per product and platform, the tasks to plan or do now: for every agentic
 version under way, and for the AT side. **For a version it is first of all the list of what blocks its GM and must
 be handled first, each step with the name of who does it, in words anyone in the company can follow** (user,
 2026-12-16: 「讓所有人都看得懂」, 「放的東西應該是什麼會擋 GM 需要先處理」, 「誰待辦應該要列是誰」). The sentences are written by an agent (Claude or Codex) and saved in the
 repo; the figures beside them are read live by the pages server. The server cannot write them, so this skill is how
-the tab stays current: it runs at the end of the work that changes the figures. **The tab opens on one concise page
-of every product and platform, a compact card each (2026-12-29): of what you write, a card shows the headline and
-the counts of your steps; the steps themselves, with why, are on that product's and platform's full list, one click
-away.** A summary is still written and saved for one product on one platform.
+the section stays current: it runs at the end of the work that changes the figures. **To do is a section of its
+own in the Dashboard's first menu (2026-12-29, a tab before) and opens on one concise page of every product and
+platform, a compact card each: of what you write, a card shows the headline and the counts of your steps; the steps
+themselves, with why, are on that product's and platform's full list, one click away.** A summary is still written
+and saved for one product on one platform.
 
 ## When
 
@@ -43,7 +44,7 @@ Writing a summary or the overview changes no table, run or eBug. It needs no go-
 ## Which versions
 
 A version is under way, and gets an entry, when it is the next GM, or when it is still before its GM (or the roadmap
-has not placed it yet) and has at least one table or draft. The next GM is always there: the tab opens on its card
+has not placed it yet) and has at least one table or draft. The next GM is always there: To do opens on its card
 alone, so it needs an entry even with no table (what is due before its GM, its roadmap items with no table, who to
 ask). Two kinds are left out, by the facts themselves:
 
@@ -58,7 +59,7 @@ ask). Two kinds are left out, by the facts themselves:
 tables, runs, eBugs and questions. Never cite another platform's results, bugs or answers (「Android found 93
 failures」, 「carry the Android answers over」), never order or judge its work by another platform's, and never say two
 platforms ship together. What the other platform's run found is not a fact of this one until this platform's own run
-or its own table shows it. The tab showing their cards side by side (2026-12-29) changes none of this: a reader goes
+or its own table shows it. To do showing their cards side by side (2026-12-29) changes none of this: a reader goes
 from one card to the next, and each must stand on its own facts.
 
 The AT side is not tied to a version: a converted table, and a fully run table ready for its conversion, are listed
@@ -89,8 +90,8 @@ whatever version they belong to.
    When it says the facts changed since the draft was written (a run recorded results meanwhile), read `facts`
    again, revise the draft and its `written_from`, and save: a summary is never marked up to date for facts its
    writer did not see.
-4. Open the Dashboard's first tab on that product and platform alone (`?prod=<product>&plat=<platform>&tab=next`, or
-   the two menus) and read it once in both languages.
+4. Open that product's and platform's full list in the Dashboard's To do section
+   (`?prod=todo&of=<product>&plat=<platform>`, or its card on `?prod=todo`) and read it once in both languages.
 5. The saved file is committed with the work that caused it.
 6. Saving a summary puts the overview across products out of date: write it next (*The overview across products*).
 
@@ -142,7 +143,7 @@ that started them writes the overview once they are back, so it is written once.
     the question, the eBug's assignee). Never guess a name: when the files name nobody, write the team (「PM」, 「RD」)
     and say in your reply which tables have no owner. **A QA or Agent step no table's owner covers (2026-12-22)** goes
     to `qa_owner` in the facts, the person the product names for this platform (`product.json` › `qa_owner`); `save`
-    then refuses 「QA」. With no `qa_owner` it stays 「QA」. **One spelling per person (2026-12-29):** the tab lists a
+    then refuses 「QA」. With no `qa_owner` it stays 「QA」. **One spelling per person (2026-12-29):** To do lists a
     person's steps across products by the name on the step, so a person has one name: `save` writes each name in
     the team's spelling where `library/people.json` › `aliases` lists another one (a full name from Jira, a name
     typed by hand), and `facts` gives the table's owners that way. When the facts or the page show one person under
@@ -164,9 +165,9 @@ that started them writes the overview once they are back, so it is written once.
     answer that changes what is expected; the MUI or design check the team requires before the GM; a roadmap item of
     this version with no table. Not blocking: the conversion to AT, drafts and tables of a later version, S3 and S4
     retests, tidying a table. When unsure, read the run's state before deciding; do not mark everything `true`. The
-    tab's list of what blocks a GM across products (2026-12-29) is made of exactly these steps, so a wrong `true`
+    section's list of what blocks a GM across products (2026-12-29) is made of exactly these steps, so a wrong `true`
     puts a step that can wait among every product's blockers.
-  - `when` (2026-12-08: the tab tells a reader the tasks to plan or do now): `now` when its owner can start it today
+  - `when` (2026-12-08: To do tells a reader the tasks to plan or do now): `now` when its owner can start it today
     (nothing it needs is missing); `plan` when it must be put on someone's schedule: it cannot start yet (a build, a
     fix or an answer still to come) or need not start yet, and has a date it must be done by. A `plan` step takes
     `by`, that date (`YYYY-MM-DD`, not past): the GM, or an earlier date the work needs (an answer before the run that
@@ -193,7 +194,7 @@ that started them writes the overview once they are back, so it is written once.
 
 ## The overview across products (2026-12-29)
 
-Where the tab lists every product and platform, two or three sentences stand on top of all of them
+On the page that lists every product and platform, two or three sentences stand on top of all of them
 (`library/summary.json`). They are made of the summaries, not of the library's facts, so they are written **after**
 them: whenever `node scripts/summary.ts due` lists `all` (none yet, or a summary saved since).
 
@@ -204,7 +205,8 @@ them: whenever `node scripts/summary.ts due` lists `all` (none yet, or a summary
 2. The draft, outside the repo: `{ "written_from": "…", "headline": { "en": "…", "zh": "…" } }`.
 3. `node scripts/summary.ts all save <draft.json> --by "Claude"` (or `"Codex"`). It refuses a draft once a summary
    has been saved again, and while a product and platform listed has no summary yet: write that one first.
-4. Read it on the tab with every product and platform listed, in both languages; it is committed with the summaries.
+4. Read it on To do's page of every product and platform (`?prod=todo`), in both languages; it is committed with
+   the summaries.
 
 What it says, in about 60 English words: how many GMs have something blocking them; then the nearest GM by its full
 name (product, platform, version, date), its biggest blocker and who has it; then the next most pressing. A product

@@ -732,11 +732,13 @@ second start just prints the running server's address.
 
 **The Dashboard** (the first page):
 
-- Choose the **product**, then the **platform** (PC, Mac, Android, iOS; one with no table yet is dimmed).
-- Six tabs: **To do** (an agent's summary, per product and platform, of the tasks to plan or do now for
-  the versions under way and for AT, with readers' comments; it opens on one concise page, a card per product and
-  platform with its key points, under an overview across products; a card opens that one's full list, a folded
-  list gathers what blocks a GM, a menu keeps it to one person's steps, and each card opens on its next GM), **Agentic runs** (tested by the
+- The first menu holds **To do**, the products and **GAI**. **To do** is where a visit lands and has no platform or
+  tabs: one concise page, a card per product and platform with the key points of an agent's summary (the tasks to
+  plan or do now for the versions under way and for AT), under an overview across products; a card opens that one's
+  full list with readers' comments, a folded list gathers what blocks a GM, a menu keeps it to one person's steps,
+  and each card opens on its next GM.
+- Choose a **product**, then the **platform** (PC, Mac, Android, iOS; one with no table yet is dimmed).
+- Five tabs, and a 「To do」 link at the end of the row to that product's and platform's list: **Agentic runs** (tested by the
   agent, waiting for AT conversion), **Regression (AT)** (converted, with their Jenkins results), **Crashes &
   known bugs** (crash rates an agent read from iDelphiva, and the eBug report as the team's weekly report counts it,
   snapshotted every Monday at 08:00), **CS issues** and **Wishlist** (anyone who can open the page leaves a wish: for a

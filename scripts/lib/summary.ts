@@ -1,4 +1,4 @@
-// The Dashboard's 「To do」 tab (user, 2026-12-07): per product and platform, a summary of what is to be done
+// The Dashboard's 「To do」 (user, 2026-12-07; its first tab then, a section of its own since 2026-12-29): per product and platform, a summary of what is to be done
 // next for the agentic versions still under way and for the AT side, written by an agent (Claude or Codex), with
 // comments from anyone who can open the pages.
 //
@@ -97,7 +97,7 @@ export function personName(login: string): string {
   const first = login.split(/[_.\s]/)[0] ?? '';
   return text(named, 30) || (first ? first[0].toUpperCase() + first.slice(1).toLowerCase() : '');
 }
-/** One spelling per person (user, 2026-12-29: the To do tab lists a person's steps across products, and one person
+/** One spelling per person (user, 2026-12-29: To do lists a person's steps across products, and one person
  *  was 「Ethan」 on some tables and 「Ethan Hsu」 on another): library/people.json › aliases gives the name the team
  *  uses for another spelling, whatever its case; a name it does not list stays as written. */
 export function teamName(name: unknown): string {
@@ -477,7 +477,7 @@ export function dueSummaries(products: any[] = listBoards()) {
   })).filter(x => x.why.length);
 }
 
-// ---- the overview across products (user, 2026-12-29: the last phase of the global To do tab). Two or three sentences
+// ---- the overview across products (user, 2026-12-29: the last phase of the global To do). Two or three sentences
 // over every product and platform, written by an agent from the summaries as saved: it sums up what they say, so it
 // is written after them and never from the library's facts. Kept in library/summary.json (committed). Out of date
 // when a summary it was written from has been saved again since, or one was added or dropped; a summary whose own

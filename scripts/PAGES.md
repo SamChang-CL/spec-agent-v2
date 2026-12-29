@@ -49,8 +49,9 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   Where remaining cases can be identified, group them by test area in `analysis.remainingAreas`, appending
   the matching amounts to each run's `activity.parts` in the same order. These groups must reconcile to
   the whole run. Otherwise explain the unassigned balance in `analysis.otherWork`.
-- **「To do」, the Dashboard's first tab (user, 2026-12-07).** Left of Agentic runs, and where a first visit
-  lands: per product and platform, the tasks to plan or do now. **Named 「To do / 待辦事項」 (user, 2026-12-08)**,
+- **「To do」 (user, 2026-12-07; the Dashboard's first tab until 2026-12-29, a section of its own since: see
+  「To do」 is a section of its own, below).** Where a first visit lands: per product and platform, the tasks to
+  plan or do now. **Named 「To do / 待辦事項」 (user, 2026-12-08)**,
   formerly 「What's next / 下一步」; section headings 「Agentic runs: to do」「Regression (AT): to do」; internal names
   (`whats-next` skill, `summary.ts`, tab id `next`) unchanged. **Do now / Plan (user, 2026-12-08):** each card's steps
   come in two groups, 「Do now / 現在執行」 in the agent's order, then 「Plan / 排入計畫」 sorted by the date each must be
@@ -125,8 +126,8 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
 - **「To do」 is one concise page of every product and platform (user, 2026-12-29:** "make it a global thing and no
   longer a per product/platform combination thing", then, on seeing every full list stacked on one page: "making a
   page that includes all products and platforms together, so they're all on one page and is more concise and only
-  include key points for each combination"**).** Where the tab is not kept to one product on one platform it shows a
-  **compact card per product and platform**, in the menus' order, in as many equal columns as fit (two on a desktop,
+  include key points for each combination"**).** To do opens on a
+  **compact card per product and platform**, in the first menu's order, in as many equal columns as fit (two on a desktop,
   one on a phone). A card holds the key points and nothing else: its name (「PowerDirector Android」), when the
   summary was written and 「Up to date」 or 「Figures changed since」; the headline the summary opens with, at reading
   size; then per version the Version menu shows (the next GM by default) a hairline, the version, 「Next GM」, the GM
@@ -138,18 +139,14 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   one click away:** a card's name or that link opens the product's and platform's full list, which is the tab as it
   was before 2026-12-29 (the line on top, 「Agentic runs: to do」 with its version cards, 「Regression (AT): to do」,
   「Comments」); its top line opens with 「All products and platforms」, which leads back, and each move has its own
-  history entry so Back returns. **The menus filter (this tab only):** 「All products」 and 「All platforms」 come
-  first and are where a visit lands; one product shows its platforms' cards, one platform every product's, and one
-  product on one platform its full list. A platform nothing listed has a table on is dimmed; a platform the product
-  chosen has no table on gives way to all of that product's platforms. The other tabs stay on one product and
-  platform: a product or platform chosen on To do moves them too, 「All」 does not, and a link on a full list to
-  Agentic runs or Regression (AT) opens that tab on the list's own product and platform. **Address:**
-  `?prod=all&plat=all&tab=next`; an address that names To do with a product and platform opens that full list, so
-  links from before 2026-12-29 keep working; one that names no tab (a table page's 「All features」) leaves the filter
-  as it is. **The name goes home:** 「Spec Agent v2」 in the top bar opens this page for every product and platform
+  history entry so Back returns. **No product or platform filter (the same day, when To do became a section of
+  its own, below):** the page lists every product and platform, and one's full list is opened from its card; the
+  「All products」 and 「All platforms」 choices the two menus had on this tab for a few hours are gone. A link on a
+  full list to Agentic runs or Regression (AT) opens that tab of the list's own product and platform. **The name
+  goes home:** 「Spec Agent v2」 in the top bar opens this page for every product and platform
   and for everyone. **Version menu:** each card goes by its own roadmap, so 「Next GM」 is each one's own next GM, a
-  longer choice is offered when it adds a version to at least one card, and the choice is remembered per filter
-  (`all/all/next`, `pdr/all/next`, and `pdr/android/next` as before). **Each card is still its own (user,
+  longer choice is offered when it adds a version to at least one card, and the choice is remembered apart for the
+  page of every product and platform (`all/all/next`) and for each full list (`pdr/android/next`, as before). **Each card is still its own (user,
   2026-12-07):** the summary is written, saved, asked for, commented on and marked per product and platform as
   before; `lib/summary.ts`, `summary.ts` and the draft did not change for this. The headline is the one text a card
   shows, so the skill keeps it short (`TODO`, `renderNext`, `briefHtml`, `pairHtml` in `scripts/boards-page.tpl`;
@@ -182,8 +179,8 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
 - **「To do」: the overview across products (user, 2026-12-29, the last phase of the global tab).** On top of the page
   of every product and platform, over the cards, 「Across products / 跨產品總覽」: a label line with who wrote it and when and 「Up to date」
   or, in apricot, 「Summaries rewritten since」 (its hover names which), then two or three sentences at the size of a
-  section's headline. Shown only where the tab lists every product and platform for everyone: a product, platform or
-  person chosen leaves it out, since it speaks of all of them; with none saved nothing is shown. **Made of the
+  section's headline. Shown only on the page of every product and platform, for everyone: a full list, or a
+  person chosen, leaves it out, since it speaks of all of them; with none saved nothing is shown. **Made of the
   summaries, not of the facts:** an agent writes it after them from `node scripts/summary.ts all facts` (each saved
   summary's headlines and, per version under way today, the steps that block its GM with who has each) and saves it
   with `all save <draft.json> --by`, which takes a draft only when its `written_from` is the fingerprint of the
@@ -195,6 +192,30 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   stay with each product and platform. It reaches the page with the Dashboard's data (`overview`; `overviewView`
   in `lib/summary.ts`), so it shows without a reload like a saved summary (`renderNext` in
   `scripts/boards-page.tpl`, `whats-next/SKILL.md` › *The overview across products*).
+- **「To do」 is a section of its own, like GAI (user, 2026-12-29:** "would it be better to just remove todo tab from
+  all the combinations and make it its own thing like the GAI one?", then 「Yes, build it」**).** 「To do / 待辦事項」
+  is the **first choice of the top bar's first menu**, before the products (GAI is the last); the menu is labelled
+  「Section or product」. While it is chosen the platform menu and the tab row are gone, as on GAI; the toolbar holds
+  the Version menu and 「Whose steps」, with no search box, sort or legend. It opens on the page of every product and
+  platform (the compact cards, above). **A full list says whose it is:** opened from a card, it starts with a line
+  of its own, 「All products and platforms」 (the way back), a slash and the product and platform in larger type
+  (「PowerDirector Android」), since the top bar names only the section; the page's main region is named 「To do」 or
+  「To do: PowerDirector Android」 for a screen reader. A full list is shown only for a product and platform that has
+  a summary; any other address gives the page of every one. **A product's tab row has five tabs** (Agentic runs,
+  Regression (AT), Crashes & known bugs, CS issues, Wishlist) and no To do tab; a product opens on Agentic runs
+  unless the browser remembers another of its tabs. **「To do」 at the end of the tab row** is a link, not a tab: it
+  opens that product's and platform's full list in the To do section, with its own history entry so Back returns to
+  the tab left; it is shown only where that product and platform has a summary, and the whole end of the row takes
+  the tap. **Address:** `?prod=todo`, with `of=<product>&plat=<platform>` while a full list is open, `ver=` and
+  `who=<name>`. An address written while To do was a tab keeps working: `?prod=pdr&plat=android&tab=next` opens that
+  full list, `?prod=all&plat=all&tab=next` or `?tab=next` the page of every one (a product named with no platform,
+  too: there is no product filter any more). A link that names a product's tab and no product (the AT pages' way
+  back, `/?tab=at`) is never read as To do. **Where a visit lands:** with no address, on To do when the browser has
+  nothing kept or was last on To do (kept as tab `next`, as before), else on the product tab it was last on.
+  **The name goes home** to this section's page of every product and platform, for everyone, from anywhere, GAI
+  included. Decided by the agent and open to change: the link's place and its one-word label, the larger name on a
+  full list, and that choosing To do in the menu always opens the page of every one (`TODO_SEC`, `inTodo`, `TODO`,
+  `fromUrl`, `toUrl`, `render`, `renderNext`, `pairHtml` in `scripts/boards-page.tpl`; `scripts/test/pages.test.ts`).
 - **「Crashes & known bugs」, the Dashboard's last tab (user, 2026-12-10).** Right of Regression (AT) (tab id `live`),
   for the product and platform chosen; no toolbar or legend of the Dashboard's own. **Crash rate first** (the figure
   that matters most from iDelphiva): iDelphiva is an MCP connector of an agent's session, so the server cannot read

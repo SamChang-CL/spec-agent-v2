@@ -16,7 +16,7 @@
 //                                                            check the overview's draft and publish it (library/summary.json)
 //   node scripts/summary.ts all show                         the overview as saved
 //
-// How to write one: the whats-next skill (.claude/skills/whats-next/SKILL.md), run at the end of every completed run. The page (pages.ts, first tab of the Dashboard)
+// How to write one: the whats-next skill (.claude/skills/whats-next/SKILL.md), run at the end of every completed run. The page (pages.ts, the Dashboard's To do section)
 // shows the saved summary beside the live figures and says so when the facts have moved on (lib/summary.ts).
 import { readFileSync } from 'node:fs';
 import { PLATFORMS } from './lib/library.ts';

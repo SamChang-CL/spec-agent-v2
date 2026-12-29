@@ -63,18 +63,21 @@
    State    the view (product, platform, tab, version, sort, search) is in the address, so a link opens the same view;
             the browser also remembers it for the next visit without one.
    Quiet    the AT menu (Waiting · Mark as AT · Not AT-capable) is borderless until the pointer or focus is on its line.
-   Default  a visit without a view in its address opens To do on every product and platform (user, 2026-12-29), and
-            the other tabs on PowerDirector · Android (user, 2026-11-27); a link's view wins.
-   Next tab 「To do」, the first tab (user, 2026-12-07): an agent's summary of what is to be done next for the
+   Default  a visit without a view in its address opens the To do section on every product and platform (user,
+            2026-12-29), or the product tab this browser was last on, on PowerDirector · Android (user, 2026-11-27);
+            a link's view wins.
+   To do    a section of its own (user, 2026-12-29: 「remove todo tab from all the combinations and make it its own
+            thing like the GAI one」): the first choice of the first menu, with no platform menu and no tab row; a
+            product's tab row ends with a 「To do」 link to that product's and platform's full list. The first tab
+            from 2026-12-07 until then: an agent's summary of what is to be done next for the
             agentic versions under way and for the AT side, with today's figures on each card, a mark when the figures
             moved on since it was written, 「Ask for an update」 and the readers' comments (lib/summary.ts,
             scripts/summary.ts). Every card folds to its heading and figures, one by one or all at once. No toolbar or legend there: it is read, not searched.
             Global (user, 2026-12-29: one page of every product and platform, concise, the key points of each):
             a compact card per product and platform, side by side (its headline, per version shown the GM date,
             how many steps block the GM and who has them, the figures that are not zero, one line for AT). A
-            card's name opens that one's full list, which shows as before and leads back; the product and
-            platform menus do the same (「All products」 and 「All platforms」 first, prod=all&plat=all). On top,
-            with no filter: 「Across products」, two or three sentences an agent wrote from the summaries
+            card's name opens that one's full list, which shows as before, says whose it is and leads back
+            (?prod=todo, with of= and plat= for a full list). On top, for everyone: 「Across products」, two or three sentences an agent wrote from the summaries
             (library/summary.json; scripts/summary.ts all …). Under the cards, folded: 「Blocks a GM: handle
             first」, every step marked as blocking its GM, the nearest GM first. A menu beside Version keeps the
             page to one person's steps (who=<name>). Each card is that product's and platform's own.
@@ -120,6 +123,9 @@ a, button, select, input, label { touch-action: manipulation }
 .cb-tabs .cb-lang button[aria-pressed="true"] { background: var(--sel); color: var(--ink) }
 .nav2 { margin-inline: calc(-1 * var(--gutter)); padding-inline: calc(var(--gutter) - 12px); background: var(--panel); border-bottom: 1px solid var(--line) }
 .tabs { display: flex; gap: 4px; overflow-x: auto }
+/* the way from one product's and platform's tabs to its To do list (2026-12-29): a link at the row's end, never a tab */
+.nav2 { display: flex; align-items: center; gap: 12px } .nav2 .tabs { flex: 1 1 auto; min-width: 0 } .nav2 .tdl { flex: none; align-self: stretch; position: relative; display: inline-flex; align-items: center; margin-block: 8px; padding-inline: 12px; border-left: 1px solid var(--line); font-size: var(--fs-sm); white-space: nowrap }
+.nav2 .tdl a::after { content: ""; position: absolute; inset: 0 } /* the whole end of the row takes the tap, as a tab does */
 .tabs button { flex: none; padding: 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); cursor: pointer; outline-offset: -2px }
 .tabs button:hover { color: var(--ink) }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent) }
@@ -240,12 +246,14 @@ h2 .fold:hover, h3 .fold:hover { background: var(--hover) }
 /* 「Moved to … · Undo」 after the AT state of a table changes */
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 8px 8px 8px 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); color: var(--ink); font-size: var(--fs-sm); z-index: 5 }
 #toast[hidden] { display: none }
-/* 「To do」 (user, 2026-12-07): the first tab. Per product and platform, what an agent wrote is to be done next
+/* 「To do」 (user, 2026-12-07): the first tab then, a section of its own since 2026-12-29. Per product and platform, what an agent wrote is to be done next
    (lib/summary.ts): one card per version under way, one for the AT side, then the readers' comments. The figures on
    each card are today's, read by the server; the sentences are the agent's, dated, and marked when the figures have
    moved on since. Steps are a numbered list: what to do (600), why (muted), who it waits on, and the page to open. */
 .sumtop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 24px 0 0; color: var(--muted); font-size: var(--fs-sm); --warn: var(--amber) }
 .sumtop .ghost { margin-left: auto }
+/* a full list says whose it is (2026-12-29): the way back to the page of every product and platform, then its name */
+.pcrumb { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 24px 0 0; color: var(--muted); font-size: var(--fs-sm) } .pcrumb b { color: var(--ink); font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.01em } .pcrumb .sl { color: var(--slash) } .pcrumb + .sumtop { margin-top: 8px }
 .sumtop details { flex: 1 1 100% } .sumtop summary { cursor: pointer; width: fit-content; color: var(--amber); font-weight: 500; min-height: 24px }
 .sumtop details ul { margin: 8px 0 0; padding: 12px 16px 12px 32px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); color: var(--ink); max-height: 240px; overflow: auto }
 .lede { margin: 0 0 16px; max-width: 76ch; font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.02em; line-height: 1.4; text-wrap: pretty }
@@ -608,8 +616,8 @@ footer { color: var(--muted); font-size: var(--fs-sm); margin-top: 24px }
 </style>
 </head>
 <body>
-<nav class="cb-tabs" aria-label="Spec Agent v2"><a class="cb-brand" id="brand" href="/?tab=next"><b>Spec Agent v2</b></a><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="prods"></select></span><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="plats"></select></span><button type="button" class="cb-upd" id="signin" hidden data-en="Signed out · Sign in again" data-zh="已登出 · 重新登入">Signed out · Sign in again</button><span class="cb-note">__NOTE__</span><a class="cb-set" href="/settings/" data-en="Settings" data-zh="設定">Settings</a><span class="cb-lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="zh">中文</button></span></nav>
-<div class="nav2"><div class="tabs" id="tabs" role="tablist"></div></div>
+<nav class="cb-tabs" aria-label="Spec Agent v2"><a class="cb-brand" id="brand" href="/?prod=todo"><b>Spec Agent v2</b></a><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="prods"></select></span><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="plats"></select></span><button type="button" class="cb-upd" id="signin" hidden data-en="Signed out · Sign in again" data-zh="已登出 · 重新登入">Signed out · Sign in again</button><span class="cb-note">__NOTE__</span><a class="cb-set" href="/settings/" data-en="Settings" data-zh="設定">Settings</a><span class="cb-lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="zh">中文</button></span></nav>
+<div class="nav2"><div class="tabs" id="tabs" role="tablist"></div><span class="tdl" id="todolink" hidden></span></div>
 <h1 id="t"></h1>
 <div class="bar"><input id="q" type="search" autocomplete="off"><select id="fver"></select><select id="fwho" hidden></select><select id="sort"></select></div>
 <div class="legend"><div class="cb-meta"><span id="cnt" class="cnt" role="status" aria-live="polite"></span><span id="rm"></span><span id="rmread"></span></div><span id="lg" class="lgk"></span></div>
@@ -916,25 +924,31 @@ const dashRead = raw => { let o = null; try { o = JSON.parse(raw || '{}'); } cat
 let DASH_OWN = null;
 const dashMem = () => { if (DASH_OWN) return DASH_OWN; try { return dashRead(localStorage.getItem('spec-agent-v2-dash')); } catch (e) { return dashRead(''); } };
 const dashSave = m => { try { localStorage.setItem('spec-agent-v2-dash', JSON.stringify(m)); DASH_OWN = null; } catch (e) { DASH_OWN = m; } };
-let VIEW = { tab: dashMem().tab || 'next', ver: '' };
-VIEW.prod = 'pdr'; VIEW.plat = 'android';
-// 「To do」 is global (user, 2026-12-29): it lists every product and platform, and the two menus of the top bar filter
-// it there. TODO is that filter ('' = all, where a visit lands). The other tabs stay on one product and platform,
-// VIEW.prod / VIEW.plat; a product or platform chosen on To do moves them too, so the next tab opens on it.
-// `who` (same day): whose steps it lists, a name as the summaries give it; '' = everyone's.
+// 「To do」 is a section of its own (user, 2026-12-29: 「remove todo tab from all the combinations and make it its own
+// thing like the GAI one」): the first choice of the first menu, on the products' layer, with no platform menu and no
+// tab row. VIEW.prod is then TODO_SEC, and TODO says what the section shows: `prod` and `plat` name the one product
+// and platform whose full list is open ('' and '': the page of every one, where a visit lands), `who` whose steps
+// are listed, a name as the summaries give it ('' = everyone's). A product's tabs are the other five; VIEW.tab holds
+// the one they open on. The browser's memory keeps 'next' as the tab while To do is the section shown, as it did
+// when To do was a tab, so a visit with no address opens where the last one left.
+const TODO_SEC = 'todo', TABS = ['runs', 'at', 'live', 'rel', 'wish'];
 const TODO = { prod: '', plat: '', who: '' };
+const inTodo = () => VIEW.prod === TODO_SEC;
+let VIEW = { tab: TABS.includes(dashMem().tab) ? dashMem().tab : 'runs', ver: '' };
+VIEW.prod = TABS.includes(dashMem().tab) ? 'pdr' : TODO_SEC; VIEW.plat = 'android';
 // VER_OF: the product/platform/tab VIEW.ver is the choice of ('' = not read yet). render() calls landVer() once the
 // product and platform are settled: arriving on another one (a menu, a tab, a link with no ver=) shows what this
 // browser remembers for it, else the default. setVer() is a choice made for the view shown (the menu, a link's ver=).
 // keep() saves the tab only; keepVer() saves the version, and only where the reader chose one (the Version menu, a
 // link on the page that names a version): never a ver= merely opened or gone back to, nor what render() corrected.
 let VER_OF = '';
-// (To do's choice belongs to its filter: 「all/all/next」 for every product, 「pdr/android/next」 for one alone, as before)
-const verKeyOf = () => VIEW.tab === 'next' ? `${TODO.prod || 'all'}/${TODO.plat || 'all'}/next` : `${VIEW.prod}/${VIEW.plat}/${VIEW.tab}`;
+// (To do's choice belongs to what it shows: 「all/all/next」 on the page of every product, 「pdr/android/next」 on one's
+// full list, the keys it had as a tab)
+const verKeyOf = () => inTodo() ? `${TODO.prod || 'all'}/${TODO.plat || 'all'}/next` : `${VIEW.prod}/${VIEW.plat}/${VIEW.tab}`;
 const setVer = v => { VIEW.ver = v; VER_OF = verKeyOf(); };
 const landVer = () => { const k = verKeyOf(); if (k !== VER_OF) { VIEW.ver = dashMem().vers[k] ?? ''; VER_OF = k; } };
-const keep = () => { const m = dashMem(); m.tab = VIEW.tab; dashSave(m); };
-const keepVer = () => { const m = dashMem(); m.tab = VIEW.tab; if (VIEW.ver) m.vers[VER_OF] = VIEW.ver; else delete m.vers[VER_OF]; dashSave(m); };
+const keep = () => { const m = dashMem(); m.tab = inTodo() ? 'next' : VIEW.tab; dashSave(m); };
+const keepVer = () => { const m = dashMem(); m.tab = inTodo() ? 'next' : VIEW.tab; if (VIEW.ver) m.vers[VER_OF] = VIEW.ver; else delete m.vers[VER_OF]; dashSave(m); };
 // Sort (user, 2026-11-24), inside each group, remembered per browser: recent activity (a run's last result, an approval or a draft,
 // whichever is newest on either platform), what waits on a person (open questions, answers and notes, then failed
 // cases of the last run), or name.
@@ -971,25 +985,31 @@ function writeRelease(u, s) {
 }
 // The view is also in the address (?prod=pdr&plat=android&tab=runs&ver=16.9.0&sort=name&q=…), so a link opens the same
 // view; a link's view wins over what this browser remembers, and is remembered only once the reader changes something.
+// To do's address is ?prod=todo, with of= and plat= while one product's and platform's full list is open, ver= and
+// who=. An address written while To do was a tab (?prod=pdr&plat=android&tab=next, 「all」 for every product or
+// platform) opens the same view: the full list when it names both, else the page of every one.
 const fromUrl = () => { const u = new URLSearchParams(location.search), g = k => u.get(k) ?? '';
-  if (['next', 'runs', 'at', 'live', 'rel', 'wish'].includes(g('tab'))) VIEW.tab = g('tab');
-  // To do's filter is what an address that names To do says (prod=all, or none: every product); a link to another
-  // tab, or one that names no tab (a table page's 「All features」), leaves it as it is
-  if (g('tab') === 'next') { TODO.prod = g('prod') === 'all' ? '' : g('prod'); TODO.plat = g('plat') === 'all' ? '' : g('plat'); TODO.who = g('who').trim().slice(0, 60); }
-  if (g('prod') && g('prod') !== 'all') VIEW.prod = g('prod'); if (g('plat') && g('plat') !== 'all') VIEW.plat = g('plat');
+  const prod = g('prod'), tab = g('tab'), all = v => v === 'all' ? '' : v;
+  if (TABS.includes(tab)) VIEW.tab = tab;
+  if (prod === TODO_SEC || (tab === 'next' && prod !== GAI)) { const of = all(prod === TODO_SEC ? g('of') : prod), pl = all(g('plat'));
+    VIEW.prod = TODO_SEC; TODO.prod = of && pl ? of : ''; TODO.plat = of && pl ? pl : ''; TODO.who = g('who').trim().slice(0, 60); }
+  // (a link that names a tab and no product, as the AT pages' way back does, is a product's tab: never To do)
+  else { if (prod && prod !== 'all') VIEW.prod = prod; else if (TABS.includes(tab) && inTodo()) VIEW.prod = 'pdr'; if (all(g('plat'))) VIEW.plat = g('plat'); }
   KB.week = g('kweek'); GAI_ST = g('gst');
   if (VIEW.tab === 'rel') REL_VIEWS.set(`${VIEW.prod}/${VIEW.plat}`, readRelease(u));
   CR = ['w', 'm', 'y', 'all'].includes(g('crange')) ? g('crange') : 'm';
   if (u.has('ver')) setVer(g('ver')); else VER_OF = ''; if (SORTS.some(x => x[0] === g('sort'))) SORT = g('sort'); if (g('q')) $('q').value = g('q'); };
 fromUrl();
 addEventListener('popstate', () => { VIEW.ver = ''; $('q').value = ''; fromUrl(); keep(); render(); });
-const toUrl = () => { const u = new URLSearchParams(), q = $('q').value.trim(), todo = VIEW.tab === 'next' && VIEW.prod !== GAI;
-  // (GAI's address is ?prod=gai with its search and status: it has no platform, tab, version or sort)
-  for (const [k, v] of VIEW.prod === GAI ? [['prod', GAI], ['q', q], ['gst', GAI_ST]] : [['prod', todo ? TODO.prod || 'all' : VIEW.prod], ['plat', todo ? TODO.plat || 'all' : VIEW.plat], ['tab', VIEW.tab], ['ver', VIEW.ver], ['sort', SORT], ['q', q]]) if (v || k === 'ver') u.set(k, v);
+const toUrl = () => { const u = new URLSearchParams(), q = $('q').value.trim(), sec = VIEW.prod === GAI || inTodo();
+  // (GAI's address is ?prod=gai with its search and status: it has no platform, tab, version or sort. To do's is
+  // ?prod=todo with the product and platform whose full list is open, the versions shown and whose steps)
+  for (const [k, v] of VIEW.prod === GAI ? [['prod', GAI], ['q', q], ['gst', GAI_ST]]
+    : inTodo() ? [['prod', TODO_SEC], ['of', TODO.prod], ['plat', TODO.plat], ['ver', VIEW.ver], ['who', TODO.who]]
+    : [['prod', VIEW.prod], ['plat', VIEW.plat], ['tab', VIEW.tab], ['ver', VIEW.ver], ['sort', SORT], ['q', q]]) if (v || k === 'ver') u.set(k, v);
   // the known bugs' own filters, on their tab only
-  if (VIEW.prod !== GAI && VIEW.tab === 'live') for (const [k, v] of [['kweek', KB.week], ['crange', CR === 'm' ? '' : CR]]) if (v) u.set(k, v);
-  if (VIEW.prod !== GAI && VIEW.tab === 'rel') writeRelease(u, releaseState());
-  if (todo && TODO.who) u.set('who', TODO.who);
+  if (!sec && VIEW.tab === 'live') for (const [k, v] of [['kweek', KB.week], ['crange', CR === 'm' ? '' : CR]]) if (v) u.set(k, v);
+  if (!sec && VIEW.tab === 'rel') writeRelease(u, releaseState());
   const next = `${location.pathname}?${u}`; if (next !== location.pathname + location.search) history.replaceState(null, '', next); };
 const draftAt = d => (d.match(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)/) ?? []).slice(1).reduce((a, x, i) => a + ['', '-', '-', 'T', ':', ':'][i] + x, '');
 const activity = f => f.platforms.flatMap(p => [p.last?.at, p.approved_at, ...p.drafts.map(draftAt)]).filter(Boolean).map(t => t.slice(0, 19)).sort().at(-1) ?? '';
@@ -1000,12 +1020,12 @@ const order = (a, b) => SORT === 'name' ? byName(a, b) : SORT === 'attention' ? 
 // ---- 「To do」 (user, 2026-12-07): what an agent wrote is to be done next, per product and platform (D.summaries,
 // lib/summary.ts). Global since 2026-12-29 (user: 「make it a global thing and no longer a per product/platform
 // combination thing」; the same day, on seeing every full list stacked on one page: 「all on one page … more concise
-// and only include key points for each combination」): the tab opens on one page of every product and platform that
-// has a table, a compact card each (briefHtml), and the two menus of the top bar filter it (TODO; 「All products」 and
-// 「All platforms」 first, where a visit lands). One product on one platform chosen, from the menus or by a card's
-// name, shows its full list as before (pairHtml). A card and a list are that product's and platform's own summary
-// and nothing else: its own roadmap and next GM, its own 「Ask for an update」, comments and step marks (each product
-// and platform is its own, user 2026-12-07).
+// and only include key points for each combination」; then 「remove todo tab from all the combinations and make it
+// its own thing like the GAI one」): a section of the first menu, which opens on one page of every product and
+// platform that has a table, a compact card each (briefHtml). A card's name shows that one's full list as the tab
+// had it (pairHtml; TODO.prod and TODO.plat), and the list's first line leads back. A card and a list are that
+// product's and platform's own summary and nothing else: its own roadmap and next GM, its own 「Ask for an update」,
+// comments and step marks (each product and platform is its own, user 2026-12-07).
 const WHO =() => ({ QA: tx('For QA', 'QA 處理'), Agent: tx('For the agent', 'Agent 處理'), PM: tx('For PM', 'PM 處理'), RD: tx('For RD', 'RD 處理'), Design: tx('For Design', '設計處理') });
 // beside a step's owner (user, 2026-12-16: a step names who does it): the kind of work it is
 const ROLE = () => ({ QA: 'QA', Agent: tx('with the agent', '搭配 Agent'), PM: 'PM', RD: 'RD', Design: tx('Design', '設計') });
@@ -1062,14 +1082,18 @@ let NEXT_KEY = '';
 const C_DRAFT = {};   // comment drafts, per product/platform
 $('list').addEventListener('input', e => { if (e.target.classList?.contains('ctext')) C_DRAFT[e.target.dataset.view] = e.target.value; });
 $('list').addEventListener('toggle', e => { const k = e.target.dataset?.st; if (k) ST_OPEN[e.target.open ? 'add' : 'delete'](k); }, true);
-// the products and platforms To do lists: every one with a table (D.summaries), in the menus' order, kept to the filter
+// the products and platforms To do lists: every one with a table (D.summaries), in the menu's order, or the one
+// whose full list is open
 const todoPairs = PRODS => PRODS.flatMap(([id]) => PLATS.filter(pl => D.summaries?.[id]?.[pl]).map(pl => [id, pl]))
-  .filter(([id, pl]) => (!TODO.prod || TODO.prod === id) && (!TODO.plat || TODO.plat === pl));
-function renderNext(PRODS, nTables) {
-  $('none').hidden = true;
+  .filter(([id, pl]) => !TODO.prod || (TODO.prod === id && TODO.plat === pl));
+function renderNext(PRODS) {
+  // no tab row here: not a tab panel, and the page carries the section's name for a screen reader
   const nameOf = id => PRODS.find(p => p[0] === id)?.[1] ?? id;
-  // `multi`: the filter does not name one product on one platform, so each summary gets a section with its heading
-  const multi = !(TODO.prod && TODO.plat);
+  // `multi`: the page of every product and platform, a card each; else one's full list
+  const multi = !(TODO.prod && TODO.plat), listOf = multi ? '' : `${nameOf(TODO.prod)} ${platName(TODO.plat)}`;
+  $('list').removeAttribute('aria-labelledby'); $('list').removeAttribute('role');
+  $('list').setAttribute('aria-label', multi ? tx('To do', '待辦事項') : tx(`To do: ${listOf}`, `待辦事項：${listOf}`));
+  $('none').hidden = true; document.querySelector('.legend').hidden = true; $('fver').hidden = false;
   // the versions shown (user, 2026-12-07), as on Agentic runs: by default the next GM's card only; 「Next 2 GMs」… the
   // cards of the next 2… roadmap versions (a version with no table and no draft has no card); 「All versions」 every
   // version under way. Each product and platform goes by its own roadmap: 「Next GM」 is each one's own next GM, and a
@@ -1110,10 +1134,7 @@ function renderNext(PRODS, nTables) {
     + vopt(offered.length ? 'all' : '', tx('All versions', '全部版本'));
   $('f').textContent = tx('The sentences are written by an agent (Claude or Codex) from the figures of the day it names; the figures on each card are today\'s. All times Taipei.', '文字由 Agent（Claude 或 Codex）依其註明日期的數字撰寫；每張卡片上的數字為今日數字。時間皆為台北時間。');
   toUrl();
-  if (!views.length) { NEXT_KEY = ''; $('list').innerHTML = ''; $('none').hidden = false;
-    const p = TODO.prod && nameOf(TODO.prod), pl = TODO.plat && platName(TODO.plat);
-    $('none').textContent = p && pl && nTables(TODO.prod) ? tx(`No ${p} ${pl} table yet.`, `${p} ${pl} 還沒有表格。`) : p ? tx(`No table for ${p} yet.`, `${p} 還沒有表格。`)
-      : pl ? tx(`No ${pl} table yet.`, `${pl} 還沒有表格。`) : tx('No table yet.', '還沒有表格。'); return; }
+  if (!views.length) { NEXT_KEY = ''; $('list').innerHTML = ''; $('none').hidden = false; $('none').textContent = tx('No table yet.', '還沒有表格。'); return; }
   // drawn again only when what it shows changed: a redraw would empty a comment being typed
   const key = JSON.stringify([L, TODO, VIEW.ver, D.local, D.edit, views.map(x => x.S), D.overview, myComments(), FOLD]);
   if (key === NEXT_KEY && $('list').firstChild) return;
@@ -1184,11 +1205,13 @@ function renderNext(PRODS, nTables) {
     <form class="cform"><h3>${tx('Add a comment', '新增留言')}</h3><div class="row"><label for="cby-${pid}">${tx('Your name', '你的名字')}</label><input id="cby-${pid}" class="cby" type="text" maxlength="60" autocomplete="name" value="${cbEsc(draft.by)}"></div>
     <label for="ctext-${pid}">${tx('Comment', '留言')}</label><textarea id="ctext-${pid}" class="ctext" maxlength="2000" required data-view="${cbEsc(pair)}" placeholder="${cbEsc(tx('What is wrong, missing or already done?', '哪裡不對、缺了什麼，或哪些已完成？'))}">${cbEsc(draft.text)}</textarea>
     <div class="row"><button type="submit" class="solid">${tx('Post comment', '送出留言')}</button><span class="hint">${tx('Everyone who can open this page sees it. Comments are kept on the computer that serves these pages.', '所有能開啟此頁的人都看得到。留言保存在提供此頁面的電腦上。')}</span></div></form></div></section>`;
-  // the line on top opens with the way back to the page of every product and platform (2026-12-29), then who wrote the
-  // summary and whether the figures moved on; then the three parts
+  // on top, the way back to the page of every product and platform and this one's name (2026-12-29), then the line
+  // of who wrote the summary and whether the figures moved on; then the three parts
   const cardIds = [...cards.map(v => v.version), ...(at ? ['at'] : []), 'comments'], allShut = cardIds.every(shut);
   const foldAll = `<button type="button" class="ghost" data-foldall="${allShut ? 'open' : 'shut'}" data-ids="${cbEsc(cardIds.map(fkey).join('|'))}">${allShut ? tx('Expand all', '全部展開') : tx('Collapse all', '全部收合')}</button>`;
-  return `<div data-pair="${pair}"><div class="sumtop"><span class="cb-meta"><span><a class="cb-link" href="?prod=all&plat=all&tab=next" data-all>${tx('All products and platforms', '所有產品與平台')}</a></span>${wrote}${whoFact}</span>${asked}${foldAll}${changes}</div>${agentic}${at}${comments}</div>`; };
+  // whose list this is: the top bar names the section only, so the list opens with the way back and its product and platform
+  const crumb = `<nav class="pcrumb" aria-label="${cbEsc(tx('Where this list is', '此清單的位置'))}"><a class="cb-link" href="?prod=${TODO_SEC}" data-all>${tx('All products and platforms', '所有產品與平台')}</a><span class="sl" aria-hidden="true">/</span><b aria-current="page">${cbEsc(where)}</b></nav>`;
+  return `<div data-pair="${pair}">${crumb}<div class="sumtop"><span class="cb-meta">${wrote}${whoFact}</span>${asked}${foldAll}${changes}</div>${agentic}${at}${comments}</div>`; };
   // the field being typed in keeps the focus and the caret across the redraw (each form is known by its product and platform)
   const act = document.activeElement, typing = act && $('list').contains(act) && /^(ctext|cby)-/.test(act.id) ? act.id : '', caret = typing.startsWith('ctext-') ? [act.selectionStart, act.selectionEnd] : null;
   // One product on one platform: its full list, as the tab had it before 2026-12-29.
@@ -1213,7 +1236,7 @@ function renderNext(PRODS, nTables) {
     const sum = S.summary, A = S.facts.at, where = `${nameOf(prod)} ${platName(plat)}`, atSteps = mine(sum?.at.next ?? []);
     const rows = vers.map(v => ({ v, w: written.get(v.version), steps: mine(written.get(v.version)?.next ?? []) })).filter(r => !TODO.who || r.steps.length);
     if (TODO.who && !rows.length && !atSteps.length) return '';
-    const href = `?prod=${prod}&plat=${plat}&tab=next${TODO.who ? `&who=${encodeURIComponent(TODO.who)}` : ''}`;
+    const href = `?prod=${TODO_SEC}&of=${prod}&plat=${plat}${TODO.who ? `&who=${encodeURIComponent(TODO.who)}` : ''}`;
     const vRow = ({ v, w, steps }) => { const t = v.tables, sumOf = k => t.reduce((n, x) => n + x[k], 0), cases = sumOf('cases'), ran = sumOf('ran');
       const open = t.reduce((n, x) => n + x.bugs.open + x.design_bugs.open + x.mui_bugs.open, 0), name = v.version === 'none' ? tx('Not tested yet', '尚未測試') : v.version, left = v.gm ? daysUntil(v.gm) : null;
       // who has the steps that block the GM: a name and how many, the one with the most first
@@ -1243,7 +1266,7 @@ function renderNext(PRODS, nTables) {
     .sort((a, b) => (a.v.gm || '9999').localeCompare(b.v.gm || '9999') || a.i - b.i || verKey(a.v.version).localeCompare(verKey(b.v.version)));
   const nGm = groups.reduce((n, g) => n + g.steps.length, 0), dshut = FOLD['next/gm-steps'] ?? !TODO.who, steps = n => tx(`${n} ${n === 1 ? 'step' : 'steps'}`, `${n} 項`);
   const rows = groups.map(({ x, v, steps: l }) => { const name = v.version === 'none' ? tx('Not tested yet', '尚未測試') : v.version, left = v.gm ? daysUntil(v.gm) : null;
-    return `<div class="sg" data-pair="${x.prod}/${x.plat}"><div class="dgh"><h3><a class="cb-link" href="?prod=${x.prod}&plat=${x.plat}&tab=next&ver=all" data-jump="${cbEsc(v.version)}">${cbEsc(`${nameOf(x.prod)} ${platName(x.plat)} ${name}`)}</a></h3><span class="meta cb-meta">${v.gm ? `<span>GM <b>${cbEsc(v.gm)}</b></span>` : `<span>${tx('No GM date yet', '尚無 GM 日期')}</span>`}${left != null && left >= 0 ? `<span>${left === 0 ? tx('today', '今天') : tx(`in ${left} ${left === 1 ? 'day' : 'days'}`, `還有 ${left} 天`)}</span>` : ''}<span>${steps(l.length)}</span></span></div>${stepList(l, x.plat)}</div>`; }).join('');
+    return `<div class="sg" data-pair="${x.prod}/${x.plat}"><div class="dgh"><h3><a class="cb-link" href="?prod=${TODO_SEC}&of=${x.prod}&plat=${x.plat}&ver=all" data-jump="${cbEsc(v.version)}">${cbEsc(`${nameOf(x.prod)} ${platName(x.plat)} ${name}`)}</a></h3><span class="meta cb-meta">${v.gm ? `<span>GM <b>${cbEsc(v.gm)}</b></span>` : `<span>${tx('No GM date yet', '尚無 GM 日期')}</span>`}${left != null && left >= 0 ? `<span>${left === 0 ? tx('today', '今天') : tx(`in ${left} ${left === 1 ? 'day' : 'days'}`, `還有 ${left} 天`)}</span>` : ''}<span>${steps(l.length)}</span></span></div>${stepList(l, x.plat)}</div>`; }).join('');
   const digest = `<section class="digest${dshut ? ' folded' : ''}" id="digest" aria-label="${cbEsc(tx('Blocks a GM', '會擋 GM'))}"><div class="sec"><h2><button type="button" class="fold" data-fold="next/gm-steps" aria-expanded="${!dshut}" aria-controls="c-digest">${CHEV}${tx('Blocks a GM: handle first', '會擋 GM：優先處理')}</button></h2><span class="meta cb-meta"><span>${steps(nGm)}</span><span>${tx(`${groups.length} ${groups.length === 1 ? 'version' : 'versions'}`, `${groups.length} 個版本`)}</span><span>${tx('nearest GM first', '依 GM 日期排序')}</span></span></div><div class="card vcard" id="c-digest"${dshut ? ' hidden' : ''}>${rows || `<p class="none" style="margin:0">${TODO.who ? tx(`Nothing of ${who}'s blocks a GM on the versions shown.`, `顯示的版本中，${who} 沒有會擋 GM 的待辦。`) : tx('Nothing is blocking a GM on the versions shown.', '顯示的版本中沒有會擋 GM 的事項。')}</p>`}</div></section>`;
   $('list').innerHTML = over + (TODO.who ? `<div class="sumtop"><span class="cb-meta">${whoFact}</span></div>` : '')
     + (cards.length ? `<div class="briefs cb-grid">${cards.join('')}</div>` : `<div class="card vcard brief"><p class="none" style="margin:0">${tx(`No step for ${who} on the versions shown. Choose 「All versions」, or 「Everyone's steps」, in the menus above.`, `顯示的版本中沒有 ${who} 的待辦。請在上方選單選擇「全部版本」或「所有人的待辦」。`)}</p></div>`)
@@ -1270,7 +1293,7 @@ $('list').addEventListener('submit', async e => {
 $('list').addEventListener('click', async e => {
   const go = e.target.closest('[data-go]');
   // its own history entry (the view otherwise replaces the address in place), so Back returns to the summary
-  // (and on the product and platform of the summary the link sits in, whatever the other tabs were on)
+  // (and on the product and platform of the summary the link sits in: the link leaves the To do section for that one's tab)
   if (go) { e.preventDefault(); history.pushState(null, '', location.href); const at = pairOf(go); if (at.platform) { VIEW.prod = at.product; VIEW.plat = at.platform; } VIEW.tab = go.dataset.go; if (go.dataset.ver != null) { setVer(go.dataset.ver); keepVer(); } else keep(); render(); scrollTo(0, 0); $(`tab-${VIEW.tab}`)?.focus(); return; }
   // From the page of every product and platform to one's full list and back (2026-12-29), each with its own history
   // entry so Back returns; a link opened in a new tab goes by its address. A card's name or 「See all … steps」 opens
@@ -1279,7 +1302,7 @@ $('list').addEventListener('click', async e => {
   const open = e.target.closest('[data-open], [data-jump], [data-all]');
   if (open) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); history.pushState(null, '', location.href);
     if (open.dataset.all != null) { TODO.prod = ''; TODO.plat = ''; render(); scrollTo(0, 0); return; }
-    const at = pairOf(open), ver = open.dataset.jump; TODO.prod = VIEW.prod = at.product; TODO.plat = VIEW.plat = at.platform;
+    const at = pairOf(open), ver = open.dataset.jump; TODO.prod = at.product; TODO.plat = VIEW.plat = at.platform;
     if (ver == null) { render(); scrollTo(0, 0); return; }
     setVer('all'); FOLD[`next/${at.pair}/${ver}`] = false; try { localStorage.setItem('spec-agent-v2-fold', JSON.stringify(FOLD)); } catch (x) {}
     render(); const card = $(`c-${at.product}-${at.platform}-${ver}`); if (card) { card.scrollIntoView({ block: 'start' }); card.querySelector('.fold')?.focus({ preventScroll: true }); } return; }
@@ -2291,23 +2314,24 @@ function render() {
   $('t').textContent = tx('Dashboard', '總覽');
   // the product first, then the platform (user, 2026-11-26): the catalog's products in its order, whether or not they
   // have a table yet; a product the library holds beyond the catalog follows them
-  const PRODS = [...CATALOG, ...D.products.filter(p => !CATALOG.some(c => c[0] === p.id)).map(p => [p.id, p.name]), [GAI, 'GAI']];
+  const PRODS = [...CATALOG, ...D.products.filter(p => !CATALOG.some(c => c[0] === p.id)).map(p => [p.id, p.name])];
+  // The first menu holds the sections on the products' layer: To do first (user, 2026-12-29: where a visit lands),
+  // then the products, then GAI. To do and GAI have no platform and no tabs: the platform menu and the tab row go.
+  const SECS = [[TODO_SEC, tx('To do', '待辦事項')], ...PRODS, [GAI, 'GAI']];
   const nProd = id => tables.filter(x => x.f.product === id).length;
-  if (!PRODS.some(p => p[0] === VIEW.prod)) VIEW.prod = [...PRODS].sort((a, b) => nProd(b[0]) - nProd(a[0]))[0][0];
-  const prodName = PRODS.find(p => p[0] === VIEW.prod)[1], mine = tables.filter(x => x.f.product === VIEW.prod);
-  $('prods').setAttribute('aria-label', tx('Product', '產品')); $('plats').setAttribute('aria-label', tx('Platform', '平台'));
-  // On To do (user, 2026-12-29) the two menus filter the list of every product and platform: 「All products」 and 「All
-  // platforms」 come first. A filter that names what the catalog does not hold is dropped, and a platform the product
-  // chosen has no table on gives way to all of that product's platforms.
-  const gai = VIEW.prod === GAI, todo = VIEW.tab === 'next' && !gai, sumOn = (id, pl) => !!D.summaries?.[id]?.[pl];
-  if (TODO.prod && (TODO.prod === GAI || !PRODS.some(p => p[0] === TODO.prod))) TODO.prod = '';
-  if (TODO.plat && (!PLATS.includes(TODO.plat) || (TODO.prod && !sumOn(TODO.prod, TODO.plat) && PLATS.some(pl => sumOn(TODO.prod, pl))))) TODO.plat = '';
-  $('prods').innerHTML = (todo ? `<option value="*"${TODO.prod ? '' : ' selected'}>${tx('All products', '全部產品')}</option>` : '')
-    + PRODS.map(([id, name]) => `<option value="${id}"${(todo ? TODO.prod : VIEW.prod) === id ? ' selected' : ''}>${cbEsc(name)}</option>`).join('');
-  // GAI has no platform and no tabs: the platform menu and the tab row go, and the page is its list of engines
-  $('plats').closest('.crumb').hidden = gai; document.querySelector('.nav2').hidden = gai;
-  if (gai) { NEXT_KEY = ''; LIVE_KEY = ''; QUAL_KEY = ''; WISH_KEY = ''; $('fwho').hidden = true; renderGai(); return; }
+  if (!SECS.some(p => p[0] === VIEW.prod)) VIEW.prod = [...PRODS].sort((a, b) => nProd(b[0]) - nProd(a[0]))[0][0];
+  if (!TABS.includes(VIEW.tab)) VIEW.tab = 'runs';
+  const prodName = SECS.find(p => p[0] === VIEW.prod)[1], mine = tables.filter(x => x.f.product === VIEW.prod);
+  $('prods').setAttribute('aria-label', tx('Section or product', '區塊或產品')); $('plats').setAttribute('aria-label', tx('Platform', '平台'));
+  $('prods').innerHTML = SECS.map(([id, name]) => `<option value="${id}"${VIEW.prod === id ? ' selected' : ''}>${cbEsc(name)}</option>`).join('');
+  const gai = VIEW.prod === GAI, todo = inTodo();
+  $('plats').closest('.crumb').hidden = gai || todo; document.querySelector('.nav2').hidden = gai || todo;
+  $('list').removeAttribute('aria-label'); $('fwho').hidden = true;   // To do's own: renderNext sets them
+  if (gai) { NEXT_KEY = ''; LIVE_KEY = ''; QUAL_KEY = ''; WISH_KEY = ''; renderGai(); return; }
   $('fver').hidden = false;   // GAI's own bar is the search box alone
+  // To do: the full list of one product and platform only where that one has a summary, else the page of every one
+  if (todo) { if (!(TODO.prod && TODO.plat && D.summaries?.[TODO.prod]?.[TODO.plat])) TODO.prod = TODO.plat = '';
+    LIVE_KEY = ''; QUAL_KEY = ''; WISH_KEY = ''; landVer(); renderNext(PRODS); return; }
   // the platform: the one chosen while this product has tables on it, else the one with the most; one without a table
   // cannot be chosen
   const nPlat = pl => mine.filter(x => x.p.platform === pl).length;
@@ -2316,22 +2340,25 @@ function render() {
   const csPl = VIEW.tab === 'rel' ? D.cs?.[VIEW.prod] ?? [] : [], okPlat = pl => nPlat(pl) > 0 || csPl.includes(pl);
   if (!okPlat(VIEW.plat)) VIEW.plat = mine.length ? [...PLATS].sort((a, b) => nPlat(b) - nPlat(a))[0] : csPl[0] ?? '';
   landVer();
-  const todoPlat = pl => PRODS.some(([id]) => (!TODO.prod || TODO.prod === id) && sumOn(id, pl));
-  $('plats').innerHTML = todo ? `<option value="*"${TODO.plat ? '' : ' selected'}>${tx('All platforms', '全部平台')}</option>` + PLATS.map(pl => `<option value="${pl}"${TODO.plat === pl ? ' selected' : ''}${todoPlat(pl) ? '' : ' disabled'}>${platName(pl)}</option>`).join('')
-    : (VIEW.plat ? '' : `<option value="" selected disabled hidden>${tx('No platform yet', '尚無平台')}</option>`) + PLATS.map(pl => `<option value="${pl}"${VIEW.plat === pl ? ' selected' : ''}${okPlat(pl) ? '' : ' disabled'}>${platName(pl)}</option>`).join('');
+  $('plats').innerHTML = (VIEW.plat ? '' : `<option value="" selected disabled hidden>${tx('No platform yet', '尚無平台')}</option>`) + PLATS.map(pl => `<option value="${pl}"${VIEW.plat === pl ? ' selected' : ''}${okPlat(pl) ? '' : ' disabled'}>${platName(pl)}</option>`).join('');
   const platted = mine.filter(x => x.p.platform === VIEW.plat), nAt = platted.filter(isAt).length;
-  $('tabs').innerHTML = [['next', tx('To do', '待辦事項'), 0, tx('Tasks to plan or do now for the versions under way and for AT, summarised by an agent', '進行中版本與 AT 現在該規劃或執行的工作，由 Agent 摘要')], ['runs', tx('Agentic runs', 'Agent 執行'), platted.length - nAt, tx('Tables tested by the agent, waiting for their conversion to AT', '由 Agent 測試、待轉成 AT 的表格')], ['at', tx('Regression (AT)', '回歸測試（AT）'), nAt, tx('Tables converted to automated tests', '已轉成自動化測試的表格')], ['live', tx('Crashes & known bugs', '當機與已知問題'), 0, tx('Crash rates from iDelphiva and the open eBugs of this product in eCL', '來自 iDelphiva 的當機率，以及此產品在 eCL 的未結 eBug')], ['rel', tx('CS issues', '客服問題'), 0, tx('Compare customer service eBugs by release and explore weekly issues with no reported version', '依版本比較客服 eBug，並查看週報中未指明版本的問題')], ['wish', tx('Wishlist', '願望清單'), 0, tx('Wishes for this product\'s features, from anyone who can open the page', '任何能開啟此頁的人，為此產品的功能許下的願望')]]
+  $('tabs').innerHTML = [['runs', tx('Agentic runs', 'Agent 執行'), platted.length - nAt, tx('Tables tested by the agent, waiting for their conversion to AT', '由 Agent 測試、待轉成 AT 的表格')], ['at', tx('Regression (AT)', '回歸測試（AT）'), nAt, tx('Tables converted to automated tests', '已轉成自動化測試的表格')], ['live', tx('Crashes & known bugs', '當機與已知問題'), 0, tx('Crash rates from iDelphiva and the open eBugs of this product in eCL', '來自 iDelphiva 的當機率，以及此產品在 eCL 的未結 eBug')], ['rel', tx('CS issues', '客服問題'), 0, tx('Compare customer service eBugs by release and explore weekly issues with no reported version', '依版本比較客服 eBug，並查看週報中未指明版本的問題')], ['wish', tx('Wishlist', '願望清單'), 0, tx('Wishes for this product\'s features, from anyone who can open the page', '任何能開啟此頁的人，為此產品的功能許下的願望')]]
     .map(([id, label, n, tip]) => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-controls="list" aria-selected="${VIEW.tab === id}" tabindex="${VIEW.tab === id ? 0 : -1}" title="${cbEsc(tip)}">${label}</button>`).join('');
   // A deep link to the last tab should show its name even on a narrow phone.
   if (VIEW.tab === 'rel' && !QUAL_KEY || VIEW.tab === 'wish' && !WISH_KEY) $('tabs').scrollLeft = $('tabs').scrollWidth;
   $('list').setAttribute('aria-labelledby', `tab-${VIEW.tab}`); $('list').setAttribute('role', 'tabpanel');
-  document.querySelector('.legend').hidden = VIEW.tab === 'next' || VIEW.tab === 'live' || VIEW.tab === 'rel' || VIEW.tab === 'wish';
+  document.querySelector('.legend').hidden = VIEW.tab === 'live' || VIEW.tab === 'rel' || VIEW.tab === 'wish';
+  // the way to this product's and platform's To do list, at the end of the tab row, where it has a summary
+  const hasSum = !!D.summaries?.[VIEW.prod]?.[VIEW.plat], tdName = `${prodName} ${platName(VIEW.plat)}`;
+  // (written again only when it changed, so a redraw never takes the focus off it)
+  const tdKey = `${L}/${VIEW.prod}/${VIEW.plat}/${hasSum}`;
+  $('todolink').hidden = !hasSum;
+  if ($('todolink').dataset.k !== tdKey) { $('todolink').dataset.k = tdKey;
+    $('todolink').innerHTML = hasSum ? `<a class="cb-link" href="?prod=${TODO_SEC}&of=${encodeURIComponent(VIEW.prod)}&plat=${VIEW.plat}" title="${cbEsc(tx(`The tasks to plan or do now for ${tdName}`, `${tdName} 現在該規劃或執行的工作`))}" aria-label="${cbEsc(tx(`To do for ${tdName}`, `${tdName} 的待辦事項`))}">${tx('To do', '待辦事項')}</a>` : ''; }
   // #list is shared by every tab, and each of these three redraws it only when its own key changed: leaving a tab
   // forgets the other tabs' keys, or coming back to one whose key still matched kept what another tab had drawn
   // (user, 2026-12-16: Agentic runs → Crashes → CS issues could still show the crash page)
   if (VIEW.tab !== 'wish') WISH_KEY = '';
-  $('fwho').hidden = true;   // To do's own menu: renderNext shows it
-  if (VIEW.tab === 'next') { LIVE_KEY = ''; QUAL_KEY = ''; renderNext(PRODS, nProd); return; }
   if (VIEW.tab === 'live') { NEXT_KEY = ''; QUAL_KEY = ''; renderLive(prodName); return; }
   if (VIEW.tab === 'rel') { NEXT_KEY = ''; LIVE_KEY = ''; renderRel(prodName); return; }
   if (VIEW.tab === 'wish') { NEXT_KEY = ''; LIVE_KEY = ''; QUAL_KEY = ''; renderWish(prodName); return; }
@@ -2465,11 +2492,15 @@ function autoAt(groups) {
 $('list').addEventListener('click', e => { const b = e.target.closest('[data-fold]'); if (!b) return;
   FOLD[b.dataset.fold] = b.getAttribute('aria-expanded') === 'true'; try { localStorage.setItem('spec-agent-v2-fold', JSON.stringify(FOLD)); } catch (x) {}
   render(); document.querySelector(`[data-fold="${CSS.escape(b.dataset.fold)}"]`)?.focus(); });
-// the name in the top bar: back to where the Dashboard starts (To do with the versions remembered for it, no search): since
-// 2026-12-29 the page of every product and platform, for everyone; its own history entry, so Back returns to the view left
+// the name in the top bar: back to where the Dashboard starts (the To do section on its page of every product and
+// platform, for everyone, with the versions remembered for it); its own history entry, so Back returns to the view left
 $('brand').onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault();
-  if (VIEW.tab !== 'next' || TODO.prod || TODO.plat || TODO.who) history.pushState(null, '', location.href);
-  VIEW.tab = 'next'; TODO.prod = TODO.plat = TODO.who = ''; $('q').value = ''; keep(); render(); scrollTo(0, 0); $('tab-next')?.focus(); };
+  if (!inTodo() || TODO.prod || TODO.plat || TODO.who) history.pushState(null, '', location.href);
+  const was = VIEW.prod; VIEW.prod = TODO_SEC; TODO.prod = TODO.plat = TODO.who = ''; if (was === GAI) $('q').value = ''; keep(); render(); scrollTo(0, 0); };
+// 「To do」 at the end of a product's tab row: that product's and platform's full list in the To do section, with its
+// own history entry so Back returns to the tab left; opened in a new tab, the link goes by its address
+$('todolink').onclick = e => { if (!e.target.closest('a') || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault();
+  history.pushState(null, '', location.href); TODO.prod = VIEW.prod; TODO.plat = VIEW.plat; TODO.who = ''; VIEW.prod = TODO_SEC; keep(); render(); scrollTo(0, 0); };
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { VIEW.tab = b.dataset.tab; keep(); render(); } };
 // the tabs move with the arrow keys, Home and End (the tab pattern): the new tab is chosen and keeps the focus
 $('tabs').onkeydown = e => {
@@ -2477,10 +2508,10 @@ $('tabs').onkeydown = e => {
   const j = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: all.length - 1 }[e.key]; if (j === undefined) return;
   e.preventDefault(); VIEW.tab = all[(j + all.length) % all.length].dataset.tab; keep(); render(); $(`tab-${VIEW.tab}`).focus();
 };
-// (on To do the menus set its filter, 「*」 = all; a product or platform chosen there is also where the other tabs open)
-$('plats').onchange = () => { const v = $('plats').value; if (VIEW.tab === 'next') TODO.plat = v === '*' ? '' : v; if (v !== '*') VIEW.plat = v; keep(); render(); };
-// (the search box is one for the features and one for GAI's engines: its words stay on the side they were typed for)
-$('prods').onchange = () => { const v = $('prods').value, was = VIEW.prod; if (VIEW.tab === 'next' && v !== GAI) TODO.prod = v === '*' ? '' : v; if (v !== '*') VIEW.prod = v; if ((was === GAI) !== (VIEW.prod === GAI)) $('q').value = ''; keep(); render(); };
+$('plats').onchange = () => { VIEW.plat = $('plats').value; keep(); render(); };
+// (the search box is one for the features and one for GAI's engines: its words stay on the side they were typed for.
+// To do chosen in the menu is its page of every product and platform)
+$('prods').onchange = () => { const was = VIEW.prod; VIEW.prod = $('prods').value; if (inTodo()) TODO.prod = TODO.plat = ''; if ((was === GAI) !== (VIEW.prod === GAI)) $('q').value = ''; keep(); render(); };
 $('fver').onchange = () => { setVer($('fver').value); keepVer(); render(); };
 $('fwho').onchange = () => { TODO.who = $('fwho').value; render(); };
 $('q').oninput = render;

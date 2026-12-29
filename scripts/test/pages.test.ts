@@ -123,10 +123,12 @@ test('the Dashboard remembers the Version menu per product, platform and tab, an
   // the memory itself, with a browser's storage stood in for (and one that refuses every write)
   const c = tpl.indexOf('const keepVer ='), end = tpl.indexOf('\n', c);
   const mk = (store: { getItem(k: string): string | null; setItem(k: string, v: string): void }) => new Function('localStorage', `${tpl.slice(a, end)}
-    const at = (prod, plat, tab) => { Object.assign(VIEW, { prod, plat, tab }); if (tab === 'next') Object.assign(TODO, { prod, plat }); };
+    // 「next」 is the To do section (a section of its own since 2026-12-29, no longer a tab): the full list of one
+    // product and platform; todo('', '') is its page of every product and platform
+    const at = (prod, plat, tab) => { if (tab === 'next') { VIEW.prod = TODO_SEC; Object.assign(TODO, { prod, plat }); } else Object.assign(VIEW, { prod, plat, tab }); };
     return { go(prod, plat, tab) { at(prod, plat, tab); keep(); landVer(); return VIEW.ver; },
-      // To do on every product and platform, or on all of one product's or one platform's ('' = all)
-      todo(prod, plat) { VIEW.tab = 'next'; Object.assign(TODO, { prod, plat }); keep(); landVer(); return VIEW.ver; },
+      todo(prod, plat) { VIEW.prod = TODO_SEC; Object.assign(TODO, { prod, plat }); keep(); landVer(); return VIEW.ver; },
+      view() { return { prod: VIEW.prod, tab: VIEW.tab }; },
       choose(v) { setVer(v); keepVer(); }, open(prod, plat, tab, ver) { at(prod, plat, tab); setVer(ver); landVer(); return VIEW.ver; } };`)(store);
   const data = new Map<string, string>(), real = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
   const refusing = { getItem: (): string | null => { throw new Error('denied'); }, setItem: (): void => { throw new Error('denied'); } };
@@ -147,16 +149,20 @@ test('the Dashboard remembers the Version menu per product, platform and tab, an
     d.choose('');
     assert.equal(d.go('pdr', 'android', 'runs'), '16.9.0');
     assert.equal(d.go('pdr', 'android', 'next'), '', 'the default chosen again leaves no entry');
-    // To do across products (2026-12-29) keeps a choice of its own per filter: every product, one product, one platform
+    // To do's page of every product and platform (2026-12-29) keeps a choice of its own, apart from each full list's
     assert.equal(d.todo('', ''), '');
     d.choose('all');
     assert.equal(d.go('pdr', 'android', 'next'), '', 'one product and platform keeps its own');
-    assert.equal(d.todo('pdr', ''), '', 'so does one product on every platform');
-    assert.equal(d.todo('', 'ios'), '', 'and one platform of every product');
-    assert.equal(d.go('pdr', 'android', 'runs'), '16.9.0', 'another tab is not touched');
+    assert.equal(d.go('phd', 'ios', 'next'), '', 'so does another');
+    assert.equal(d.go('pdr', 'android', 'runs'), '16.9.0', 'a product\'s tab is not touched');
     assert.equal(d.todo('', ''), 'all');
     d.choose('');
   }
+  // a browser that has nothing kept, or was last on To do, opens on the To do section; one last on a product's tab
+  // opens on that tab of the product the Dashboard starts with
+  assert.deepEqual(mk({ getItem: () => null, setItem: () => {} }).view(), { prod: 'todo', tab: 'runs' });
+  assert.deepEqual(mk({ getItem: () => '{"tab":"next"}', setItem: () => {} }).view(), { prod: 'todo', tab: 'runs' });
+  assert.deepEqual(mk({ getItem: () => '{"tab":"at"}', setItem: () => {} }).view(), { prod: 'pdr', tab: 'at' });
   assert.deepEqual(JSON.parse(data.get('spec-agent-v2-dash')!), { tab: 'next', vers: { 'pdr/android/runs': '16.9.0' } });
   // a second window that still shows the default never erases what another window chose
   const w1 = mk(real), w2 = mk(real);
@@ -180,4 +186,39 @@ test('To do lists a step under each person its owner names, and under the kind o
   // the steps to do now keep the agent's order; the planned ones follow by the date each must meet
   const l = [{ id: 1, when: 'plan', by: '2027-01-18' }, { id: 2, when: 'now' }, { id: 3, when: 'plan', by: '2027-01-06' }, { id: 4 }];
   assert.deepEqual(byWhen(l).map(x => x.id), [2, 4, 3, 1]);
+});
+
+test('To do is a section of the first menu, not a tab, and an address from when it was a tab opens the same view (2026-12-29)', () => {
+  const tpl = readFileSync(join(import.meta.dirname, '..', 'boards-page.tpl'), 'utf8');
+  // first in the menu, before the products; GAI last
+  assert.match(tpl, /const SECS = \[\[TODO_SEC, tx\('To do', '待辦事項'\)\], \.\.\.PRODS, \[GAI, 'GAI'\]\];/);
+  // a product's tab row holds the five product tabs and ends with the link to its To do list
+  assert.match(tpl, /\$\('tabs'\)\.innerHTML = \[\['runs', /);
+  assert.doesNotMatch(tpl, /\['next', tx\('To do'/);
+  assert.match(tpl, /<div class="nav2"><div class="tabs" id="tabs" role="tablist"><\/div><span class="tdl" id="todolink" hidden><\/span><\/div>/);
+  assert.match(tpl, /id="brand" href="\/\?prod=todo"/);
+  // what an address opens, with the section, product and tab the browser was on before it
+  const decl = /const TODO_SEC = 'todo', TABS = \[[^\]]+\];/.exec(tpl)![0];
+  const src = tpl.slice(tpl.indexOf('const fromUrl ='), tpl.indexOf('\nfromUrl();'));
+  const open = (search: string, was: { prod: string; tab: string } = { prod: 'pdr', tab: 'runs' }) => new Function('location', `
+    ${decl} const GAI = 'gai', TODO = { prod: '', plat: '', who: '' }, VIEW = { tab: ${JSON.stringify(was.tab)}, ver: '', prod: ${JSON.stringify(was.prod)}, plat: 'android' };
+    const inTodo = () => VIEW.prod === TODO_SEC, KB = {}, REL_VIEWS = new Map(), readRelease = () => ({}), SORTS = [['recent']], $ = () => ({ value: '' }), setVer = v => { VIEW.ver = v; };
+    let GAI_ST = '', CR = 'm', VER_OF = '', SORT = 'recent';
+    ${src}
+    fromUrl(); return [VIEW.prod, VIEW.plat, VIEW.tab, TODO.prod, TODO.plat, TODO.who].join(' ');`)({ search }) as string;
+  assert.equal(open('?prod=todo'), 'todo android runs   ');
+  assert.equal(open('?prod=todo&of=phd&plat=ios&who=Willy'), 'todo android runs phd ios Willy');
+  assert.equal(open('?prod=todo&of=phd'), 'todo android runs   ', 'a full list needs its product and its platform');
+  // from before 2026-12-29
+  assert.equal(open('?prod=pdr&plat=android&tab=next'), 'todo android runs pdr android ');
+  assert.equal(open('?prod=all&plat=all&tab=next&who=Ethan'), 'todo android runs   Ethan');
+  assert.equal(open('?tab=next'), 'todo android runs   ');
+  assert.equal(open('?prod=pdr&plat=all&tab=next'), 'todo android runs   ', 'no product filter any more');
+  // a product's tab is never read as To do, whatever the browser was on
+  const onTodo = { prod: 'todo', tab: 'runs' };
+  assert.equal(open('?tab=at', onTodo), 'pdr android at   ');
+  assert.equal(open('?prod=phd&plat=ios&tab=wish', onTodo), 'phd ios wish   ');
+  assert.equal(open('?prod=phd&plat=ios', onTodo), 'phd ios runs   ');
+  assert.equal(open('?prod=gai', onTodo), 'gai android runs   ');
+  assert.equal(open('', onTodo), 'todo android runs   ', 'no address: where the browser was');
 });
