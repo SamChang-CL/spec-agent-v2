@@ -653,6 +653,33 @@ belongs to no skill.
   originals at checkpoints; the hub keeps every original (no limit yet); removed folders are moved aside, never
   deleted. Found on the way: this Mac's hub setting was gone and its folder followed the old repository address.
   Left to the user: Remote Login, starting the shared server, `--with-pages` and `autostart`.
+- **Saves from any computer and on the hub (2026-12-29).** User, the day the pages had been made to say why they
+  could not save on the hub and from another computer: "save should be made to work on any computer like the pm
+  question save, same for other buttons". Asked where a Save made on the hub should go (the hub's folder, or passed
+  on to a working computer): "save it on the hub, is it possible to send a https package back or something to the
+  related device to mark them saved?". Asked which of the buttons the hub refused should work there too (AT mark, Not
+  AT-capable, Confirm AT, Skip, Link job, a CS issue's version and category, the escaped bugs' tags, Design
+  decisions and scope): "All of them". Agreed with the user: the other protections stay (pages of another site, JSON
+  only, the passcode session, size limits); a write from another computer carries the name its reader typed and is
+  never silently the owner's; the hub saves at once in its own folder; since the hub cannot reach a working computer,
+  the working computers ask it, as they do for answers (same address from `hub.json`, plain http on the office
+  network, same passcode rule), apply a save whole or not at all, never over their own newer work (a conflict a
+  person can see and settles with `hub.ts saves take|keep`), and tell the hub, whose pages show which computers have
+  taken a save; a fetched save may write only the files that kind of save writes, inside `library/` and `at/`. This
+  reverses "the table's Save stays with the computer running the server" (2026-12-28), "table saves are refused
+  there" (the hub, 2026-12-11), "The hub saves nothing" for the library's marks (2026-12-28) and the `save_off`
+  reasons added earlier the same day. The agent's calls: one journal for every kind of write, made by comparing the
+  files before and after; marks merged one by one in files that hold many; a conflict's files left out of that
+  computer's pushes until it is settled. After three reviews the same day (work was being lost on the way back):
+  a taken save is checked again at every fetch (git puts old files back with new times); a table's AT mark and
+  its job link are one mark, not fields; a push that could not ask leaves tables and marks out (it went on
+  before); taking never puts an older save over a newer; a checkout that is behind is told so and cannot `keep`;
+  one page's Saves by different writers are different versions; a failed write on the hub is put back, not
+  journaled; a Design block names a run by name only; 「Link job」 from another computer takes only a Jenkins the
+  checkout already names, and the environment's Jenkins sign-in goes only there. Left open: computers fetching
+  from a hub that asks for a passcode (until then its pages say so, pushes to it go on, and the hub names and
+  restores a saved file a push replaced), the journal's English labels, and whether To do comments, step marks
+  and wishes (the state folder's own) should travel too.
 - **The pages server restarts itself (2026-12-18).** User: "some parts of the pages can refresh without reloading
   the entire page, some parts require reloading the entire page, and some parts require stopping and starting the
   pages/hub again … is it possible to make it so that the page can refresh without reloading the entire page or

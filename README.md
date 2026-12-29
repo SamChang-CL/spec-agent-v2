@@ -767,14 +767,14 @@ second start just prints the running server's address.
   `node scripts/roadmap.ts all fetch` (`--dry-run` to preview).
 - One line per feature: cases, last run date, pass / fail / blocked, open eBugs, open questions, MUI, design check and
   AT. Every figure opens what is behind it. MUI rows and [UI] eBugs are counted only in their own columns.
-- 「Refresh eBugs」 reads current eBug status from eCL; 「Mark as AT」 (this computer only) moves a table into
+- 「Refresh eBugs」 reads current eBug status from eCL; 「Mark as AT」 (from any computer with the page open, and on the hub) moves a table into
   Regression.
 
 **A table's tabs**, under `/<product>/<feature>/<platform>/<tab>/`:
 
 | Tab | What it shows |
 | --- | --- |
-| **Cases** | The review page: every row, its change, the open and settled questions, **+ Add case** (describe it in your words). Save works only on the computer running the server; anyone who has the page open can save an answer to a question, and change a saved one with **Edit**. |
+| **Cases** | The review page: every row, its change, the open and settled questions, **+ Add case** (describe it in your words). Save works from any computer that has the page open, and on the hub; a reader on another computer or on the hub types a name, and the Save is recorded under it. Anyone who has the page open can also save an answer to a question, and change a saved one with **Edit**. |
 | **Progress** | The run plan: phases, segments, every case, time and token use, live during a run. |
 | **Results** | Each run case by case: what happened, screenshots (arrow keys step through), linked eBugs. Filter by result, segment or disposition. |
 | **Coverage** | Figma boards with every control and arrow marked, and tap screenshots as proof. `…/coverage/#case=TC-012` opens one case. |
@@ -838,8 +838,21 @@ straight to the hub with rsync over SSH, so the hub's Dashboard is the complete 
   packages (`npm install --omit=dev`, by `on` and at every start of `serve` when one is missing or the lock file
   changed): without them a page that needs one does not start.
   `node scripts/hub.ts serve` starts the hub's pages from that folder: shared on the network (no passcode unless one is set),
-  on the address's port, following `origin/main` for its code every 5 minutes. Save table edits in the working
-  checkout and push them. The hub keeps its own To do comments, step marks and requests for an update. Answers to a
+  on the address's port, following `origin/main` for its code every 5 minutes. **Saving on the hub** (2026-12-29): every button that saves
+  on a working computer's pages saves on the hub too (a table's Save, Design decisions and scope, AT marks, Skip,
+  Link job, CS corrections, the escaped bugs' tags), in the hub's own folder, under the name the reader types. The
+  working computers fetch those saves from the hub's pages (before each `hub.ts push`, every 2 minutes from a
+  running `pages.ts`, or now with `node scripts/hub.ts saves`) and the hub's pages show which computers have taken
+  each. A computer that holds newer work of its own on the same files keeps it and applies nothing of that save:
+  `node scripts/hub.ts` names the conflict, and `node scripts/hub.ts saves take <id>` (the hub's version) or `saves
+  keep <id>` (this computer's, sent with the next push) settles it. A checkout that is only behind (its table is an
+  earlier version of the one saved on the hub) is told so, and `keep` is refused for it. A save a checkout took is
+  an uncommitted change there until one computer commits it: `hub.ts saves` names those files; on the other
+  computers stash or check them out before `git pull` (nothing is lost: when git puts the old files back, the next
+  fetch applies the save again before anything is pushed). A push that cannot read the hub's saves first (its pages
+  are down) leaves tables, their views and the marks out and sends the rest. A hub that asks for a passcode does
+  not hand its saves to the other computers yet: its pages say so, a push to it can replace a table saved there,
+  and on the hub `node scripts/hub.ts` names such a file and `node scripts/hub.ts saves restore <id>` puts it back. The hub keeps its own To do comments, step marks and requests for an update. Answers to a
   table's questions can be saved on the hub by anyone: it keeps them in its own state folder, the working computers
   read them back from its pages (at each `hub.ts push` and when `scripts/questions.ts` is run), and they enter
   `question-answers.json` where the agent applies them. A hub that asks for a passcode does not hand them to the
@@ -1136,7 +1149,7 @@ files by default. The internal helpers below are called by their owners.
 | Script | What it does |
 | --- | --- |
 | `pages.ts [--lan [--passcode <code>]] [--port <n>] [--idle <min>]` | The Dashboard, every table's tabs, Settings and Rules and knowledge on one address |
-| `hub.ts [push [<product>[/<feature>]] \| on \| serve \| key [new] \| off \| address [<url>] \| pull]` | The hub: show it, send this checkout's files to it (rsync over SSH), become it, start its pages |
+| `hub.ts [push [<product>[/<feature>]] \| saves [take <id> \| keep <id>] \| on \| serve \| key [new] \| off \| address [<url>] \| pull]` | The hub: show it, send this checkout's files to it (rsync over SSH), take what was saved on its pages, become it, start its pages |
 | `plan-page.ts`, `results-page.ts`, `coverage-page.ts`, `design-page.ts` | Single pages, built or served alone |
 | `roadmap.ts <product\|all> fetch \| show` | Reads the Kanban roadmap into `releases.json` and each `release.json` |
 | `gai.ts [due] \| show \| xlsx [--dry-run] [--by <who>] \| file ["<path>" \| --off] \| import \| receive --by <who> [--seconds <n>] \| save <grid.json> --by <who>` | Show the last reading or its age. Pipe raw workbook bytes, a Work IQ fetch_blob result or an embedded MCP file to `xlsx`. Preview with `--dry-run`. `file` names (or shows, or with `--off` forgets) the saved copy of the workbook on this computer, which the pages server imports by itself when it is newer than the reading; `import` does that by hand. Manual receiver and complete grid imports remain available. Remote hub sync can copy the reading. |

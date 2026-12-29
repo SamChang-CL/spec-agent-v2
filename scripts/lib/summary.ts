@@ -400,6 +400,10 @@ export function saveSummary(product: string, platform: string, draft: any, by: s
 // ---- comments (anyone who can open the pages; user, 2026-12-07)
 const keyOf = (token: string) => createHash('sha256').update(token).digest('hex').slice(0, 20);
 const goodToken = (t: unknown): t is string => typeof t === 'string' && /^[\w-]{16,80}$/.test(t);
+/** The keys of the comments just deleted, kept here (never sent to a page) so an Undo gives each back to its writer
+ *  (2026-12-29, as lib/wishlist.ts does: an Undo pressed on the pages computer stored that browser's key, and the
+ *  writer on another computer could no longer delete their own comment). */
+const gone = new Map<string, string>();
 /** Add a comment. `token`: the browser's own secret, kept (hashed) so only that browser, or this computer, can delete it. */
 export function addComment(product: string, platform: string, body: { by?: unknown; text?: unknown; token?: unknown; restore?: any }): Comment {
   ok(product, platform);
@@ -409,9 +413,10 @@ export function addComment(product: string, platform: string, body: { by?: unkno
   if (t.comments.length >= 500) throw new Error('This thread is full (500 comments).');
   // an undone delete puts the comment back as it was (same id and time), for the browser that wrote it
   // (an id is a string, 2026-12-28 review: one sent as a one-item list passed the check and doubled another writer's id)
-  const r = body.restore, back = typeof r?.id === 'string' && /^[\w-]{6,40}$/.test(r.id) && !t.comments.some(c => c.id === r.id) && !Number.isNaN(Date.parse(r.at));
+  const r = body.restore, back = typeof r?.id === 'string' && /^[\w-]{6,40}$/.test(r.id) && !t.comments.some(c => c.id === r.id) && !Number.isNaN(Date.parse(r.at)), gk = `${product}.${platform}.${back ? r.id : ''}`;
   const c: Comment = { id: back ? String(r.id) : randomBytes(6).toString('hex'), at: back ? new Date(r.at).toISOString() : new Date().toISOString(), by: text(body.by, 60), text: words,
-    on: back && typeof r.on === 'string' ? r.on.slice(0, 40) : readSummary(product, platform)?.written_at ?? '', k: keyOf(body.token) };
+    on: back && typeof r.on === 'string' ? r.on.slice(0, 40) : readSummary(product, platform)?.written_at ?? '', k: (back && gone.get(gk)) || keyOf(body.token) };
+  if (back) gone.delete(gk);
   writeThread(product, platform, { ...t, comments: [...t.comments, c].sort((a, b) => a.at.localeCompare(b.at)) });
   return c;
 }
@@ -421,6 +426,7 @@ export function deleteComment(product: string, platform: string, id: string, tok
   if (!c) throw new Error('That comment is already gone.');
   if (!local && !(goodToken(token) && c.k === keyOf(token))) throw new Error('Only the browser that wrote a comment, or the computer running the pages, can delete it.');
   writeThread(product, platform, { ...t, comments: t.comments.filter(x => x !== c) });
+  if (c.k) { gone.set(`${product}.${platform}.${id}`, c.k); if (gone.size > 200) gone.delete(gone.keys().next().value!); }
   return c;
 }
 /** A reader asks for a new summary: kept until one is saved, and listed by `summary.ts due`. */

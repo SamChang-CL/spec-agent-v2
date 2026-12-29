@@ -62,7 +62,11 @@ tr.link td { color: var(--muted) }
 .card code { font: var(--fs-sm) var(--mono); overflow-wrap: anywhere }
 .empty { color: var(--muted); padding: 28px 0 }
 #confirm { font: inherit; font-weight: 650; border: 0; border-radius: var(--r-md); background: var(--accent); color: var(--on-accent, #fff); padding: 6px 14px; cursor: pointer; min-height: 32px }
-#confirm:disabled { opacity: .5; cursor: not-allowed }
+#confirm:disabled { opacity: .5; cursor: progress }
+/* the name a mark is recorded under, and what became of a save made on the hub (2026-12-29) */
+.who { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--fs-sm); color: var(--muted) } .who[hidden] { display: none }
+.who input { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 4px 10px; min-height: 32px; width: 180px; max-width: 100% }
+#hubline { margin: 0 0 14px; max-width: 90ch } #hubline > p { margin: 0 0 4px } #hubline details > summary { cursor: pointer; width: fit-content }
 .card.wide { max-width: none; padding: 0; overflow: hidden }
 .block { margin: 0 0 22px }
 .block > h2 { font: 700 var(--fs-lg) var(--display); margin: 0 0 8px }
@@ -89,15 +93,16 @@ pre.msg { font: var(--fs-sm)/1.45 var(--mono); background: var(--chip-bg); borde
 .x { color: var(--fail) }
 ul.bugs { margin: 0; padding-left: 1.2em } ul.bugs li { margin: 0 0 4px }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
-@media (pointer: coarse) { .bar input[type=search], .bar select, #confirm, details.sec > summary { min-height: 44px } }
-@media (max-width: 600px) { .bar input[type=search], .bar select { font-size: max(16px, 1em); width: 100% } .bar .count { margin-left: 0 } td { padding: 6px 8px } }
+@media (pointer: coarse) { .bar input[type=search], .bar select, #confirm, .who input, details.sec > summary, #hubline details > summary { min-height: 44px } }
+@media (max-width: 600px) { .bar input[type=search], .bar select, .who input { font-size: max(16px, 1em); width: 100% } .bar .count { margin-left: 0 } td { padding: 6px 8px } }
 </style>
 </head>
 <body>
-<nav class="cb-tabs" aria-label="Spec Agent v2"><a class="cb-home" href="/?tab=at" data-en="Regression (AT)" data-zh="回歸測試（AT）">Regression (AT)</a><b id="nav-name"></b><span class="cb-sep"></span><span id="nav-tabs"></span><span class="cb-note">__NOTE__</span><span class="cb-lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="zh">中文</button></span></nav>
+<nav class="cb-tabs" aria-label="Spec Agent v2"><a class="cb-home" href="/?tab=at" data-en="Regression (AT)" data-zh="回歸測試（AT）">Regression (AT)</a><b id="nav-name"></b><span class="cb-sep"></span><span id="nav-tabs"></span><button type="button" class="cb-upd" id="signin" hidden data-en="Signed out · Sign in again" data-zh="已登出 · 重新登入">Signed out · Sign in again</button><span class="cb-note">__NOTE__</span><span class="cb-lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="zh">中文</button></span></nav>
 <main>
-<div class="head"><h1 id="t"></h1><span id="state"></span><span id="act"></span></div>
+<div class="head"><h1 id="t"></h1><span id="state"></span><span id="act"></span><label class="who" id="who" hidden><span id="who-l"></span> <input id="by" autocomplete="name" maxlength="60"></label></div>
 <p class="lead" id="lead"></p>
+<div class="why" id="hubline" role="status" hidden></div>
 <div class="tiles" id="tiles"></div>
 <div id="view"></div>
 </main>
@@ -109,6 +114,30 @@ let D = __DATA__;
 const LIVE0 = __LIVE__; let D_V = LIVE0.v;
 let L = 'en'; try { if (localStorage.getItem('spec-agent-v2-lang') === 'zh') L = 'zh'; } catch (e) {}
 const $ = id => document.getElementById(id), tx = (en, zh) => L === 'zh' ? zh : en, num = n => Number(n).toLocaleString('en-US');
+// a sign-in that ended (2026-12-29: the page stopped updating without a word): the top bar says so, as on the Dashboard
+cbSignin($('signin'), () => L);
+// 「Confirm AT」 may be pressed by anyone who reached the page, on the hub too (user, 2026-12-29: 「save should be made to
+// work on any computer like the pm question save, same for other buttons」; until then it was off, with the reason
+// beside it, on the hub and on every computer but the one running the pages). `D.hub`: these are the hub's pages, where
+// the mark is saved in the hub's folder and the working computers fetch it (`D.saves`, drawn by hubLine below).
+// The mark is recorded under the name typed (`by`): asked on the hub and from another computer (`D.remote`, which the
+// server says for each reader: the owner who opened their own pages through the network address is not asked). Data
+// that does not say (an older server's) leaves the address as the sign: one that is not this computer's own. The
+// server decides whose write it is whatever the page shows, and a write with no name is recorded as someone on
+// another computer or at the hub, never as the owner's.
+const AWAY = !/^(?:localhost|127(?:\.\d+){3}|\[::1\]|.+\.localhost)$/.test(location.hostname);
+const NAMED = () => !!D.hub || (D.remote ?? AWAY);
+$('by').value = cbBy(); $('by').oninput = e => cbByKeep(e.target.value);
+// what became of the marks saved on the hub (the newest first, the rest folded), or the hub's save this computer kept
+// its own against; drawn again only when it changed, so an open list stays open
+let HUB_KEY = '';
+function hubLine() {
+  const lines = cbHubLines(D.saves, L), el = $('hubline'), key = JSON.stringify([L, lines]);
+  if (key === HUB_KEY) return; HUB_KEY = key;
+  const p = x => `<p${x.warn ? ' class="cb-warn"' : ''}>${cbEsc(x.text)}</p>`, [first, ...rest] = lines;
+  el.hidden = !first;
+  el.innerHTML = !first ? '' : p(first) + (rest.length ? `<details><summary>${tx(`${rest.length} earlier`, `較早的 ${rest.length} 筆`)}</summary>${rest.map(p).join('')}</details>` : '');
+}
 const ROOT = `/${D.feature}/${D.platform}`, PLAT = { ios: 'iOS', android: 'Android', pc: 'PC', mac: 'Mac' }[D.platform] ?? D.platform;
 const TAB = ({ coverage: 'coverage', results: 'results' })[location.pathname.replace(/\/+$/, '').split('/').pop()] ?? 'checklist';
 let Q = '', ONLY = '';   // the Checklist's search, the Coverage filter
@@ -297,19 +326,21 @@ function render() {
   document.querySelectorAll('.cb-tabs [data-zh]').forEach(e => e.textContent = e.dataset[L]);
   document.querySelectorAll('.cb-lang button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.l === L)));
   document.title = `${D.title} · ${PLAT} · AT`;
+  hubLine();
   $('nav-name').textContent = `${D.title} · ${PLAT}`;
   $('nav-tabs').innerHTML = [['coverage', `${ROOT}/at/coverage/`, tx('Coverage', '涵蓋範圍')], ['checklist', `${ROOT}/at/`, tx('Checklist', '清單')], ['results', `${ROOT}/at/results/`, tx('AT results', 'AT 結果')]]
     .map(([id, href, label]) => `<a href="${href}"${TAB === id ? ' aria-current="page"' : ''}>${label}</a>`).join('') + `<span class="cb-sep"></span><a href="${ROOT}/results/" title="${cbEsc(tx('The agentic pages of this table', '這份表格的 Agent 頁面'))}">${tx('Agentic results', 'Agent 結果')} ↗</a>`;
   $('t').textContent = `${D.title} · ${PLAT} · ${tx('AT', 'AT')}`;
   if (!C) {
-    $('state').innerHTML = ''; $('act').innerHTML = ''; $('tiles').innerHTML = '';
+    $('state').innerHTML = ''; $('act').innerHTML = ''; $('who').hidden = true; $('tiles').innerHTML = '';
     $('lead').textContent = tx('This table has not been converted to an AT checklist yet (at-conversion skill, scripts/at.ts).', '這份表格尚未轉成 AT 清單（at-conversion skill，scripts/at.ts）。');
     $('tiles').innerHTML = TAB === 'results' ? resultTiles() : '';
     $('view').innerHTML = TAB === 'results' ? results() : ''; wire(); return;
   }
   const confirmed = D.at && D.at.state !== 'na';
   $('state').innerHTML = confirmed ? `<span class="tag ok">${tx(`In AT since ${D.at.since}`, `${D.at.since} 起納入 AT`)}</span>` : `<span class="tag wait">${tx('Waiting to be confirmed', '待確認')}</span>`;
-  $('act').innerHTML = confirmed ? '' : `<button type="button" id="confirm"${D.local ? '' : ' disabled'} title="${cbEsc(D.local ? tx('The checklist is accepted: the table leaves Agentic runs and stays under Regression (AT).', '清單已確認：表格會離開「Agent 執行」，留在「回歸測試（AT）」。') : tx('Only this computer can confirm.', '只有這台電腦可以確認。'))}">${tx('Confirm AT', '確認 AT')}</button>`;
+  $('act').innerHTML = confirmed ? '' : `<button type="button" id="confirm" title="${cbEsc(tx('The checklist is accepted: the table leaves Agentic runs and stays under Regression (AT).', '清單已確認：表格會離開「Agent 執行」，留在「回歸測試（AT）」。'))}">${tx('Confirm AT', '確認 AT')}</button>`;
+  $('who').hidden = confirmed || !NAMED(); $('who-l').textContent = tx('Your name', '您的名字'); $('by').title = tx('The confirmation is recorded under this name.', '這次確認會記在這個名字下。');
   const stale = D.table_version != null && C.table_version != null && D.table_version !== C.table_version;
   $('lead').innerHTML = tx(`Converted ${cbEsc(C.made)} from table v${C.table_version}, priorities ${cbEsc(C.priorities.join(' + '))}, in the order of run ${cbEsc(C.order_from)}${C.failed === 'leave-out' ? '; cases that failed in the run are left out' : '; cases that failed in the run are included, asserted as the spec expects'}.`,
     `${cbEsc(C.made)} 由表格 v${C.table_version} 轉換，優先度 ${cbEsc(C.priorities.join(' + '))}，依執行 ${cbEsc(C.order_from)} 的順序${C.failed === 'leave-out' ? '；執行中失敗的案例未納入' : '；執行中失敗的案例已納入，依規格預期斷言'}。`)
@@ -332,7 +363,7 @@ function wire() {
   const v = $('show'); if (v) v.onchange = e => { SHOW = e.target.value; keepView(); render(); $('show').focus(); };
   const b = $('confirm'); if (b) b.onclick = async () => {
     b.disabled = true;
-    try { const r = await fetch('/regression', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ feature: D.feature, platform: D.platform, state: 'at', note: 'Checklist accepted (AT pages)' }) });
+    try { const r = await fetch('/regression', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ feature: D.feature, platform: D.platform, state: 'at', note: 'Checklist accepted (AT pages)', by: $('by').value.trim() || cbBy() }) });
       if (!r.ok) throw new Error((await r.json()).error ?? r.status); location.reload(); }
     catch (err) { b.disabled = false; alert(tx(`Not saved: ${err.message}`, `未儲存：${err.message}`)); }
   };

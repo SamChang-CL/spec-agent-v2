@@ -227,7 +227,7 @@ h2 .fold:hover, h3 .fold:hover { background: var(--hover) }
 .at-in { color: var(--ink) }
 .badge { display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: var(--r-pill); background: var(--sel); color: var(--muted); font: 500 var(--fs-xs)/1 var(--body); white-space: nowrap }
 .badge.blue { background: var(--blue-bg); color: var(--blue) } .badge.go { background: var(--accent-bg); color: var(--accent-ink) } .badge.amber { background: var(--amber-bg); color: var(--amber) } .badge.fail { background: var(--fail-bg); color: var(--fail) }
-/* ghost buttons: Refresh eBugs in a card's footer, 「Mark as AT」 on a line (this computer only) */
+/* ghost buttons: Refresh eBugs in a card's footer, 「Mark as AT」 on a line */
 .ghost, .atb { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); color: var(--ink); font: 500 var(--fs-sm)/1 var(--body); white-space: nowrap; cursor: pointer }
 .atb { height: 28px; padding: 0 8px }
 .ghost:hover, .atb:hover { background: var(--hover); border-color: var(--muted) } .ghost:disabled { color: var(--muted); cursor: progress }
@@ -575,7 +575,11 @@ h3 { margin: 0; font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.03
 @media (pointer: coarse) { .rel .rv-pick, .rel-tabs button, .rel-options button, .rel .ghost, .rlt :is(.rv-total, .rv-cs) a { min-height: var(--tap) } }
 .lcs > .lc:only-child { max-width: 640px } .resc { margin-top: 24px } .resc h3 { margin: 0 0 4px; font-size: var(--fs-md); font-weight: 600 }
 /* an escaped bug: its title, one muted line, then the four menus under it, wrapping; the source and the fix as tags at the right */
-.ebox { padding: 4px 0 16px } .eby { margin-top: 12px; width: 220px } .ebox .kb .t { font-weight: 600; overflow-wrap: anywhere }
+/* the name a mark is recorded under and what became of the saves made on the hub (2026-12-29), over every tab that sets marks */
+.hubrow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 24px; margin: 16px 0 0 } .hubrow[hidden], .hubrow [hidden] { display: none }
+#hubline { flex: 1 1 320px; min-width: 0; max-width: 100ch; color: var(--muted); font-size: var(--fs-sm) } #hubline p { margin: 0 0 4px } #hubline summary { cursor: pointer; width: fit-content }
+@media (pointer: coarse) { #hubline summary { min-height: 44px; display: flex; align-items: center } }
+.ebox { padding: 4px 0 16px } .eby { width: 220px } .ebox .kb .t { font-weight: 600; overflow-wrap: anywhere }
 .ebd { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 240px } .mono { font-family: var(--mono, ui-monospace, monospace) }
 .ef, .eadd { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-top: 4px } .eadd { margin-top: 16px }
 .el { display: grid; gap: 2px; min-width: 0; color: var(--muted); font-size: var(--fs-xs) }
@@ -619,6 +623,7 @@ footer { color: var(--muted); font-size: var(--fs-sm); margin-top: 24px }
 <nav class="cb-tabs" aria-label="Spec Agent v2"><a class="cb-brand" id="brand" href="/?prod=todo"><b>Spec Agent v2</b></a><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="prods"></select></span><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="plats"></select></span><button type="button" class="cb-upd" id="signin" hidden data-en="Signed out · Sign in again" data-zh="已登出 · 重新登入">Signed out · Sign in again</button><span class="cb-note">__NOTE__</span><a class="cb-set" href="/settings/" data-en="Settings" data-zh="設定">Settings</a><span class="cb-lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="zh">中文</button></span></nav>
 <div class="nav2"><div class="tabs" id="tabs" role="tablist"></div><span class="tdl" id="todolink" hidden></span></div>
 <h1 id="t"></h1>
+<div class="hubrow" id="hubrow" hidden><label class="el eby" id="whobox" hidden><span id="whol"></span><input id="who" autocomplete="name" maxlength="60"></label><div id="hubline" role="status"></div></div>
 <div class="bar"><input id="q" type="search" autocomplete="off"><select id="fver"></select><select id="fwho" hidden></select><select id="sort"></select></div>
 <div class="legend"><div class="cb-meta"><span id="cnt" class="cnt" role="status" aria-live="polite"></span><span id="rm"></span><span id="rmread"></span></div><span id="lg" class="lgk"></span></div>
 <main id="list" role="tabpanel"></main>
@@ -633,14 +638,18 @@ let D = __DATA__;
 const LIVE0 = __LIVE__; let D_V = LIVE0.v;
 let L = 'en'; try { if (localStorage.getItem('spec-agent-v2-lang') === 'zh') L = 'zh'; } catch (e) {}
 const $ = id => document.getElementById(id), tx = (en, zh) => L === 'zh' ? zh : en;
-// `D.local`: this page is open on the pages computer. `D.edit`: the marks kept in the library (AT, Skip, Link job, a CS
-// issue's version and category) may be set from here: the pages computer, and never the hub (2026-12-28).
+// `D.local`: this page is open on the pages computer (it may delete any To do comment or wish). `D.edit`: the marks
+// kept in the library (AT, Not AT-capable, Confirm AT, Skip, Link job, a CS issue's version and category, an escaped
+// bug's tags) may be set from here: always, from any computer that reached the page and on the hub too (user,
+// 2026-12-29: 「save should be made to work on any computer like the pm question save, same for other buttons」; until
+// then the pages computer alone, and the hub refused them). `D.remote`: the reader is on another computer; `D.hub`: these are
+// the hub's pages, where a mark is saved in the hub's folder and the working computers fetch it (`D.saves`; hubRow).
 // A sign-in that ended (the passcode changed, or 30 days passed; 2026-12-28): every request then answers 401, the page
 // stopped updating without a word and a button press ended in an error. A 401 shows 「Sign in again」 in the top bar,
 // which opens the sign-in in a new tab, so a comment being typed here is kept; the next answer that is not a 401
-// takes the button away again.
-{ const ask = window.fetch.bind(window); window.fetch = async (...a) => { const r = await ask(...a); $('signin').hidden = r.status !== 401; return r; }; }
-$('signin').onclick = () => window.open('/', '_blank');
+// takes the button away again. The refusal a button press shows names that button, not a reload (2026-12-29: 「Not
+// posted: … Reload this page」 lost the comment or wish being typed); cbSignin in page-shared.js.tpl, the AT pages too.
+cbSignin($('signin'), () => L);
 const PAGES = [['cases', 'Cases', '案例'], ['progress', 'Progress', '進度'], ['results', 'Results', '結果'], ['coverage', 'Coverage', '覆蓋率'], ['design', 'Design', '設計比對']];
 // Products and platforms the Dashboard offers (user, 2026-11-26), in this order; one without a table yet shows dimmed.
 const CATALOG = [['pdr', 'PowerDirector'], ['phd', 'PhotoDirector'], ['promeo', 'Promeo'], ['myedit-web', 'MyEdit Web']], PLATS = ['pc', 'mac', 'android', 'ios'];
@@ -876,7 +885,7 @@ const nFeat = n => tx(`${n} feature${n === 1 ? '' : 's'}`, `${n} 個功能`);
 // a .cb-meta line led by a badge: no dot after the badge (page-shared.css.tpl)
 const metaLine = (badge, facts, tag = 'small', cls = '') => `<${tag} class="cb-meta${cls ? ` ${cls}` : ''}">${badge ? `<span class="cb-nodot">${badge}</span>` : ''}${facts.filter(Boolean).map((f, i) => `<span${badge && !i ? ' class="cb-nodot"' : ''}>${f}</span>`).join('')}</${tag}>`;
 // A roadmap item the team skips (user, 2026-12-08; lib/skipped.ts): no table and no cases, tested by hand and filed by
-// hand. 「Skip」 on an item with no table (this computer only) asks for the reason, moves the item under the others of its
+// hand. 「Skip」 on an item with no table asks for the reason, moves the item under the others of its
 // version as 「Skipped」 and takes it out of the To do figures; 「List again」 undoes it. Each platform is its own.
 const skipBtn = (it, on) => D.edit ? `<button type="button" class="atb undo" data-skip="${on ? 1 : 0}" data-title="${cbEsc(it.title)}" data-note="${cbEsc(it.skip?.note ?? '')}" title="${cbEsc(on ? tx('No table for this item: it is tested by hand and its bugs are filed by hand. It leaves the To do summary.', '此項目不建立表格：手動測試、手動開單，並從待辦事項摘要中移除。') : tx('List this item again as waiting for a table', '重新列為待建立表格'))}">${on ? tx('Skip', '略過') : tx('List again', '重新列入')}</button>` : '';
 const itemLine = it => { const sk = it.skip, facts = [tx('Roadmap', '路線圖'), /^\d+$/.test(it.priority ?? '') ? `P${cbEsc(it.priority)}` : '', cbEsc(it.category)];
@@ -1036,7 +1045,30 @@ const tt = t => cbEsc(t?.[L] || t?.en || '');
 // comments it wrote
 const cid = () => { try { let t = localStorage.getItem('spec-agent-v2-cid'); if (!t) { t = [...crypto.getRandomValues(new Uint8Array(18))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('spec-agent-v2-cid', t); } return t; } catch (e) { return ''; } };
 const myComments = () => { try { return JSON.parse(localStorage.getItem('spec-agent-v2-my-comments') || '[]'); } catch (e) { return []; } };
-const signedAs = () => { try { return localStorage.getItem('spec-agent-v2-q-by') || ''; } catch (e) { return ''; } };
+const signedAs = cbBy;
+// Who sets a mark (user, 2026-12-29). The owner at the pages computer sets marks as before; a reader on another computer
+// (D.remote) and anyone on the hub (D.hub) is offered one name field over the tabs that set marks (Agentic runs,
+// Regression (AT), CS issues), the name this browser already keeps for comments and answers. Every mark sends it as
+// `by`: the hub's journal names it, and a CS correction and an escaped bug's tags keep it in their file. With no name
+// the server records 「someone on another computer」 / 「someone at the hub」, never the owner.
+// (Until that day the field was under CS issues alone, for the escaped bugs' tags, the one mark another computer could set.)
+const NAMED = () => !!D.remote || !!D.hub, MARK_TABS = ['runs', 'at', 'rel'];
+const markBy = () => (NAMED() && $('who')?.value.trim()) || signedAs();
+// The strip under the tabs: that name, and what became of the saves made on the hub. On the hub: the newest save and
+// the working computers that took it, have not yet, or kept their own, the earlier ones folded under it. On a working
+// computer: each save made on the hub that this checkout could not take (it holds its own newer work; nothing of the
+// save was applied), with the command that settles it. Drawn again only when it changed, so a name being typed and an
+// open list stay; shown on every tab when there is something to say, the name only where marks are set.
+let HUB_KEY = '';
+function hubRow() {
+  const named = NAMED() && VIEW.prod !== GAI && MARK_TABS.includes(VIEW.tab), lines = cbHubLines(D.saves, L), who = $('who');
+  $('whobox').hidden = !named; $('whol').textContent = tx('Your name, kept with what you save', '您的名字（會與儲存的內容一起保存）');
+  if (named && document.activeElement !== who && !who.value) who.value = signedAs();
+  $('hubrow').hidden = !named && !lines.length;
+  const key = JSON.stringify([L, lines]); if (key === HUB_KEY) return; HUB_KEY = key;
+  const p = x => `<p${x.warn ? ' class="cb-warn"' : ''}>${cbEsc(x.text)}</p>`, [first, ...rest] = lines;
+  $('hubline').innerHTML = !first ? '' : p(first) + (rest.length ? `<details><summary>${D.saves?.hub ? tx(`${rest.length} earlier save${rest.length > 1 ? 's' : ''} on the hub`, `Hub 上較早的 ${rest.length} 筆儲存`) : tx(`${rest.length} more`, `另有 ${rest.length} 筆`)}</summary>${rest.map(p).join('')}</details>` : '');
+}
 // a card's steps in two groups (user, 2026-12-08: the tab tells a reader the tasks to plan or do now): 「Do now」, in
 // the agent's order, then 「Plan」, by the date each must be done by; a summary saved before then has no `when`: now
 // A version's steps since 2026-12-16 (user: the tab holds what blocks the GM and must be handled first): 「Blocks the
@@ -1746,7 +1778,7 @@ function csHtml(C, known = [], { version, gm, filters } = {}) {
       </div></li>`;
     }
     return `<li class="kb"><div class="kt"><span class="t">${tt(it.title)}</span><span class="ks cb-meta">${facts}</span>${it.summary ? `<span class="cdesc">${tt(it.summary)}</span>` : ''}${more ? `<span class="ks cb-meta">${more}</span>` : ''}${fixMenus(it)}</div>${tags}</li>`; };
-  // what a person can correct over the report (this computer only, kept in git): the version an issue belongs to and
+  // what a person can correct over the report (from any computer, under the name typed; kept in git): the version an issue belongs to and
   // its category; the first choice of each menu says what the report says and takes the correction back
   const o = (v, label, cur) => `<option value="${cbEsc(v)}"${cur === v ? ' selected' : ''}>${cbEsc(label)}</option>`;
   const verList = [...new Set([...known, ...C.versions.map(v => v.version)])].sort((a, b) => verKey(b).localeCompare(verKey(a)));
@@ -1867,13 +1899,12 @@ function csEbugs(Q, r, bugs) {
       ${t.reason ? `<span class="ks">${cbEsc(REASONS().find(([id]) => id === t.reason)?.[1])}${t.table ? ` (${cbEsc(t.table)})` : ''}</span>` : ''}${edit}</div>
       <span class="badge${b.fix === 'open' ? ' amber' : b.fix ? ' go' : ''}">${cbEsc(F[b.fix])}${b.fix_version ? ` (${cbEsc(b.fix_version)})` : ''}</span></li>`;
   };
-  const by = mayset && !D.local ? `<label class="el eby"><span>${tx('Your name, kept with your edits', '你的名字（會與標示一起保存）')}</span><input id="eby" autocomplete="name" maxlength="60" value="${cbEsc(signedAs())}"></label>` : '';
   const add = mayset ? `<details data-k="cs-add-${version}"><summary>${tx('Add a CS eBug', '新增客服 eBug')}</summary>
     <form class="eadd" data-eadd="${version}"><label class="el"><span>${tx(`CS eBug code for ${version}`, `${version} 的客服 eBug 編號`)}</span><input name="code" required autocomplete="off" spellcheck="false" pattern="[A-Za-z0-9\\-]{6,40}"></label>
     <button type="submit" class="ghost">${tx('Add', '加入')}</button></form></details>` : '';
   const summary = bugs.length && r.summary ? `<p class="fx">${tt(r.summary)}${r.summary.newer ? ` <span class="cb-warn">${tx(`${num(r.summary.newer)} newer reports`, `另有 ${num(r.summary.newer)} 張新回報`)}</span>` : ''}</p>` : '';
   return `<section class="cs-records" id="bugs-${version}" tabindex="-1"><div class="rel-header cb-cluster"><h4>${tx('CS eBugs', '客服 eBug')} (${num(bugs.length)})</h4><span class="meta">eCL</span></div>
-    ${summary}${by}${bugs.length ? `<ul class="kbl">${bugs.map(item).join('')}</ul>` : `<p class="fx">${tx('No CS eBugs recorded for this release.', '此版本沒有客服 eBug 紀錄。')}</p>`}${add}</section>`;
+    ${summary}${bugs.length ? `<ul class="kbl">${bugs.map(item).join('')}</ul>` : `<p class="fx">${tx('No CS eBugs recorded for this release.', '此版本沒有客服 eBug 紀錄。')}</p>`}${add}</section>`;
 }
 // What customers reported and QA could not reproduce (user, 2026-12-28): the CS eBugs eCL closed as NotReproducible,
 // listed apart from the counted ones and in no figure. `closed` lists the ones eCL closed as no bug instead (NAB, New
@@ -2124,13 +2155,18 @@ function renderRel(prodName) {
 }
 async function postEscape(body, done) {
   const k = `${VIEW.prod}/${VIEW.plat}`;
-  try { const r = await fetch('/escapes/tag', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product: VIEW.prod, platform: VIEW.plat, by: $('eby')?.value.trim() || signedAs(), ...body }) }); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error ?? r.status);
+  try { const r = await fetch('/escapes/tag', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product: VIEW.prod, platform: VIEW.plat, by: markBy(), ...body }) }); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error ?? r.status);
     QUAL[k] = { ...j, got: Date.now() }; render(); done?.(); return true; }
-  catch (e) { alert(tx(`Not saved: ${e.message}`, `未儲存：${e.message}`)); render(); return false; }
+  // a refused save changes nothing on the page: the code typed into 「Add a CS eBug」 stays for another try
+  catch (e) { alert(tx(`Not saved: ${e.message}`, `未儲存：${e.message}`)); return false; }
 }
-// one menu under an escaped bug changed: only that field is sent (clearing the reason also clears its table)
-const tagEscape = sel => { const code = sel.dataset.esc, f = sel.dataset.f; return postEscape({ code, [f]: sel.value },
-  () => { document.querySelector(`[data-esc="${code}"][data-f="${f}"]`)?.focus(); toast(cbEsc(tx(`Saved for ${code}.`, `已儲存 ${code}。`))); }); };
+// one menu under an escaped bug changed: only that field is sent (clearing the reason also clears its table). A refused
+// save puts the menu back on what is stored (2026-12-29: the key had not moved, nothing was redrawn and the menu kept
+// showing the choice that was not saved), as fixCs does; only the menus, so the form beside them keeps its text
+const tagEscape = async sel => { const code = sel.dataset.esc, f = sel.dataset.f;
+  const ok = await postEscape({ code, [f]: sel.value }, () => { document.querySelector(`[data-esc="${code}"][data-f="${f}"]`)?.focus(); toast(cbEsc(tx(`Saved for ${code}.`, `已儲存 ${code}。`))); });
+  if (!ok) { QUAL_KEY = ''; render(); }
+  return ok; };
 function renderLive(prodName) {
   $('none').hidden = true; document.querySelector('.bar').hidden = true;
   const where = `${prodName} ${platName(VIEW.plat)}`, k = `${VIEW.prod}/${VIEW.plat}`;
@@ -2150,10 +2186,11 @@ function renderLive(prodName) {
 }
 // one menu under a customer-support issue changed: its version or its category, over what the report says
 async function fixCs(sel) { const k = `${VIEW.prod}/${VIEW.plat}`, key = sel.dataset.csfix, f = sel.dataset.f;
-  try { const r = await fetch('/cs/correct', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product: VIEW.prod, platform: VIEW.plat, report: sel.dataset.r, key, [f]: sel.value }) }); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error ?? r.status);
+  try { const r = await fetch('/cs/correct', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product: VIEW.prod, platform: VIEW.plat, report: sel.dataset.r, key, [f]: sel.value, by: markBy() }) }); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error ?? r.status);
     QUAL[k] = { ...j, got: Date.now() }; render(); document.querySelector(`[data-csfix="${CSS.escape(key)}"][data-f="${f}"]`)?.focus(); toast(cbEsc(tx('Saved.', '已儲存。'))); }
   catch (e) { alert(tx(`Not saved: ${e.message}`, `未儲存：${e.message}`)); QUAL_KEY = ''; render(); } }
-$('list').addEventListener('change', e => { if (e.target.id === 'eby') { try { localStorage.setItem('spec-agent-v2-q-by', e.target.value.trim()); } catch (err) {} return; } if (e.target.dataset?.csfix) { fixCs(e.target); return; } if (e.target.dataset?.esc) { tagEscape(e.target); return; }
+$('who').addEventListener('input', e => cbByKeep(e.target.value));
+$('list').addEventListener('change', e => { if (e.target.dataset?.csfix) { fixCs(e.target); return; } if (e.target.dataset?.esc) { tagEscape(e.target); return; }
   if (e.target.id === 'kweek') { KB.week = e.target.value; toUrl(); loadLive(`${VIEW.prod}/${VIEW.plat}`); return; } });
 // a bug the list lacks, added by its code to the version it escaped
 $('list').addEventListener('submit', e => { const fm = e.target.closest('[data-eadd]'); if (!fm) return; e.preventDefault();
@@ -2306,6 +2343,7 @@ function render() {
   document.documentElement.lang = L === 'zh' ? 'zh-Hant' : 'en';
   document.querySelectorAll('.cb-tabs [data-zh]').forEach(e => e.textContent = e.dataset[L]);
   document.querySelectorAll('.cb-lang button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.l === L)));
+  hubRow();
   const features = D.products.flatMap(p => p.features.map(f => Object.assign(f, { product: p.id })));
   // one entry per table; a table not approved yet (a draft only) is an agentic run too
   const tables = features.flatMap(f => f.platforms.map(p => ({ f, p }))), isAt = x => !!(x.p.version && atState(x.p) === 'at');
@@ -2515,10 +2553,10 @@ $('prods').onchange = () => { const was = VIEW.prod; VIEW.prod = $('prods').valu
 $('fver').onchange = () => { setVer($('fver').value); keepVer(); render(); };
 $('fwho').onchange = () => { TODO.who = $('fwho').value; render(); };
 $('q').oninput = render;
-// the AT menu (this computer only): save through the pages server, redraw from its answer; a table that leaves this tab
+// the AT menu: save through the pages server (under the reader's name, markBy), redraw from its answer; a table that leaves this tab
 // says where it went, with an Undo (no confirm box)
 async function setAt(feature, platform, state) {
-  const r = await fetch('/regression', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ feature, platform, state: state || null }) }), j = await r.json();
+  const r = await fetch('/regression', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ feature, platform, state: state || null, by: markBy() }) }), j = await r.json();
   if (!r.ok) throw new Error(j.error ?? r.status);
   D = j; render();
 }
@@ -2528,7 +2566,7 @@ function toast(html, undo) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 8000);
   if (undo) t.querySelector('button').onclick = async () => { t.hidden = true; try { await undo(); } catch (err) { alert(tx(`Not saved: ${err.message}`, `未儲存：${err.message}`)); } };
 }
-// 「Confirm AT」 on a converted table (this computer only): the checklist is accepted, the table leaves Agentic runs
+// 「Confirm AT」 on a converted table: the checklist is accepted, the table leaves Agentic runs
 $('list').addEventListener('click', async e => {
   const b = e.target.closest('.atconfirm'); if (!b) return;
   const { f, p, t } = b.dataset; b.disabled = true;
@@ -2546,10 +2584,10 @@ $('list').addEventListener('change', async e => {
       : cbEsc(tx(`${t}: ${AT_NAMES()[now]}.`, `${t}：${AT_NAMES()[now]}。`)), () => setAt(f, p, was));
   } catch (err) { sel.disabled = false; sel.value = was; alert(tx(`Not saved: ${err.message}`, `未儲存：${err.message}`)); }
 });
-// 「Skip」 and 「List again」 on a roadmap item with no table (this computer only): asks why (optional; Cancel leaves it),
+// 「Skip」 and 「List again」 on a roadmap item with no table: asks why (optional; Cancel leaves it),
 // saves through the pages server, redraws from its answer and offers an Undo
 async function setSkip(product, platform, title, on, note) {
-  const r = await fetch('/skipped', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product, platform, title, on, note: note ?? '' }) }), j = await r.json();
+  const r = await fetch('/skipped', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product, platform, title, on, note: note ?? '', by: markBy() }) }), j = await r.json();
   if (!r.ok) throw new Error(j.error ?? r.status);
   D = j; render();
 }
@@ -2563,7 +2601,7 @@ $('list').addEventListener('click', async e => {
     toast(cbEsc(on ? tx(`Skipped: ${title}`, `已略過：${title}`) : tx(`Listed again: ${title}`, `已重新列入：${title}`)), () => setSkip(prod, plat, title, !on, note)); }
   catch (err) { b.disabled = false; alert(tx(`Not saved: ${err.message}`, `未儲存：${err.message}`)); }
 });
-// 「Link Jenkins job」 (this computer only): the job's URL, then its latest build is read at once
+// 「Link Jenkins job」: the job's URL, then its latest build is read at once
 $('list').addEventListener('click', async e => {
   const b = e.target.closest('[data-link]'); if (!b) return;
   // the product's suite folders (from its last reading: ReportPortal folders, or the sub-suites of an Allure report)
@@ -2574,7 +2612,7 @@ $('list').addEventListener('click', async e => {
   if (!url?.trim()) return;
   b.disabled = true; b.textContent = tx('Reading Jenkins…', '讀取 Jenkins 中…');
   try {
-    const r = await fetch('/at/source', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ feature: b.dataset.f, platform: b.dataset.p, jenkins: url }) }), j = await r.json();
+    const r = await fetch('/at/source', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ feature: b.dataset.f, platform: b.dataset.p, jenkins: url, by: markBy() }) }), j = await r.json();
     if (!r.ok) throw new Error(j.error ?? r.status);
     D = j; render();
   } catch (err) { b.disabled = false; b.textContent = tx('Link AT results', '連結 AT 結果'); alert(tx(`Not linked: ${err.message}`, `未連結：${err.message}`)); }

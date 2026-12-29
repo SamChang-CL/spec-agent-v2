@@ -44,8 +44,8 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
   escaped, whoever found it (customer service, the forum, QA), in S1+S2 escaped, DRE and the KPI light; who found it is
   shown on hover and in the version's list, never as a second column. A customer's bug counts for the version the
   customer was on; what users reported has a written summary per version, due when newer reports come in
-  (`quality.ts … due`); every column says what it means, and anyone who reached the page may set the menus, except on
-  the hub (`scripts/PAGES.md`, `lib/quality.ts`, `cs-report/SKILL.md`).
+  (`quality.ts … due`); every column says what it means, and anyone who reached the page may set the menus, on the hub
+  too since 2026-12-29 (`scripts/PAGES.md`, `lib/quality.ts`, `cs-report/SKILL.md`).
 - **Version menu remembered per product, platform and tab (2026-12-28).** Each browser keeps the Dashboard's Version
   choice of every product, platform and tab on its own (one on 「Next 2 GMs」 leaves the others on their default), in
   its localStorage, never on the server; a `ver=` in the address still wins (`scripts/PAGES.md`, `boards-page.tpl`
@@ -176,7 +176,7 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
   server every 6 hours, or `node scripts/roadmap.ts all fetch`); never hand-edit `releases.json`; fix a feature's
   `release.json` only where the script reports an item it cannot match (`scripts/PAGES.md`).
 - **Skipped roadmap items (2026-12-08).** A roadmap item that gets no table and no cases (tested by hand, filed by
-  hand) is marked skipped per product and platform, on Agentic runs (「Skip」, this computer only) or with
+  hand) is marked skipped per product and platform, on Agentic runs (「Skip」, from any computer and on the hub since 2026-12-29) or with
   `node scripts/skip.ts`; it is listed apart under its version and left out of To do: no figure counts it and no
   summary writes a step for it (`scripts/PAGES.md`, `lib/skipped.ts`, `whats-next/SKILL.md`).
 - **Rules and knowledge page (2026-12-08).** Settings › Rules and knowledge (`/settings/rules/`) shows the rules for
@@ -212,5 +212,7 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
 - **The hub (2026-12-11).** One computer holds everyone's files and hosts the pages. Files reach it by rsync over
   SSH (`node scripts/hub.ts push`), never by git; it marks itself with `hub.ts on` (its own setting), `hub.json`
   commits only its address, SSH account and folder, and its pages (`hub.ts serve`, or `pages.ts --hub` beside a
-  checkout's own) show and never save. Pushes are light (small files, small copies of screenshots: during a run and
+  checkout's own) save in the hub's own folder since 2026-12-29 (next line; until then they showed and never saved).
+  Pushes are light (small files, small copies of screenshots: during a run and
   on a timer) or full (originals and logs: checkpoint, wrap-up) (`scripts/PAGES.md` › *The hub*, `lib/hub.ts`).
+- **Saves from any computer and on the hub (user, 2026-12-29).** Every write a page makes (the table's Save, Design decisions and scope, AT mark, Not AT-capable, Confirm AT, Skip, Link job, a CS issue's version and category, the escaped bugs' tags) works from any computer that has the page open and on the hub, under the name its reader typed, never the owner's; a hub save is kept in the hub's folder and fetched by the working computers, which keep their own newer work and show the conflict (`node scripts/hub.ts saves`), apply it again when git put the old files back, and hold tables and marks out of a push that could not ask the hub first; no served page says it cannot save, only a file opened from disk (`scripts/PAGES.md` › *Saves from any computer and on the hub*, `lib/hub-saves.ts`).

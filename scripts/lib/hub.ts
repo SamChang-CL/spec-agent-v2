@@ -18,8 +18,14 @@
 //   - The hub keeps them in its own folder (hub.json › folder, under the hub account's home), never in a working
 //     checkout: a clone of this repo whose library/ and at/ git leaves alone (sparse checkout), so git only keeps the
 //     hub's code on origin/main (pullOnce below) and rsync owns the data. The hub's pages server runs from that
-//     folder (`hub.ts serve`). The hub refuses table saves and keeps its own To do feedback; answers to Open questions
-//     typed there are kept in its state folder and read back by the working computers (fetchHubAnswers).
+//     folder (`hub.ts serve`). The hub keeps its own To do feedback; answers to Open questions typed there are kept
+//     in its state folder and read back by the working computers (fetchHubAnswers).
+//   - What a page saves on the hub is saved there, in the hub's folder, and travels back (user, 2026-12-29): the hub
+//     keeps a journal of those saves and every working computer fetches and applies what is new before it pushes
+//     (lib/hub-saves.ts). A file of a hub save that a computer holds another version of is left out of that
+//     computer's pushes (pushOnce › exclude) until a person chooses, so rsync's 「the newer file wins」 never puts
+//     half of one table over half of another; and a push that could not read the hub's journal first leaves every
+//     file a hub save could own out (pushOnce › hold).
 // SPEC_AGENT_V2_HUB_FILE overrides hub.json's path (tests); the setting follows SPEC_AGENT_V2_SETTINGS.
 import { STATE_HOME } from './legacy-names.ts';
 import { ROOT } from './library.ts';
@@ -276,7 +282,7 @@ export const pushKeyPrint = (from = ROOT): string | undefined => { try { return 
 // rsync -a -u: what the hub lacks or has older, under library/ and at/, git-ignored or not. Left out always: what is
 // only this computer's (session and pid files, app builds, caches) and what is built again from other files (EXCLUDE).
 const EXCLUDE = ['.DS_Store', 'node_modules/', '__pycache__/', '*.pyc', '.session', '.case', '.window', '.devices.json', '.serial', '.uia2-started',
-  'server.log', '*.apk', '*.xapk', '*.aab', '*.ipa', '*_evidence.zip', 'full_logs/', 'upload_filing/', '*_eBug_review_*.html*', 'briefs/', '.live/'];
+  'server.log', '*.hubsave.tmp', '*.apk', '*.xapk', '*.aab', '*.ipa', '*_evidence.zip', 'full_logs/', 'upload_filing/', '*_eBug_review_*.html*', 'briefs/', '.live/'];
 // TIERS (2026-12-17). light: no original screenshot, recording, log, spec original or other large file; the 480 px
 // copies under .thumbs/ and an eBug batch's own images do go. full: everything EXCLUDE does not name.
 const MEDIA = ['*.png', '*.jpg', '*.jpeg', '*.heic', '*.gif', '*.mp4', '*.mov', '*.m4a', '*.wav', '*.mp3', '*.zip', '*.pdf', '*.key', '*.pptx', '*.fig'];
@@ -336,7 +342,10 @@ const sentNames = (out: string) => { const names: string[] = []; for (const l of
 
 /** `scope` narrows the push to one product or feature (`pdr`, `pdr/video-enhance`), `run` to one run folder; without
  *  them, everything. `tier` light sends the small files and the screenshots' small copies (made first), full the rest too. */
-export function pushOnce(opt: { scope?: string; run?: string; tier?: Tier; dryRun?: boolean; from?: string; to?: string; check?: boolean; state?: string; progress?: boolean; tokens?: boolean } = {}): Push {
+/** `exclude`: files (paths under the checkout) this push leaves on both sides as they are: the ones of a hub save this
+ *  computer is in conflict with (lib/hub-saves.ts › conflictPaths). `hold`: rsync patterns left out the same way: the
+ *  files a hub save could own, for a push that could not read the hub's journal first (lib/hub-saves.ts › SAVE_GLOBS). */
+export function pushOnce(opt: { scope?: string; run?: string; tier?: Tier; dryRun?: boolean; from?: string; to?: string; check?: boolean; state?: string; progress?: boolean; tokens?: boolean; exclude?: string[]; hold?: string[] } = {}): Push {
   const from = opt.from ?? ROOT, dryRun = !!opt.dryRun, tier: Tier = opt.tier ?? 'full';
   const local = opt.to !== undefined || isHub(), ssh = hubSsh();
   const to = opt.to ?? (local ? hubFolder() : ssh ? `${ssh}:${hubFolderName()}` : '');
@@ -357,7 +366,10 @@ export function pushOnce(opt: { scope?: string; run?: string; tier?: Tier; dryRu
   const sources = (runRel ? [`${runRel}/`, ...plans(runRel)] : opt.scope ? [`library/${opt.scope}/`, ...PLATFORM_DIRS.map(p => `at/${p}/${opt.scope}/`)] : SYNCED.map(d => `${d}/`)).filter(d => existsSync(join(from, d)));
   if (!sources.length) return fail(`nothing to send: ${opt.scope ? `library/${opt.scope}` : 'library/'} is not in this checkout.`);
   const sshArgs = local ? [] : ['-z', '-e', `ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new${pushKeyArg(from)}`];
-  const filters = [...EXCLUDE.flatMap(x => ['--exclude', x]), ...(tier === 'light' ? LIGHT : ['--exclude', '.thumbs/'])];
+  // a path with a / in it is matched against the whole path, so it names that one file (no pattern characters: [ * ? are escaped)
+  const held = [...(opt.exclude ?? []).filter(x => /^(library|at)\/[^\n]+$/.test(x)).flatMap(x => ['--exclude', x.replace(/[\[\]*?\\]/g, '\\$&')]),
+    ...(opt.hold ?? []).filter(x => /^(library|at)\/[\w.*\/-]+$/.test(x)).flatMap(x => ['--exclude', x])];
+  const filters = [...held, ...EXCLUDE.flatMap(x => ['--exclude', x]), ...(tier === 'light' ? LIGHT : ['--exclude', '.thumbs/'])];
   const args = ['-a', '-u', '-R', '--stats', ...(dryRun ? ['-n'] : []), ...sshArgs, ...filters];
   const progress = !!opt.progress && process.platform !== 'win32', say = (line: string) => { if (progress) process.stderr.write(`  ${line}\n`); };
   if (!findRsync()) return fail(RSYNC_MISSING);
@@ -512,7 +524,9 @@ const newestIn = (dir: string): number => { let n = 0; const walk = (d: string) 
 // them into its own state folder: per bug or TR the newest reading, per snapshot file the newest file. Never the
 // settings, a token, a passcode or the To do comments (those are typed on the hub's own pages and stay its own).
 const STATE_FILES = ['ebug-status.json', 'tr-cache.json'], STATE_DIRS = ['crash', 'known-bugs', 'quality', 'cs', 'gai'];
-const computer = () => hostname().replace(/\.local$/i, '').replace(/[^\w.-]/g, '-');
+// (SPEC_AGENT_V2_COMPUTER names it otherwise: two checkouts on one computer that are to count as two, as the tests' are)
+export const computerName = () => (process.env.SPEC_AGENT_V2_COMPUTER || hostname().replace(/\.local$/i, '')).replace(/[^\w.-]/g, '-').slice(0, 64);
+const computer = computerName;
 function sendState(to: string, sshArgs: string[], state = STATE_HOME) {
   const have = [...STATE_FILES, ...STATE_DIRS.map(d => `${d}/`)].filter(x => existsSync(join(state, x)));
   if (!have.length) return;
