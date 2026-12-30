@@ -1,21 +1,21 @@
 {
   "product": "pdr",
   "platform": "android",
-  "written_at": "2026-12-29T08:11:28.962Z",
+  "written_at": "2026-12-30T08:17:56.557Z",
   "by": "Claude",
-  "fingerprint": "2a1fd202a726b63f",
+  "fingerprint": "59b8b64e19c305ed",
   "facts": {
     "product": "pdr",
     "product_name": "PowerDirector",
     "platform": "android",
-    "today": "2026-12-29",
+    "today": "2026-12-30",
     "versions": [
       {
         "version": "17.0.5",
         "gm": "2026-12-30",
         "stage": "next",
         "ongoing": true,
-        "days_to_gm": 1,
+        "days_to_gm": 0,
         "uncovered_items": [
           "Switch data integration from Mixpanel to UMA",
           "Mariana Project: Lower Media Picker memory use when switching tabs",
@@ -29,11 +29,11 @@
         "gm": "2027-01-13",
         "stage": "later",
         "ongoing": true,
-        "days_to_gm": 15,
+        "days_to_gm": 14,
         "uncovered_items": [
           "Support foldable UI (EX: Samsung Fold) - Internal develop",
           "(Mini Drama) Update engine to Terra/Luna",
-          "AI Magic generator - 要能從server把user gen過的music download回來",
+          "AI Music generator - 要能從server把user gen過的music download回來",
           "Drop Talking Avatar",
           "Launcher data跟AI Magic的data在cms上分開",
           "AI-Generated Content Labels",
@@ -432,30 +432,30 @@
       ],
       "suite": {
         "name": "Core AT suite",
-        "build": 816,
-        "build_on": "2026-12-28",
-        "version": "17.1.0",
+        "build": 817,
+        "build_on": "2026-12-29",
+        "version": "17.0.5",
         "tests": 5666,
-        "pass": 3133,
-        "fail": 320,
-        "skip": 2213,
+        "pass": 3207,
+        "fail": 328,
+        "skip": 2131,
         "launch": {
-          "name": "SFT #351",
+          "name": "SFT #352",
           "tests": 7610,
-          "pass": 3990,
-          "fail": 369,
+          "pass": 4093,
+          "fail": 379,
           "blocked": 0,
-          "skip": 3251
+          "skip": 3138
         },
         "worst": [
           {
             "folder": "2_timeline_editing",
-            "fail": 162,
+            "fail": 161,
             "tests": 237
           },
           {
             "folder": "bft",
-            "fail": 74,
+            "fail": 90,
             "tests": 1745
           },
           {
@@ -465,12 +465,12 @@
           },
           {
             "folder": "ai_video_upscaler",
-            "fail": 14,
+            "fail": 13,
             "tests": 430
           },
           {
             "folder": "1_import",
-            "fail": 10,
+            "fail": 7,
             "tests": 113
           }
         ]
@@ -496,8 +496,8 @@
   ],
   "agentic": {
     "headline": {
-      "en": "Two QA decisions block the 17.0.5 GM on 12-30: how to test the three Mariana stability fixes and the move from Mixpanel to UMA. For 17.1.0, GM on 01-13, Ethan and Allen have 18 AI Music Generator fixes to verify, and 28 of its texts still need translating.",
-      "zh": "17.0.5 將於 12-30 GM，還有兩項待 QA 決定：Mariana 三項穩定性修正與 Mixpanel 轉 UMA 要怎麼測。17.1.0（01-13 GM）方面，AI Music Generator 有 18 個修正等 Ethan 與 Allen 驗證，另有 28 段文字尚待翻譯。"
+      "en": "Two QA decisions block the 17.0.5 GM on 12-30: how to test the three Mariana stability fixes and the move from Mixpanel to UMA. For 17.1.0, GM on 01-13, Ethan and Allen have 17 AI Music Generator fixes left to verify, and 28 of its texts still need translating.",
+      "zh": "17.0.5 將於 12-30 GM，還有兩項待 QA 決定：Mariana 三項穩定性修正與 Mixpanel 轉 UMA 要怎麼測。17.1.0（01-13 GM）方面，AI Music Generator 還有 17 個修正等 Ethan 與 Allen 驗證，另有 28 段文字尚待翻譯。"
     },
     "versions": [
       {
@@ -527,8 +527,8 @@
               "zh": "決定使用數據從 Mixpanel 移轉至 UMA 要手動測試或建立測試表"
             },
             "why": {
-              "en": "The version’s QA testing ticket lists Allen for it, and its Jira ticket is at the QA stage. QA needs the list of events to check before it can verify the data sent to UMA.",
-              "zh": "此版本的 QA 測試單把這一項列給 Allen，Jira 上的單也已在 QA 階段。需先確認哪些使用事件要檢查，QA 才能核對傳給 UMA 的資料。"
+              "en": "The version’s QA testing ticket lists Allen for it, while its Jira ticket is with Bally at the QA stage. QA needs the list of events to check before it can verify the data sent to UMA.",
+              "zh": "此版本的 QA 測試單把這一項列給 Allen，Jira 上的單則在 QA 階段、由 Bally 負責。需先確認哪些使用事件要檢查，QA 才能核對傳給 UMA 的資料。"
             },
             "who": "QA",
             "owner": "QA",
@@ -572,18 +572,18 @@
       {
         "version": "17.1.0",
         "status": {
-          "en": "GM is on 2027-01-13. The last full run of AI Music Generator, on 12-24, gave 157 passes, 41 failures and 18 blocked cases of 216; 40 of those results were carried from known problems. All 80 of its eBugs are open. Of the 38 from the test runs and the design check, 18 have a fix in the 12-28 build that is not fully verified, 19 are with RD and one is proposed not to be fixed. The other 42 were filed on 12-29 from the MUI test on the 12-28 build, where 15 of 27 cases passed and 12 failed: 28 texts stay in English in all 26 languages, ten languages show cut text, 25 have wrong wording and dates keep the English order. Five of the 42 are grouped eBugs for the 35 uncertain translations and a song length label that touches its value in Arabic, Persian and Hebrew; two other layout points were not filed because the Design shows the same. Eight questions for PM have not been sent. Another 15 road",
-          "zh": "GM 在 2027-01-13。AI Music Generator 最近一次完整測試在 12-24：216 個案例中 157 個通過、41 個失敗、18 個受阻，其中 40 個沿用已知問題的結果。它的 80 個 eBug 都還沒結案。來自測試與設計比對的 38 個當中，18 個的修正已在 12-28 的 build 中但還沒完整驗證，19 個在 RD 手上，1 個 RD 提議不修。另外 42 個來自 12-28 build 的 MUI 測試（27 個案例中 15 個通過、12 個失敗），已於 12-29 提交：28 段文字在 26 種語言中都還是英文，10 種語言有文字被截斷，25 種語言有用詞錯誤，日期也仍是英文的順序。42 個當中有 5 個是合併提交的 eBug，涵蓋 35 項翻譯疑問，以及阿拉伯文、波斯文、希伯來文的歌曲長度標籤緊貼數值；另外兩個版面問題因為設計稿也是這樣，所以沒有提交。八個 PM 問題尚未送出。另有 15 個路線圖項目沒有表格。"
+          "en": "GM is on 2027-01-13. The last full run of AI Music Generator, on 12-24, gave 157 passes, 41 failures and 18 blocked cases of 216. Of its 80 eBugs, 79 are open. Of the 38 from the test runs and the design check, 18 have a fix in the 12-28 build: one was verified and closed on 12-30, 17 are not verified yet. Another 19 are with RD, 14 of them in code review, and one is proposed not to be fixed. The other 42 come from the MUI test of 12-29, mainly texts left in English, wrong wording and cut text. Eight questions for PM have not been sent, and 15 roadmap items have no table.",
+          "zh": "GM 在 2027-01-13。AI Music Generator 最近一次完整測試在 12-24：216 個案例中 157 個通過、41 個失敗、18 個受阻。它的 80 個 eBug 中還有 79 個未結案。來自測試與設計比對的 38 個當中，18 個的修正已在 12-28 的 build 中：1 個已於 12-30 驗證通過並結案；其餘 17 個還沒驗證。另外 19 個在 RD 手上，其中 14 個正在程式碼審查；還有 1 個 RD 提議不修。其餘 42 個來自 12-29 的 MUI 測試，主要是文字仍為英文、用詞錯誤與文字被截斷。八個 PM 問題尚未送出，另有 15 個路線圖項目沒有測試表。"
         },
         "next": [
           {
             "do": {
-              "en": "Verify the 18 AI Music Generator fixes in the 12-28 build and re-run the cases they failed or blocked",
-              "zh": "在 12-28 的 build 上驗證 AI Music Generator 的 18 項修正，並重跑因此失敗或受阻的案例"
+              "en": "Verify the 17 remaining AI Music Generator fixes in the 12-28 build and re-run the cases they failed or blocked",
+              "zh": "在 12-28 的 build 上驗證 AI Music Generator 其餘 17 項修正，並重跑因此失敗或受阻的案例"
             },
             "why": {
-              "en": "Sixteen come from the test runs, among them the demo page that never opened, which blocked seven cases, and 13 other high-severity eBugs. Two come from the design check and are Allen’s to verify: the menu fill that sticks out of its rounded corners and the ticked checkbox in 「Manage」. In the language check of 12-29 the demo page, the way back to AI Magic and the 「Report」 menu item looked fixed, but that was not a full check.",
-              "zh": "其中 16 項來自測試，包括曾使 7 個案例受阻的示範頁無法開啟問題，以及另外 13 個高嚴重度 eBug。另外 2 項來自設計比對，由 Allen 驗證：選單底色超出圓角，以及「Manage」中已勾選方塊的樣式。12-29 的語言測試中，示範頁、返回 AI Magic 與「Report」選單項目看起來都已修好，但那不是完整驗證。"
+              "en": "Fifteen come from the test runs, among them the demo page that never opened, which blocked seven cases, and 12 other high-severity eBugs. Two come from the design check and are Allen’s to verify: the menu fill that sticks out of its rounded corners and the ticked checkbox in 「Manage」. These 17 are not yet on the 12-28 build’s test request for verification.",
+              "zh": "其中 15 項來自測試，包括曾使 7 個案例受阻的示範頁無法開啟問題，以及另外 12 個高嚴重度 eBug。另外 2 項來自設計比對，由 Allen 驗證：選單底色超出圓角，以及「Manage」中已勾選方塊的樣式。這 17 項都還沒列入 12-28 build 測試單的驗證清單。"
             },
             "who": "Agent",
             "owner": "Ethan / Allen",
@@ -598,11 +598,11 @@
               "zh": "修正 AI Music Generator 仍未解決的 6 個高嚴重度 eBug，優先處理同一首歌回傳兩次並重複扣點的問題"
             },
             "why": {
-              "en": "The other five: no refund when the network drops during a generation, saved songs that fall silent for up to eight seconds and then go on (DRA262612P0280), a plain server error shown for refused content, a song length that cannot go below 00:30 and, from the design check, a failed song’s warning icon shown in red. The fix for the icon is in code review; none is in a build yet.",
-              "zh": "其餘五個：生成途中斷網後沒有退點；已儲存的歌曲中途靜音最長約 8 秒後又繼續（DRA262612P0280）；內容被拒絕時只顯示一般的伺服器錯誤；歌曲長度無法設定到 00:30 以下；以及設計比對發現的失敗歌曲警告圖示顯示為紅色。圖示的修正正在程式碼審查，這些都還沒有進 build。"
+              "en": "The other five: no refund when the network drops during a generation, saved songs that fall silent for up to eight seconds, a plain server error shown for refused content, a song length that cannot go below 00:30, and a failed song’s warning icon shown in red. The fixes for the refund and the icon are in code review; none of the six is in a build yet.",
+              "zh": "其餘五個：生成途中斷網後沒有退點；已儲存的歌曲中途靜音最長約 8 秒；內容被拒絕時只顯示一般的伺服器錯誤；歌曲長度無法設定到 00:30 以下；失敗歌曲的警告圖示顯示為紅色。退點與圖示的修正正在程式碼審查，六個都還沒有進 build。"
             },
             "who": "RD",
-            "owner": "Yutung Lee / Remus Chiang",
+            "owner": "Yutung Lee / Remus Chiang / Ben Wang",
             "gm": true,
             "when": "now",
             "feature": "pdr/ai-music-generator",
@@ -721,15 +721,15 @@
           },
           {
             "do": {
-              "en": "Fix the 12 minor design differences of AI Music Generator that are not in a build yet",
-              "zh": "修正 AI Music Generator 尚未進 build 的 12 個輕微設計差異"
+              "en": "Get the 12 minor design fixes of AI Music Generator through code review and into a build",
+              "zh": "讓 AI Music Generator 的 12 個輕微設計修正通過程式碼審查並進 build"
             },
             "why": {
-              "en": "The design check of 12-24 found them: text weight, colours and positions on the 「Manage」 bar, the song rows and the Music page. Two fixes are in code review and ten are still with RD; none changes what a user can do.",
-              "zh": "這些是 12-24 設計比對發現的問題：「Manage」列、歌曲列與 Music 頁面上的字重、顏色與位置。其中 2 個的修正正在程式碼審查，10 個還在 RD 手上；都不影響使用者能做的操作。"
+              "en": "The design check of 12-24 found them: text weight, colours and positions on the 「Manage」 bar, the song rows and the Music page. All 12 are now in code review; none changes what a user can do.",
+              "zh": "這些是 12-24 設計比對發現的問題：「Manage」列、歌曲列與 Music 頁面上的字重、顏色與位置。12 個目前都在程式碼審查，都不影響使用者能做的操作。"
             },
             "who": "RD",
-            "owner": "Yutung Lee",
+            "owner": "Yutung Lee / Remus Chiang",
             "gm": false,
             "when": "now",
             "feature": "pdr/ai-music-generator",
@@ -757,8 +757,8 @@
   },
   "at": {
     "headline": {
-      "en": "The 12-28 AT launch on the 17.1.0 build ran 7,610 tests: 3,990 passed, 369 failed and 3,251 were skipped. The basic function tests recovered, with 74 failures against 968 on 12-24. Timeline editing now fails most (162), and AIGC Watermark skipped 535 of its 725 tests. Both Reel Creator conversions are confirmed but have no results yet.",
-      "zh": "12-28 的 AT 測試使用 17.1.0 版本，共 7,610 項：3,990 項通過、369 項失敗、3,251 項略過。基本功能測試已恢復，失敗從 12-24 的 968 項降到 74 項。目前失敗最多的是時間軸編輯（162 項），AIGC Watermark 的 725 項則有 535 項略過。兩份 Reel Creator 的轉換都已確認，但還沒有測試結果。"
+      "en": "The 12-29 AT launch on the 17.0.5 build ran 7,610 tests: 4,093 passed, 379 failed and 3,138 were skipped. Timeline editing fails most (161 of 237), then the basic function tests (90). Both Reel Creator conversions are confirmed but have no results yet.",
+      "zh": "12-29 的 AT 測試使用 17.0.5 版本，共 7,610 項：4,093 項通過、379 項失敗、3,138 項略過。失敗最多的是時間軸編輯（237 項中 161 項），其次是基本功能測試（90 項）。兩份 Reel Creator 的轉換都已確認，但還沒有測試結果。"
     },
     "next": [
       {
@@ -767,8 +767,8 @@
           "zh": "為 AIGC Watermark AT 備妥缺少的 Image to Video 任務、歌曲與已存專案"
         },
         "why": {
-          "en": "Of 725 tests, 22 failed and 535 were skipped. Several failures come from this missing data. Also check why the timeline tests could not find AI tools and 「Text」 this time; most of those steps passed in the previous launch.",
-          "zh": "725 項測試中，22 項失敗、535 項略過，其中多項失敗是因為缺少這些資料。另需確認時間軸測試這次為何找不到 AI 工具與「Text」，這些步驟大多在前一次測試還通過。"
+          "en": "On 12-28, 22 of 725 tests failed and 535 were skipped; on 12-29 it was 24 and 504. Several of the 12-28 failures come from this missing data.",
+          "zh": "12-28 的 725 項測試中有 22 項失敗、535 項略過；12-29 則是 24 項失敗、504 項略過。12-28 的失敗中有多項是因為缺少這些資料。"
         },
         "who": "QA",
         "owner": "Allen",
@@ -778,12 +778,12 @@
       },
       {
         "do": {
-          "en": "Investigate why 162 of 237 timeline editing tests failed in the core AT suite",
-          "zh": "查明核心 AT 套件的 237 項時間軸編輯測試中，為何有 162 項失敗"
+          "en": "Investigate why 161 of 237 timeline editing tests failed in the core AT suite",
+          "zh": "查明核心 AT 套件的 237 項時間軸編輯測試中，為何有 161 項失敗"
         },
         "why": {
-          "en": "Nearly all of them failed in the last four launches too. They are the tests that edit the main video and the main photo, so check for a shared setup or navigation failure first.",
-          "zh": "其中幾乎全部在最近四次測試都失敗，而且都是編輯主軌影片與主軌相片的測試，先確認是否有共用的設定或操作步驟出錯。"
+          "en": "The 12-28 launch had 162 failures here, and earlier launches failed the same way. They are the tests that edit the main video and the main photo, so check for a shared setup or navigation failure first.",
+          "zh": "12-28 的測試也有 162 項失敗，更早的幾次也一樣。這些都是編輯主軌影片與主軌相片的測試，先確認是否有共用的設定或操作步驟出錯。"
         },
         "who": "QA",
         "owner": "Allen",
@@ -795,8 +795,8 @@
           "zh": "查明 Text to Image 的測試為何打不開 Text to Image 頁面"
         },
         "why": {
-          "en": "All 35 failures stop at or near the entry, from every place the tests start, so 594 of 777 tests are skipped. They failed the same way in the last four launches.",
-          "zh": "35 項失敗都停在進入頁面前後，不論從哪個入口開始都一樣，因此 777 項中有 594 項略過。最近四次測試都是如此。"
+          "en": "The 12-29 launch again had 35 failures and skipped 594 of 777 tests, the same as before. In the earlier launches every failure stopped at or near the entry, wherever the test started.",
+          "zh": "12-29 的測試同樣有 35 項失敗，777 項中有 594 項略過，與先前相同。先前幾次的失敗都停在進入頁面前後，不論從哪個入口開始都一樣。"
         },
         "who": "QA",
         "owner": "Allen",
@@ -849,12 +849,12 @@
       },
       {
         "do": {
-          "en": "Check whether the 58 export speed failures are a real slowdown or an outdated target time",
-          "zh": "確認 58 項匯出速度測試失敗是真的變慢，還是目標時間已不適用"
+          "en": "Check whether the export speed failures in the basic function tests are a real slowdown or an outdated target time",
+          "zh": "確認基本功能測試中的匯出速度失敗是真的變慢，還是目標時間已不適用"
         },
         "why": {
-          "en": "They make up most of the 74 failures left in the basic function tests. Each export is slower than the best recorded time, and they have failed in every recent launch.",
-          "zh": "基本功能測試剩下的 74 項失敗大多是這些。每次匯出都比最佳紀錄慢，而且最近每次測試都失敗。"
+          "en": "They were 58 of the 74 basic function failures on 12-28, each slower than the best recorded time. On 12-29, on the 17.0.5 build, the basic function failures rose to 90, so look at what the other 16 are too.",
+          "zh": "12-28 的基本功能測試有 74 項失敗，其中 58 項是匯出速度，每次都比最佳紀錄慢。12-29 在 17.0.5 build 上，基本功能測試的失敗增為 90 項，也請一併確認多出的 16 項是什麼。"
         },
         "who": "QA",
         "owner": "Allen",
