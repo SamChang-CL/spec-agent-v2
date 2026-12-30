@@ -413,6 +413,10 @@ below). For one capability's software: `node scripts/install.ts <its id> --apply
 - **Use**:
   - Send: `node scripts/hub.ts push [<product>[/<feature>]]` (`--dry-run` shows what would go). It also happens by
     itself during a run and while the pages are open.
+  - After a `git pull`: a file git wrote here (tracked, unchanged, newer than its commit) is held back where the
+    hub's copy is work git never had; the push's line counts and names those files (`--dry-run` lists them all).
+    Nothing to do when the hub's copies are the newer work. To put this checkout's committed versions over them
+    after looking at both: `node scripts/hub.ts push [<product>[/<feature>]] --git-over-hub`.
   - Look: `node scripts/hub.ts` shows the hub, whether it answers and the last push; open the address it prints.
   - Save table edits on the working computer and then push. The hub accepts To do comments, step marks,
     update requests and wishes. Keep passcodes private. Older server output may include credentials.

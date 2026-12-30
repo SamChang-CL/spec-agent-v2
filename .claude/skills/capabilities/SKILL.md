@@ -354,7 +354,9 @@ When a goal could belong to two capabilities, this is how they divide. The full 
   (a Windows computer gets rsync once, with `node scripts/install.ts hub --apply`: it has none of its own). It also happens by itself:
   the small files and small copies of the screenshots after each recorded case and, while `pages.ts` is open, every
   10 minutes for a running feature and every hour for everything; the originals and logs at each checkpoint and
-  wrap-up. What is saved on the hub's pages (a table, Design decisions, the Dashboard's marks) is kept in the hub's
+  wrap-up. A file git wrote here (after a pull or a checkout) is not sent over work on the hub that git never had:
+  the push's line names what it held back, and `--git-over-hub` sends it for a person who looked at both.
+  What is saved on the hub's pages (a table, Design decisions, the Dashboard's marks) is kept in the hub's
   folder and comes back by itself before each push and every 2 minutes while `pages.ts` is open; `node
   scripts/hub.ts saves` lists what this checkout took and any save it could not take (`take <id>` / `keep <id>`
   settles one; a taken save is uncommitted until one computer commits it). To make a computer the hub: `node scripts/hub.ts on`, turn on Remote Login, then `node scripts/pages.ts

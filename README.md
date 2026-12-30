@@ -798,7 +798,10 @@ straight to the hub with rsync over SSH, so the hub's Dashboard is the complete 
 
 - **Sending** (any computer): `node scripts/hub.ts push [<product>[/<feature>]] [--dry-run]` sends this checkout's
   `library/` and `at/`: cases, results, run screenshots, logs, design boards and captures, committed or not. Nothing
-  is deleted on the hub, and a file that is newer there is never replaced (the push's line names it). Nothing is
+  is deleted on the hub, and a file that is newer there is never replaced (the push's line names it). A file git
+  wrote here (after a pull or a checkout: tracked, unchanged, newer than its commit) is not sent over a copy on the
+  hub that holds work git never had: the line names what was held back, and `--git-over-hub` sends it for a person
+  who looked at both (2026-12-30; `scripts/PAGES.md` › *The hub*). Nothing is
   set up or typed on a sending computer: the push signs in with the repo's own key (`hub-key/`, below). A Windows
   computer needs rsync once (`node scripts/install.ts hub --apply`, [Windows notes](#2-install)).
 - **The push key** (2026-12-18): one SSH key pair is committed in `hub-key/`, so having the repo is what lets a

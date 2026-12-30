@@ -541,6 +541,10 @@ export function savesHere(opt: { root?: string; state?: string } = {}): { fetche
 }
 /** The files of the hub's saves this checkout holds another version of: left out of its pushes until a person chooses. */
 export const conflictPaths = (opt: { root?: string; state?: string } = {}): string[] => [...new Set(savesHere(opt).entries.filter(e => e.state === 'conflict').flatMap(e => e.paths))];
+/** The files of the hub's saves a person chose this checkout's version of (`hub.ts saves keep`), while each is still
+ *  what was kept: a push sends them though git wrote them here (lib/hub.ts › PULLED). */
+export const keptPaths = (opt: { root?: string; state?: string } = {}): string[] => { const root = opt.root ?? ROOT;
+  return [...new Set(Object.values(readTaken(opt.state ?? STATE_HOME, root).entries).filter(n => n.state === 'kept' && n.files).flatMap(n => Object.entries(n.files!).filter(([p, f]) => f.have !== null && hashOf(root, p) === f.have).map(([p]) => p)))]; };
 /** This checkout's own pages wrote these files (a mark set or taken off here): they are its own later work, also
  *  when a mark is back at what it was before a hub save, which a file that git put back looks like too. */
 export function noteOwn(paths: string[], opt: { root?: string; state?: string } = {}): void {

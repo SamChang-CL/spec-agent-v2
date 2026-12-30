@@ -680,6 +680,19 @@ belongs to no skill.
   from a hub that asks for a passcode (until then its pages say so, pushes to it go on, and the hub names and
   restores a saved file a push replaced), the journal's English labels, and whether To do comments, step marks
   and wishes (the state folder's own) should travel too.
+- **A file git wrote goes only over a copy git knows (2026-12-30).** Found by the agent on the hub computer, not
+  asked for by anyone: after a `git pull` of 7 commits in the working checkout, `node scripts/hub.ts push pdr --light`
+  would have replaced the hub's `library/pdr/summary.android.json` (written 10:48 UTC on 2026-12-29 by another
+  computer; git's copy was committed 09:52 UTC) and `library/pdr/knowledge/inbox.md` (8 entries on the hub that git
+  never had), because git gives a file it writes the time of the pull and `rsync -u` sends the newer file. That day
+  it was stopped by hand (the two local files' times set just before the hub's). The rule was then built in a
+  session of its own, which weighed 「use the commit's time instead of the file's」 against 「never send over a copy
+  git never had」 and took the second: the repo commits a day's files in one commit, so a commit's time is later
+  than much of the work it could replace. Measured before building, read only: a fresh checkout against the hub's
+  folder would have replaced 52 files there that were never committed (most of them `library/phd/` knowledge,
+  requests and one table, on the hub since 2026-12-23). Added without being asked, and said so: `--git-over-hub`
+  (a held file otherwise has no way through) and `POST /__copies` on the hub's pages (the push key reads no file).
+  User, on the report: "commit and push, then merge to main" (`scripts/PAGES.md` › *The hub*, `lib/hub.ts` › PULLED).
 - **The pages server restarts itself (2026-12-18).** User: "some parts of the pages can refresh without reloading
   the entire page, some parts require reloading the entire page, and some parts require stopping and starting the
   pages/hub again … is it possible to make it so that the page can refresh without reloading the entire page or

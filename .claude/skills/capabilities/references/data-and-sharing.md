@@ -59,6 +59,13 @@ that asks for a passcode hands nothing back to the other computers yet: its page
 `node scripts/hub.ts` names a saved file that a push replaced (`saves restore <id>` puts it back). To do
 comments, step marks, wishes and answers are not part of this: they stay where they were entered.
 
+**A push after a `git pull`** never puts a file that git wrote (a pull, a checkout, a stash, a fresh clone: tracked,
+unchanged, newer than its commit) over a copy on the hub that holds work git never had. Such a file is sent only
+where the hub has no copy, the same content, or an earlier committed version of it; the push's line counts and
+names the files held back, `node scripts/hub.ts push --dry-run` lists them all, and `--git-over-hub` sends them
+for a person who looked at both. A hub whose pages cannot be asked what it holds keeps them out of that push. See
+[the rule](../../../../scripts/lib/hub.ts) (PULLED).
+
 The agent's summary is `library/<product>/summary.<platform>.json`. Reader feedback stays on the server
 where it was entered, under the state folder's `summary/` (wishes: `wishlist/`). For a missing comment, check which address
 the reader used. The hub has its own discussion. The server's command `node scripts/settings.ts` shows

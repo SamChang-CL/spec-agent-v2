@@ -332,6 +332,21 @@ test('the marks: saved on the hub from any computer, journaled, and merged into 
     // the acknowledgement route takes JSON from a computer's name only, and the journal is the hub's alone
     assert.equal((await ask(port, 'POST', '/__saves/ack', J, JSON.stringify({ computer: 'a b', entries: {} }))).status, 400);
     assert.equal((await ask(port, 'POST', '/__saves/ack', { 'content-type': 'text/plain' }, '{}')).status, 415);
+    // what the hub holds, asked by a pushing computer for the files git wrote there (2026-12-30; lib/hub.ts › PULLED):
+    // each file's content as git names it, for files under library/ and at/ only, and nothing is changed by asking
+    const blobOf = (f: string) => { const x = readFileSync(f); return createHash('sha1').update(`blob ${x.length}\0`).update(x).digest('hex'); };
+    const CSV = 'library/zz/demo/android/cases.csv', held = { [CSV]: { blob: blobOf(join(hub.dir, 'cases.csv')) }, 'library/zz/none.md': null };
+    const cp = await ask(port, 'POST', '/__copies', { ...J, ...REMOTE }, JSON.stringify({ paths: [CSV, 'library/zz/none.md', '../.spec-agent-v2/settings.json', 'scripts/pages.ts', 'library/../hub.json'] }));
+    assert.equal(cp.status, 200, cp.text); assert.deepEqual(cp.json, held);
+    assert.equal((await ask(port, 'POST', '/__copies', J, '{"paths":"library"}')).status, 400);
+    assert.equal((await ask(port, 'POST', '/__copies', { 'content-type': 'text/plain' }, '{}')).status, 415);
+    assert.equal((await ask(port, 'POST', '/__copies', { ...J, 'sec-fetch-site': 'cross-site' }, '{"paths":[]}')).status, 403);
+    assert.deepEqual(lib(w, `import { askCopies } from './scripts/lib/hub.ts'; console.log(JSON.stringify(askCopies(${JSON.stringify([CSV, 'library/zz/none.md'])})));`), { copies: held });
+    // and the file a person kept is one a push sends though git wrote it there, while it is still what was kept
+    const kept = () => lib(w, `import { keptPaths } from './scripts/lib/hub-saves.ts'; console.log(JSON.stringify(keptPaths()));`);
+    assert.deepEqual(kept(), ['library/zz/demo/regression.json']);
+    writeFileSync(join(w.root, 'library', 'zz', 'demo', 'regression.json'), JSON.stringify({ android: { since: '2026-01-02', state: 'na', note: 'changed since' } }, null, 2) + '\n');
+    assert.deepEqual(kept(), []);
   } finally { await server.stop(); }
 });
 
@@ -342,6 +357,7 @@ test('a working computer\'s pages: Save and the marks from another computer, und
     const P = '/zz/demo/android/cases', d = (await ask(port, 'GET', `${P}/data.json`, REMOTE)).json;
     assert.deepEqual([d.save, 'save_off' in d, d.hub, d.remote], [true, false, false, true]);
     assert.equal((await ask(port, 'GET', '/__saves')).status, 404, 'no journal on a working computer');
+    assert.equal((await ask(port, 'POST', '/__copies', J, '{"paths":[]}')).status, 404, 'and only the hub says what it holds');
     const rows = [{ ...Object.fromEntries(COLS.map(k => [k, d.rows[0][k] ?? ''])), Action: 'Tap twice' }];
     const save = (base: object, headers: object, by?: string) => ask(port, 'POST', `${P}/save`, { ...J, ...headers } as Record<string, string>, JSON.stringify({ rows, decisions: [], summary: '', notes: [], base, ...(by ? { by } : {}) }));
     let r = await save({ version: 1, src: d.src }, REMOTE, 'Mei');
@@ -388,6 +404,7 @@ test('a hub that asks other computers for its passcode asks it of the journal to
   try {
     assert.equal((await ask(port, 'GET', '/__saves', REMOTE)).status, 401);
     assert.equal((await ask(port, 'POST', '/__saves/ack', { ...J, ...REMOTE }, JSON.stringify({ computer: 'mac-a', entries: {} }))).status, 401);
+    assert.equal((await ask(port, 'POST', '/__copies', { ...J, ...REMOTE }, '{"paths":[]}')).status, 401, 'and of what it holds: a push from another computer then holds the files git wrote back');
     assert.equal((await ask(port, 'POST', '/zz/demo/android/cases/save', { ...J, ...REMOTE }, JSON.stringify({ rows: [] }))).status, 401, 'and a Save from a reader who has not signed in');
     assert.equal((await ask(port, 'GET', '/__saves')).status, 200);   // this computer needs none
     // and its pages say that no other computer can fetch what is saved here (`closed`), instead of 「not yet taken」

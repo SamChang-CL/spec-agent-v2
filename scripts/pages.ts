@@ -77,7 +77,7 @@ import { COOKIE, attempts, hasSession, passcodeMatches, safeNext, sessionOf } fr
 import { THEME_JS, withShared } from './lib/page-shared.ts';
 import { rulesData } from './lib/rules.ts';
 import { SEAT } from './lib/settings.ts';
-import { hubAddress, hubAnswers, hubFolder, hubPort, hubSetting, hubSsh, isOwnAddress, kickPush, recentRuns } from './lib/hub.ts';
+import { copiesAt, hubAddress, hubAnswers, hubFolder, hubPort, hubSetting, hubSsh, isOwnAddress, kickPush, recentRuns } from './lib/hub.ts';
 import { RESTART, SUPERVISED, carried, handOver, importClosure, standalone, supervise, supervised } from './lib/supervise.ts';
 
 const MAX_LIVE = 12;
@@ -1056,7 +1056,7 @@ const bodyOf = (req: import('node:http').IncomingMessage, max: number, ms: numbe
   req.on('data', take); req.once('end', () => end(Buffer.concat(parts))); req.once('error', () => end('slow')); req.once('close', () => { if (!req.complete) end('slow'); });
 });
 // the Dashboard's own writes, each sent by its page as JSON (boards-page.tpl, at-page.tpl)
-const JSON_POSTS = new Set(['/__saves/ack', '/regression', '/skipped', '/ebugs/refresh', '/escapes/tag', '/cs/correct', '/roadmap/refresh', '/gai/refresh', '/summary/comment', '/summary/ask', '/summary/step', '/wishlist', '/at/source', '/at/refresh']);
+const JSON_POSTS = new Set(['/__saves/ack', '/__copies', '/regression', '/skipped', '/ebugs/refresh', '/escapes/tag', '/cs/correct', '/roadmap/refresh', '/gai/refresh', '/summary/comment', '/summary/ask', '/summary/step', '/wishlist', '/at/source', '/at/refresh']);
 async function handle(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) {
   const url = req.url ?? '/', write = req.method !== 'GET' && req.method !== 'HEAD';
   const refuse = (status: number, error: string, more: object = {}) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(write ? { connection: 'close' } : {}) }); res.end(JSON.stringify({ error, ...more })); };
@@ -1134,6 +1134,16 @@ async function handle(req: import('node:http').IncomingMessage, res: import('nod
       res.writeHead(ok ? 200 : 400, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(ok ? { ok: true } : { error: 'Not an acknowledgement.' })); return;
     }
     refuse(404, 'Nothing here.'); return;
+  }
+  // what the hub holds of the files a pushing computer has only as git wrote them: each one's content as git names it,
+  // so that computer can tell an earlier committed version from work git never had (lib/hub.ts › PULLED). It reads,
+  // and changes nothing; behind the passcode like /__saves when one is set.
+  if (url === '/__copies' && req.method === 'POST') {
+    if (!hubMode.on) { res.writeHead(404, { 'content-type': 'application/json' }); res.end('{}'); return; }
+    let raw = '', over = false; for await (const c of req) { if (raw.length > 400_000) over = true; else raw += c; }
+    let paths: unknown; try { paths = over ? undefined : JSON.parse(raw)?.paths; } catch { /* not JSON */ }
+    if (!Array.isArray(paths)) { refuse(400, 'Not a list of files.'); return; }
+    sendText(req, res, 200, { 'content-type': 'application/json', 'cache-control': 'no-store' }, JSON.stringify(copiesAt(ROOT, paths))); return;
   }
   if (url === '/settings' || url === '/settings/') { if (url === '/settings') { res.writeHead(301, { location: '/settings/' }); res.end(); return; } sendText(req, res, 200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }, settingsPage(here(req))); return; }
   if (url === '/settings/rules' || url === '/settings/rules/') { if (url === '/settings/rules') { res.writeHead(301, { location: '/settings/rules/' }); res.end(); return; } sendText(req, res, 200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }, rulesPage()); return; }

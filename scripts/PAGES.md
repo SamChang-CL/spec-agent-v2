@@ -876,7 +876,7 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   the complete one. **Files travel by rsync over SSH, never by git** (user, the same day: "it shouldn't be using git
   to sync"; expected on the hub: logs, key images, cases, results, design boards): `node scripts/hub.ts push` sends a
   checkout's `library/` and `at/`, git-ignored files included, `-a -u` with no delete, so a file newer on the hub is
-  never replaced; session and pid files, app builds and evidence ZIPs are left out; each push leaves a mark the hub's
+  never replaced (and a file git wrote never goes over work git never had: 2026-12-30, next line); session and pid files, app builds and evidence ZIPs are left out; each push leaves a mark the hub's
   `hub.ts` lists. **The hub's folder** (`hub.json` › `folder`, `~/spec-agent-v2-hub`) is its own clone, not a working
   checkout: sparse, with `library/` and `at/` outside git's hands, so git only keeps the code on `origin/main`
   (`lib/hub.ts` › `pullOnce`, fast-forward only, every 5 minutes from the server) and never meets the synced files.
@@ -909,6 +909,37 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   pulls again before each new try, so a fix on main still arrives. Not built yet: a key limited to the hub's folder for the SSH account, a way in from
   outside the office network, a limit on how long the hub keeps originals; and still: the state folder's data (To do
   summaries and comments, crash readings, known bugs, AT and Skip marks) and runs in progress reaching the hub.
+- **A file git wrote goes only over a copy git knows (2026-12-30).** rsync `-u` believes a file's time, and git
+  gives every file it writes the time it wrote it, so after a pull (a checkout, a stash, a reset, a fresh clone or
+  worktree) committed content looked newer than what another computer sent to the hub after that content was made.
+  Found on the hub computer that day: a push after a pull of 7 commits would have put the committed
+  `library/pdr/summary.android.json` and `knowledge/inbox.md` (committed 09:52 UTC the day before) over the hub's
+  copies of 10:48 and 10:27, another computer's work that git never had; it was stopped by hand.
+  **The rule** (`lib/hub.ts` › PULLED, inside `pushOnce`, so the pushes a running `pages.ts` and a run start by
+  themselves follow it too): a tracked file with no change against HEAD whose time is later than the commit that
+  last changed it was written there by git. It is sent where the hub has no copy, the same content, or an earlier
+  committed version of that file (one of the versions in this checkout's history of the path: the checkout's is
+  then the later one, whatever the two times say). Over any other copy it is not sent: that copy is work git never
+  had, it stays with its time, and the push's line counts the files held back and names the first three
+  (`--dry-run` says the same and lists every name). Untracked files, changed files, and a file written and then
+  committed on this computer (older than its commit) go by their time as before.
+  **Why not the commit's time.** 「Use the time of the last commit instead of the file's」 was weighed and not
+  taken: a day's files are committed here in one commit, so content written at 08:00 and committed at 11:00 would
+  still replace another computer's work of 09:00; and a copy the hub got from a pull before this rule carries that
+  pull's time, later than the commit of the version that should replace it. Content decides, times do not.
+  **What the hub holds** is read in its folder on the hub computer and asked of its pages from any other: `POST
+  /__copies` with the paths, answered with each file's content as git names it (files under `library/` and `at/`
+  only, nothing through a link; behind the passcode like `/__saves`; it changes nothing). A hub that cannot be
+  asked (pages off, code from before this, a passcode) keeps those files out of that push, the line says why, and
+  they go with the next push that can ask. **Also:** the roadmap's own output (`releases.json`, a feature's
+  `release.json`) is held the same way and counted apart, since the hub reads the sheet itself; a person who looked
+  at both sends git's version with `node scripts/hub.ts push … --git-over-hub` (never a background push); a file a
+  person kept with `hub.ts saves keep` is sent. **Cost:** one more rsync dry run per push, and git (one `ls-files`,
+  one `diff`, one `log`) only when that run names a file: on a 12,000-file library 0.4 s more for everything, 0.05 s
+  for one feature; a fresh clone's first push compares every file once (about 5 s). **Not covered:** a rebase made
+  on this computer gives its own commits' files the time of the rebase, so they go by time as before; and a file
+  that is sent still carries the time git wrote it, so work another computer wrote before that time and sends
+  later is refused as 「newer on the hub」 and named there, as it always was.
 - **Saves from any computer and on the hub (user, 2026-12-29).** The user: 「save should be made to work on any
   computer like the pm question save, same for other buttons」; where a Save made on the hub should go: 「save it on
   the hub, is it possible to send a https package back or something to the related device to mark them saved?」;

@@ -2,12 +2,16 @@
 // (user, 2026-12-11; lib/hub.ts has the rules).
 // On any computer:
 //   node scripts/hub.ts                         the hub the repo names, whether it answers, and this computer's part
-//   node scripts/hub.ts push [<product>[/<feature>] | --run <run dir>] [--light] [--dry-run] [--quiet]
+//   node scripts/hub.ts push [<product>[/<feature>] | --run <run dir>] [--light] [--dry-run] [--quiet] [--git-over-hub]
 //                                               send this checkout's library/ and at/ to the hub with rsync over SSH
 //                                               (cases, results, screenshots, logs, design files; committed or not).
 //                                               --light: the small files and 480 px copies of the screenshots only
 //                                               (what a run sends after each recorded case); --quiet: say nothing
-//                                               unless it fails for a new reason (the asks made in the background)
+//                                               unless it fails for a new reason (the asks made in the background).
+//                                               A file git wrote here (a pull, a checkout: tracked, unchanged, newer
+//                                               than its commit) is held back where the hub's copy is work git never
+//                                               had, and the line names it (lib/hub.ts › PULLED); --git-over-hub sends
+//                                               those all the same, for a person who looked at both
 // On the computer that is to be the hub:
 //   node scripts/hub.ts on [--passcode <code> | --no-passcode] [--with-pages | --no-pages]
 //                                               mark it (its own setting), make the hub's folder, write hub.json.
@@ -38,7 +42,7 @@
 import { ROOT, arg } from './lib/library.ts';
 import { DEFAULT_PORT, PUSH_KEY, SYNCED, freeSpace, hubAddress, hubFile, hubFolder, hubPort, hubSetting, hubSsh, installPushKey, isOwnAddress, lastPull, newPushKey, pushKeyInstalled, pushKeyPrint, lastPush, mergeState, ownAddress, pullLine, pullOnce, pushLine, pushMarks, pushOnce,
   recordPull, recordPush, setHub, fetchHubAnswers, setupHubFolder, hubPackages, size, tidy, writeHubAddress } from './lib/hub.ts';
-import { conflictPaths, pushHold, fetchHubSaves, fetchedLines, restoreSave, savesHere, savesView } from './lib/hub-saves.ts';
+import { conflictPaths, keptPaths, pushHold, fetchHubSaves, fetchedLines, restoreSave, savesHere, savesView } from './lib/hub-saves.ts';
 import { settingsFile } from './lib/settings.ts';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { supervise, supervised } from './lib/supervise.ts';
@@ -161,13 +165,21 @@ if (!cmd) {
   // a push that could not ask leaves the files a hub save could own out (lib/hub-saves.ts › pushHold)
   let hold: string[] = [];
   if (!dryRun) { const got = await fetchHubSaves(); for (const l of fetchedLines(got)) console.log(`Hub: ${l}`); const h = pushHold(got); hold = h.hold; if (h.line && !quiet) console.log(`Hub: ${h.line}`); }
-  const p = pushOnce({ scope: run ? undefined : value, run, tier: has('--light') ? 'light' : 'full', dryRun, check: !quiet, progress: !quiet && !!process.stderr.isTTY, exclude: conflictPaths(), hold });
+  // a file git wrote here never goes over work on the hub that git never had (lib/hub.ts › PULLED), unless a person
+  // says so for this push (--git-over-hub) or chose this checkout's version of a hub save (saves keep)
+  const p = pushOnce({ scope: run ? undefined : value, run, tier: has('--light') ? 'light' : 'full', dryRun, check: !quiet, progress: !quiet && !!process.stderr.isTTY, exclude: conflictPaths(), hold,
+    ...(has('--git-over-hub') ? { pulled: 'send' as const } : {}), keep: keptPaths() });
   const before = lastPush(), what = `${run ?? value ?? 'everything'}${has('--light') ? ' (light)' : ''}`;
   if (!dryRun && !p.busy) recordPush(p, what);
   // and the one thing read back: the answers readers saved on the hub's pages (lib/hub.ts fetchHubAnswers)
   if (!dryRun && !run) { const got = await fetchHubAnswers(); if (!got.ok && !quiet) console.log(`Hub: answers saved on its pages were not fetched (${got.why}).`); }
   // in the background a failure is said once, not at every recorded case
   if (!quiet || (!p.ok && !p.busy && before?.line !== pushLine(p))) console.log(`Hub: ${pushLine(p)}`);
+  // the files held back (lib/hub.ts › PULLED): nothing is asked of anyone when the hub's copies are the newer work
+  if (!quiet && p.pulled?.length) {
+    if (dryRun && p.pulled.length > 3) for (const f of p.pulled) console.log(`  held back: ${f}`);
+    console.log(`Hub: ${p.pulledWhy ? 'they go with the next push that can ask the hub.' : 'nothing to do where the hub\'s copies are the newer work.'} To put this checkout's committed versions over the hub's all the same: node scripts/hub.ts push ${run ? `--run ${run} ` : value ? `${value} ` : ''}--git-over-hub${!dryRun && p.pulled.length > 3 ? '   (every name: --dry-run)' : ''}`);
+  }
   if (!p.ok && !quiet) process.exit(1);
 } else if (cmd === 'saves') {
   if (value && !(['take', 'keep', 'restore'].includes(value) && /^[a-f0-9]{6,32}$/.test(third ?? ''))) { console.error('Usage: node scripts/hub.ts saves [take <id> | keep <id> [--older]]   (on the hub: saves restore <id>)'); process.exit(2); }
@@ -237,4 +249,4 @@ if (!cmd) {
     before: () => { for (const l of hubPackages(folder)) console.log(`Hub: ${l}`); },   // also after a pull changed what the pages need
     onFail: () => { spawnSync(process.execPath, [join(folder, 'scripts', 'hub.ts'), 'pull', '--quiet'], { cwd: folder, stdio: 'inherit', timeout: 150_000 }); },
     say: l => console.log(l.replace(/^Pages:/, 'Hub: its pages')) });
-} else { console.error('Usage: node scripts/hub.ts [push [<product>[/<feature>] | --run <run dir>] [--light] [--dry-run] | saves [take <id> | keep <id> [--older] | restore <id>] | on [--passcode <code> | --no-passcode] [--with-pages] | serve | autostart [on|off] | tidy | key [new] | off | address [<url>] | pull]'); process.exit(2); }
+} else { console.error('Usage: node scripts/hub.ts [push [<product>[/<feature>] | --run <run dir>] [--light] [--dry-run] [--git-over-hub] | saves [take <id> | keep <id> [--older] | restore <id>] | on [--passcode <code> | --no-passcode] [--with-pages] | serve | autostart [on|off] | tidy | key [new] | off | address [<url>] | pull]'); process.exit(2); }
