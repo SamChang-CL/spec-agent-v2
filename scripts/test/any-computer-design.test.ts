@@ -273,33 +273,33 @@ const T = vm.runInNewContext(`${cut('const T = {', '\nconst t = k =>')}; T`) as 
 /** The part of the page script that decides who saves and what the hub line says, run on its own. */
 function pageWho(D: object, opt: { L?: string; protocol?: string; kept?: string; answer?: string | null } = {}) {
   const els: Record<string, any> = {}, el = (id: string) => els[id] ??= { id, value: '', hidden: false, textContent: '', title: '', classList: { names: new Set<string>(), add(n: string) { this.names.add(n); }, remove(n: string) { this.names.delete(n); }, toggle(n: string, on: boolean) { on ? this.names.add(n) : this.names.delete(n); } } };
-  const store: Record<string, string> = opt.kept ? { 'spec-agent-v2-q-by': opt.kept } : {}, asked: string[] = [], L = opt.L ?? 'en';
+  const store: Record<string, string> = opt.kept ? { 'spec-agent-v2-q-by': opt.kept } : {}, asked: string[] = [], said: string[] = [], L = opt.L ?? 'en';
   const ctx: any = { D, L, $: el, t: (k: string) => T[L][k] ?? T.en[k], location: { protocol: opt.protocol ?? 'http:' }, document: { activeElement: null },
-    localStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } }, prompt: (q: string) => { asked.push(q); return opt.answer ?? null; }, cbWhenZ: (a: string) => `[${a}]` };
+    localStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } }, prompt: (q: string) => { asked.push(q); return opt.answer ?? null; }, alert: (m: string) => { said.push(m); }, cbWhenZ: (a: string) => `[${a}]` };
   vm.runInNewContext(`${cut('const canSave = ', '// the verdicts a decision can be saved with')
     .split('\n').filter(l => !/^(let st = |const folded|const DKEY|let DEC = |\/\/ )/.test(l)).join('\n')}\nthis.api = { canSave, named, whoNow, hubLine, saveInfo, copyWhy };`, ctx);
-  return { ...ctx.api as { canSave: boolean; named: () => boolean; whoNow: () => string | null; hubLine: () => { text: string; warn?: boolean }; saveInfo: () => void; copyWhy: () => string }, els, store, asked };
+  return { ...ctx.api as { canSave: boolean; named: () => boolean; whoNow: () => string | null; hubLine: () => { text: string; warn?: boolean }; saveInfo: () => void; copyWhy: () => string }, els, store, asked, said };
 }
 
 test('Design page: the owner saves under no name; a reader on another computer or on the hub is asked for one', () => {
   // the owner at the pages computer: no field, nothing sent, nothing asked
   let p = pageWho({ live: true, save: true, remote: false, hub: false }, { kept: 'Mei' });
   p.saveInfo();
-  assert.deepEqual([p.canSave, p.named(), p.whoNow(), p.els.pwho.hidden, p.els.rwho.hidden, p.els.pinfo.hidden, p.asked.length], [true, false, '', true, true, true, 0]);
-  // another computer: the field is shown in both views with the name this browser remembers, and that name is sent
+  assert.deepEqual([p.canSave, p.named(), p.whoNow(), p.els.pinfo.hidden, p.asked.length], [true, false, '', true, 0]);
+  // another computer: the name set on Settings is sent, and no field is shown (user, 2026-12-30)
   p = pageWho({ live: true, save: true, remote: true, hub: false }, { kept: 'Mei' });
   p.saveInfo();
-  assert.deepEqual([p.named(), p.els.pwho.hidden, p.els.rwho.hidden, p.els.pinfo.hidden, p.els.pby.value, p.els.rby.value, p.els.pwhol.textContent], [true, false, false, false, 'Mei', 'Mei', 'Your name']);
+  assert.deepEqual([p.named(), p.els.pinfo.hidden, p.els.rinfo.hidden], [true, true, true]);
   assert.equal(p.whoNow(), 'Mei'); assert.equal(p.asked.length, 0);
-  // the hub, the reader at the hub computer included; a name typed in one view is the one sent and remembered
-  p = pageWho({ live: true, save: true, remote: false, hub: true });
-  p.saveInfo(); assert.equal(p.named(), true); p.els.rby.value = '  Ken   Wu '; p.els.rby.oninput({ target: p.els.rby });
-  assert.deepEqual([p.whoNow(), p.store['spec-agent-v2-q-by'], p.els.pby.value], ['Ken Wu', 'Ken Wu', 'Ken Wu']);
-  // none typed: asked at Save (the comparison's Save sits over the field); given, it is kept; not given, nothing is sent
+  // the hub, the reader at the hub computer included
+  p = pageWho({ live: true, save: true, remote: false, hub: true }, { kept: 'Ken Wu' });
+  assert.deepEqual([p.named(), p.whoNow(), p.asked.length], [true, 'Ken Wu', 0]);
+  assert.doesNotMatch(tpl, /id="[pr](?:who|by)"/);
+  // none set: asked once at Save; given, it is kept; not given, nothing is sent
   p = pageWho({ live: true, save: true, remote: true }, { answer: ' Ann ' });
-  assert.deepEqual([p.whoNow(), p.store['spec-agent-v2-q-by'], p.asked], ['Ann', 'Ann', ['Your name (this Save is recorded under it):']]);
+  assert.deepEqual([p.whoNow(), p.store['spec-agent-v2-q-by'], p.asked], ['Ann', 'Ann', ['Your name (this Save is recorded under it; kept in Settings):']]);
   p = pageWho({ live: true, save: true, remote: true }, { answer: null, L: 'zh' });
-  assert.equal(p.whoNow(), null, 'Save stops'); assert.ok(p.els.pby.classList.names.has('need')); assert.equal(p.asked[0], T.zh.saveNameAsk); assert.notEqual(T.zh.saveNameAsk, T.en.saveNameAsk);
+  assert.equal(p.whoNow(), null, 'Save stops'); assert.deepEqual(p.said, [T.zh.saveNameNeed]); assert.equal(p.asked[0], T.zh.saveNameAsk); assert.notEqual(T.zh.saveNameAsk, T.en.saveNameAsk);
   // a file opened from disk has nobody to send a name to
   p = pageWho({ remote: true, hub: true }, { protocol: 'file:' });
   assert.deepEqual([p.canSave, p.named(), p.whoNow()], [false, false, '']); assert.match(p.copyWhy(), /^This is a file opened from disk/);
@@ -308,7 +308,7 @@ test('Design page: the owner saves under no name; a reader on another computer o
   assert.match(tpl, /const by = whoNow\(\); if \(by === null\) return;\n    \$\('pcopy'\)\.disabled = true;/);
   assert.match(tpl, /await post\('decide', lines\.join\('\\n'\), by\)/); assert.match(tpl, /await post\('scope', block, by\)/);
   assert.match(cut('const post = async', '\n'), /headers: \{ 'content-type': 'text\/plain', \.\.\.\(by \? \{ 'x-spec-agent-v2-by': encodeURIComponent\(by\) \} : \{\}\) \}/);
-  for (const k of ['p', 'r']) assert.match(tpl, new RegExp(`id="${k}info" hidden><label class="who" id="${k}who" hidden><span id="${k}whol"></span> <input id="${k}by" autocomplete="name" maxlength="60"></label><span class="hubl" id="${k}hub" role="status" hidden>`));
+  for (const k of ['p', 'r']) assert.match(tpl, new RegExp(`id="${k}info" hidden><span class="hubl" id="${k}hub" role="status" hidden>`));
   // an in-place update no longer keeps an old 「cannot save」
   assert.match(tpl, /\n  D = d; render\(\);/); assert.doesNotMatch(tpl, /D\.save = save/);
 });
@@ -322,7 +322,7 @@ test('Design page: the line about a save made on the hub, on the hub and on a wo
   assert.deepEqual({ ...p.hubLine() }, { text: 'Scope saved on the hub [2026-12-29T03:00:00Z] by Mei: no working computer has asked for it yet', warn: false });
   p = pageWho({ live: true, save: true, hub: true, hub_state: { hub: true, saves: [{ ...save, conflicts: [{ computer: 'mac-c', why: 'x is not what the hub\'s save started from' }], waiting: [] }] } }, { L: 'zh' });
   assert.equal(p.hubLine().text, '決定已於 [2026-12-29T03:00:00Z] 在 Hub 儲存（Mei）：2 台電腦已取回（mac-a, mac-b）；mac-c 有衝突，保留了自己的版本（x is not what the hub\'s save started from）');
-  // nothing saved on the hub yet: no line, and with no name to ask for the row is not there
+  // nothing saved on the hub yet: no line, and the row is not there
   p = pageWho({ live: true, save: true, hub: false, remote: false, hub_state: { hub: false, conflicts: [] } });
   p.saveInfo(); assert.deepEqual([p.hubLine().text, p.els.phub.hidden, p.els.pinfo.hidden], ['', true, true]);
   // a working computer that could not take a hub save: what happened and what to run
@@ -330,11 +330,11 @@ test('Design page: the line about a save made on the hub, on the hub and on a wo
   p = pageWho({ live: true, save: true, hub: false, hub_state: { hub: false, conflicts: [mine] } });
   const l = p.hubLine(); assert.equal(l.warn, true);
   assert.match(l.text, /^Decisions saved on the hub \[2026-12-29T03:00:00Z\] by Mei could not be applied to this computer: .* keeps its own\. To choose one of the two, run node scripts\/hub\.ts saves on this computer\.$/);
-  p.saveInfo(); assert.deepEqual([p.els.pinfo.hidden, p.els.pwho.hidden, p.els.phub.hidden], [false, true, false], 'the owner sees the line with no name field');
+  p.saveInfo(); assert.deepEqual([p.els.pinfo.hidden, p.els.phub.hidden], [false, false], 'the owner sees the line');
   p = pageWho({ live: true, save: true, hub_state: { hub: false, conflicts: [mine] } }, { L: 'zh' });
   assert.match(p.hubLine().text, /node scripts\/hub\.ts saves/); assert.notEqual(p.hubLine().text, l.text);
   // every sentence a reader sees has its 中文
-  for (const k of ['noSaveFile', 'saveName', 'saveNameTip', 'saveNameAsk', 'hubKeptOwn', 'hubNobody']) { assert.equal(typeof T.zh[k], 'string', k); assert.notEqual(T.zh[k], T.en[k], k); }
+  for (const k of ['noSaveFile', 'saveNameAsk', 'saveNameNeed', 'hubKeptOwn', 'hubNobody']) { assert.equal(typeof T.zh[k], 'string', k); assert.notEqual(T.zh[k], T.en[k], k); }
   for (const k of ['hubSaved', 'hubTaken', 'hubWaiting', 'hubConflict', 'hereConflict']) { assert.equal(typeof T.zh[k], 'function', k); assert.notEqual(T.zh[k](1, 'a', 'b'), T.en[k](1, 'a', 'b'), k); }
   // drawn on every render, so an acknowledgement that arrives with new data shows
   assert.match(tpl, /renderUsage\(\); saveInfo\(\);/);

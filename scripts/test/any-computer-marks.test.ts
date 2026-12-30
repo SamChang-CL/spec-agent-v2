@@ -75,13 +75,7 @@ test('AT pages: Confirm AT can be pressed on the hub and from another computer, 
   const act = cut(AT, "  $('act').innerHTML = ");
   assert.doesNotMatch(act, /disabled|D\.local/, 'the button is not turned off by who reads the page');
   assert.match(act, /<button type="button" id="confirm" title=/);
-  assert.match(AT, /fetch\('\/regression', \{[^\n]*state: 'at', note: 'Checklist accepted \(AT pages\)', by: \$\('by'\)\.value\.trim\(\) \|\| cbBy\(\) \}\)/);
-  assert.match(AT, /<label class="who" id="who" hidden><span id="who-l"><\/span> <input id="by" autocomplete="name" maxlength="60"><\/label>/);
-  // the name is asked on the hub and at an address that is not this computer's own
-  const named = (host: string, D: object) => vm.runInNewContext(`${cut(AT, 'const AWAY = ')}\n${cut(AT, 'const NAMED = ')}\nNAMED()`, { location: { hostname: host }, D });
-  assert.deepEqual([named('localhost', {}), named('127.0.0.1', {}), named('[::1]', {}), named('localhost', { hub: true }), named('10.1.2.3', {}), named('qa-mac.local', {})], [false, false, false, true, true, true]);
-  // the server says who is asking: the owner on their own network address is not asked, a reader through a tunnel is
-  assert.deepEqual([named('10.1.2.3', { remote: false }), named('localhost', { remote: true }), named('10.1.2.3', { remote: false, hub: true })], [false, true, true]);
+  assert.match(AT, /fetch\('\/regression', \{[^\n]*state: 'at', note: 'Checklist accepted \(AT pages\)', by: cbBy\(\) \}\)/);
   // the hub's state is drawn from the data's `saves`, and only again when it changed
   const els: Record<string, any> = { hubline: { hidden: true, innerHTML: '' } }, p = page({ $: (id: string) => els[id], L: 'en', tx: (en: string) => en,
     D: { saves: { hub: true, saves: [{ id: 'a', at: '2026-12-29T02:00:00Z', by: 'Mei', label: 'AT mark of zz/demo android: in AT', taken: ['mac-a'], waiting: [], conflicts: [] }, { id: 'b', at: '2026-12-28T02:00:00Z', by: '', label: 'AT job of zz/demo android: linked', taken: [], waiting: ['mac-a'], conflicts: [{ computer: 'mac-c', why: 'x' }] }] } } });
@@ -95,38 +89,35 @@ test('AT pages: Confirm AT can be pressed on the hub and from another computer, 
 test('Dashboard: every mark sends the reader\'s name, and no control says it belongs to this computer', async () => {
   for (const old of ['this computer only', 'never the hub', 'The hub saves nothing', 'Only this computer', 'id="eby"'])
     assert.ok(!BOARDS.includes(old), `the Dashboard no longer says ${old}`);
-  const sent: Record<string, any> = {}, els: Record<string, any> = { who: { value: ' Mei ' } };
+  const sent: Record<string, any> = {}, els: Record<string, any> = {};
   const p = page({ $: (id: string) => els[id] ?? null, tx: (en: string) => en, VIEW: { prod: 'zz', plat: 'android', tab: 'runs' }, QUAL: {}, D: { remote: true, hub: false }, GAI: 'gai', L: 'en', render: () => {}, toast: () => {}, alert: () => {},
     CSS: { escape: String }, document: { querySelector: () => null, activeElement: null } });
   // (the server answers a mark with the Dashboard's data for that reader)
   p.ctx.fetch = async (url: string, o: { body: string }) => { sent[url] = JSON.parse(o.body); return new Response('{"products":[],"remote":true}', { status: 200, headers: { 'content-type': 'application/json' } }); };
-  p.run([cut(BOARDS, 'const signedAs = '), cut(BOARDS, 'const NAMED = '), cut(BOARDS, 'const markBy = '), cut(BOARDS, 'async function setAt(feature, platform, state) {', '}'), cut(BOARDS, 'async function setSkip(product, platform, title, on, note) {', '}'),
+  p.run([cut(BOARDS, 'const signedAs = '), cut(BOARDS, 'const markBy = '), cut(BOARDS, 'async function setAt(feature, platform, state) {', '}'), cut(BOARDS, 'async function setSkip(product, platform, title, on, note) {', '}'),
     cut(BOARDS, 'async function postEscape(body, done) {', '}'), cut(BOARDS, 'async function fixCs(sel) {', '  catch (e) { alert(tx(`Not saved: ${e.message}`, `未儲存：${e.message}`)); QUAL_KEY = \'\'; render(); } }'), 'var QUAL_KEY = ""'].join('\n'));
-  await p.run(`setAt('zz/demo', 'android', 'na')`); await p.run(`setSkip('zz', 'android', 'Item', true, 'why')`);
+  p.run(`cbByKeep('Mei')`); await p.run(`setAt('zz/demo', 'android', 'na')`); await p.run(`setSkip('zz', 'android', 'Item', true, 'why')`);
   await p.run(`postEscape({ code: 'PDRAND-000001', reason: 'case' })`); await p.run(`fixCs({ dataset: { csfix: 'k', r: 'weekly', f: 'category' }, value: 'purchase' })`);
   assert.deepEqual(Object.fromEntries(Object.entries(sent).map(([k, v]) => [k, v.by])), { '/regression': 'Mei', '/skipped': 'Mei', '/escapes/tag': 'Mei', '/cs/correct': 'Mei' });
   assert.match(BOARDS, /fetch\('\/at\/source', \{[^\n]*jenkins: url, by: markBy\(\) \}\)/);
-  // the owner at the pages computer is not asked: the name this browser keeps for its comments goes, or none
-  p.run(`D = { remote: false, hub: false }`); await p.run(`setAt('zz/demo', 'android', 'at')`); assert.equal(sent['/regression'].by, '');
-  p.run(`cbByKeep('Owner'); D = { remote: false, hub: true }`); els.who.value = ''; await p.run(`setAt('zz/demo', 'android', 'at')`); assert.equal(sent['/regression'].by, 'Owner');
+  // the name set on Settings goes, or none
+  p.run(`cbByKeep(''); D = { remote: false, hub: false }`); await p.run(`setAt('zz/demo', 'android', 'at')`); assert.equal(sent['/regression'].by, '');
+  p.run(`cbByKeep('Owner'); D = { remote: false, hub: true }`); await p.run(`setAt('zz/demo', 'android', 'at')`); assert.equal(sent['/regression'].by, 'Owner');
 
-  // the strip: the name where marks are set (another computer, or the hub), and the hub's state on every tab
-  Object.assign(els, { whobox: { hidden: true }, whol: { textContent: '' }, hubrow: { hidden: true }, hubline: { innerHTML: '' }, who: { value: '' } });
+  // the strip: the hub's state on every tab, and never a name field (user, 2026-12-30: it is on Settings)
+  Object.assign(els, { hubrow: { hidden: true }, hubline: { innerHTML: '' } });
   p.run(`${cut(BOARDS, "let HUB_KEY = '';")}\n${cut(BOARDS, 'function hubRow() {', '}')}`);
-  const row = (D: object, tab: string, prod = 'zz') => { p.ctx.D0 = D; p.run(`D = D0; VIEW = { prod: ${JSON.stringify(prod)}, plat: 'android', tab: ${JSON.stringify(tab)} }; hubRow()`); return [els.hubrow.hidden, els.whobox.hidden, els.hubline.innerHTML]; };
-  assert.deepEqual(row({ remote: false, hub: false, saves: { hub: false, conflicts: [] } }, 'runs'), [true, true, ''], 'the owner on a working computer: nothing');
-  assert.deepEqual(row({ remote: true, hub: false, saves: { hub: false, conflicts: [] } }, 'runs'), [false, false, '']);
-  assert.equal(els.who.value, 'Owner', 'the name this browser already keeps');
-  assert.deepEqual(row({ remote: true, hub: false }, 'next').slice(0, 2), [true, true], 'To do sets no mark: no name there');
-  assert.deepEqual(row({ remote: true, hub: true }, 'at', 'gai').slice(0, 2), [true, true]);
-  for (const tab of ['runs', 'at', 'rel']) assert.deepEqual(row({ remote: false, hub: true, saves: { hub: true, saves: [] } }, tab).slice(0, 2), [false, false], `the hub, ${tab}`);
+  const row = (D: object, tab: string, prod = 'zz') => { p.ctx.D0 = D; p.run(`D = D0; VIEW = { prod: ${JSON.stringify(prod)}, plat: 'android', tab: ${JSON.stringify(tab)} }; hubRow()`); return [els.hubrow.hidden, els.hubline.innerHTML]; };
+  assert.deepEqual(row({ remote: false, hub: false, saves: { hub: false, conflicts: [] } }, 'runs'), [true, ''], 'the owner on a working computer: nothing');
+  assert.deepEqual(row({ remote: true, hub: false, saves: { hub: false, conflicts: [] } }, 'runs'), [true, ''], 'another computer: no name field');
+  for (const tab of ['runs', 'at', 'rel']) assert.deepEqual(row({ remote: false, hub: true, saves: { hub: true, saves: [] } }, tab), [true, ''], `the hub with nothing to say, ${tab}`);
   const c = { id: 'b', at: '2026-12-29T02:00:00Z', by: 'Mei', kind: 'skip', label: 'Skipped on zz android: Small item', state: 'conflict' };
-  const [hidden, who, html] = row({ remote: false, hub: false, saves: { hub: false, conflicts: [c, { ...c, id: 'c' }] } }, 'next');
-  assert.deepEqual([hidden, who], [false, true], 'a conflict is said on every tab');
+  const [hidden, html] = row({ remote: false, hub: false, saves: { hub: false, conflicts: [c, { ...c, id: 'c' }] } }, 'next');
+  assert.equal(hidden, false, 'a conflict is said on every tab');
   assert.match(html as string, /^<p class="cb-warn">A save made on the hub [^<]*node scripts\/hub\.ts saves on this computer\.<\/p><details><summary>1 more<\/summary><p class="cb-warn">/);
   // called on every draw, and the page holds the strip
   assert.match(BOARDS, /\nfunction render\(\) \{\n(?:[^\n]*\n){3}  hubRow\(\);\n/);
-  assert.match(BOARDS, /<div class="hubrow" id="hubrow" hidden><label class="el eby" id="whobox" hidden><span id="whol"><\/span><input id="who" autocomplete="name" maxlength="60"><\/label><div id="hubline" role="status"><\/div><\/div>/);
+  assert.match(BOARDS, /<div class="hubrow" id="hubrow" hidden><div id="hubline" role="status"><\/div><\/div>/);
 });
 
 // ---- the two sides, through their servers ---------------------------------------------------------------------------

@@ -203,9 +203,6 @@ details.blist > summary { cursor: pointer; color: var(--muted); margin-top: 4px 
 /* under each view's tools: whose name a Save is recorded under, and what became of a save made on the hub (2026-12-29) */
 .saveinfo { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 8px 0 6px; font-size: var(--fs-sm); color: var(--muted) }
 .saveinfo[hidden], .saveinfo [hidden] { display: none }
-.saveinfo .who { display: inline-flex; align-items: center; gap: 6px }
-.saveinfo .who input { font: var(--fs-sm) var(--body); border: 1px solid var(--line); border-radius: var(--r-md); padding: 3px 7px; background: var(--panel); color: var(--ink); width: 14em; max-width: 100% }
-.saveinfo .who input.need { border-color: var(--differs) }
 .saveinfo .hubl { flex: 1 1 30ch; min-width: 0; overflow-wrap: anywhere }
 .saveinfo .hubl.conf { color: var(--differs) }
 /* Time and plan usage: the same table as the Progress page, one row per run with design work */
@@ -258,7 +255,7 @@ details.blist > summary { cursor: pointer; color: var(--muted); margin-top: 4px 
         <button type="button" class="chip" id="pcopy"></button>
       </div>
     </div>
-    <div class="saveinfo" id="pinfo" hidden><label class="who" id="pwho" hidden><span id="pwhol"></span> <input id="pby" autocomplete="name" maxlength="60"></label><span class="hubl" id="phub" role="status" hidden></span></div>
+    <div class="saveinfo" id="pinfo" hidden><span class="hubl" id="phub" role="status" hidden></span></div>
     <p class="hint" id="phint"></p>
     <div id="pl" style="display:grid;gap:14px"></div>
     <datalist id="whys"></datalist>
@@ -275,7 +272,7 @@ details.blist > summary { cursor: pointer; color: var(--muted); margin-top: 4px 
       <button type="button" class="chip" id="copy"></button>
     </div>
   </div>
-  <div class="saveinfo" id="rinfo" hidden><label class="who" id="rwho" hidden><span id="rwhol"></span> <input id="rby" autocomplete="name" maxlength="60"></label><span class="hubl" id="rhub" role="status" hidden></span></div>
+  <div class="saveinfo" id="rinfo" hidden><span class="hubl" id="rhub" role="status" hidden></span></div>
   <div class="grid" id="grid"></div>
   </div>
 </div>
@@ -329,7 +326,7 @@ const T = {
     psave: (n, left, rev) => left ? `Save${n ? ` (${n})` : ''} · ${left} still to decide` : n ? `Save and finish the review (${n})` : rev ? 'Saved' : 'Mark the scope reviewed',
     save: n => `Save decisions (${n})`, saving: 'Saving…', saveFail: 'Could not save:', savedBut: "Saved for this platform. The other platform's plan does not have these, so nothing changed there for them:",
     noSaveFile: 'This is a file opened from disk, with no server to save to, so this copies the block: paste it in the chat, or open the Design tab from the pages server (node scripts/pages.ts) to save.',
-    saveName: 'Your name', saveNameTip: 'Your decisions and scope are recorded under this name.', saveNameAsk: 'Your name (this Save is recorded under it):',
+    saveNameAsk: 'Your name (this Save is recorded under it; kept in Settings):', saveNameNeed: 'Not saved: this Save needs your name. Set it in Settings.',
     hubSaved: (w, by, what) => `${what} saved on the hub ${w}${by ? ` by ${by}` : ''}`, hubWhat: { scope: 'Scope', decisions: 'Decisions' },
     hubTaken: (n, names) => `taken by ${n} computer${n > 1 ? 's' : ''} (${names})`, hubWaiting: names => `not yet taken by ${names}`, hubConflict: (c, w) => `conflict on ${c}, which keeps its own (${w})`,
     hubKeptOwn: 'kept its own', hubNobody: 'no working computer has asked for it yet', hubSep: [': ', '; '],
@@ -382,7 +379,7 @@ const T = {
     psave: (n, left, rev) => left ? `儲存${n ? `（${n}）` : ''} · 還有 ${left} 個待決定` : n ? `儲存並完成審查（${n}）` : rev ? '已儲存' : '標記範圍已審查',
     save: n => `儲存決定（${n}）`, saving: '儲存中…', saveFail: '無法儲存：', savedBut: '這個平台已儲存。另一個平台的計畫沒有以下項目，所以那邊沒有變更：',
     noSaveFile: '這是從磁碟開啟的檔案，沒有可以儲存的伺服器，所以這裡是複製內容：請貼到對話中，或從頁面伺服器（node scripts/pages.ts）開啟 Design 分頁再儲存。',
-    saveName: '您的名字', saveNameTip: '您的決定與範圍會記在這個名字下。', saveNameAsk: '您的名字（這次儲存會記在這個名字下）：',
+    saveNameAsk: '您的名字（這次儲存會記在這個名字下，並保存在「設定」）：', saveNameNeed: '未儲存：這次儲存需要您的名字，請到「設定」填寫。',
     hubSaved: (w, by, what) => `${what}已於 ${w} 在 Hub 儲存${by ? `（${by}）` : ''}`, hubWhat: { scope: '範圍', decisions: '決定' },
     hubTaken: (n, names) => `${n} 台電腦已取回（${names}）`, hubWaiting: names => `尚未取回：${names}`, hubConflict: (c, w) => `${c} 有衝突，保留了自己的版本（${w}）`,
     hubKeptOwn: '保留自己的版本', hubNobody: '還沒有工作電腦來取', hubSep: ['：', '；'],
@@ -414,18 +411,16 @@ const canSave = !!D.live && D.save !== false && location.protocol !== 'file:';
 // why this page copies its blocks instead of saving them, as the buttons' title: it is a file, with no server
 const copyWhy = () => canSave ? '' : t('noSaveFile');
 // Who saves (2026-12-29). The owner at the pages computer saves as 「user」, as always; a reader on another computer
-// (D.remote) or anyone on the hub (D.hub) types a name and the Save is recorded under it (findings.json › decided,
+// (D.remote) or anyone on the hub (D.hub) saves under the name set on Settings, and the Save is recorded under it (findings.json › decided,
 // plan.json › scope_review.by, the hub's journal), never as the owner's. It is the name the answers and the table's
 // Save remember (spec-agent-v2-q-by): one name per browser. Sent URI-encoded, as a header beside the text block.
 const named = () => canSave && (!!D.remote || !!D.hub);
 const whoKept = () => { try { return localStorage.getItem('spec-agent-v2-q-by') || ''; } catch (e) { return ''; } };
 const whoKeep = v => { try { localStorage.setItem('spec-agent-v2-q-by', v); } catch (e) {} };
-const whoTyped = () => ['pby', 'rby'].map(id => $(id).value.replace(/\s+/g, ' ').trim()).find(Boolean) || whoKept();
-// asked for at Save when none was typed (the comparison's Save sits over the field, so it is asked there and then)
-const whoNow = () => { if (!named()) return ''; let n = whoTyped();
-  if (!n) { n = (prompt(t('saveNameAsk'), '') || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (!n) { for (const id of ['pby', 'rby']) $(id).classList.add('need'); return null; } }
-  whoKeep(n); for (const id of ['pby', 'rby']) { $(id).value = n; $(id).classList.remove('need'); } return n; };
-for (const id of ['pby', 'rby']) $(id).oninput = e => { const v = e.target.value.replace(/\s+/g, ' ').trim(); whoKeep(v); e.target.classList.remove('need'); $(id === 'pby' ? 'rby' : 'pby').value = e.target.value; };
+// asked for once, at the first Save with no name set (no field on the page: user, 2026-12-30); null: not given, no Save
+const whoNow = () => { if (!named()) return ''; let n = whoKept().trim();
+  if (!n) { n = (prompt(t('saveNameAsk'), '') || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (!n) { alert(t('saveNameNeed')); return null; } whoKeep(n); }
+  return n; };
 // What became of a Save made on the hub (D.hub_state, from pages.ts; lib/hub-saves.ts). On the hub: the newest save of
 // this design check and the computers that took it, have not yet, or kept their own. On a working computer: a save
 // made on the hub that could not be applied here, because this computer's files are not the ones that save started from.
@@ -445,11 +440,10 @@ function hubLine() {
   return c ? { text: t('hereConflict')(when(c.at), c.by, what(c)), warn: true } : { text: '' };
 }
 function saveInfo() {
-  const n = named(), l = hubLine();
-  for (const k of ['p', 'r']) { const by = $(`${k}by`);
-    $(`${k}who`).hidden = !n; $(`${k}whol`).textContent = t('saveName'); by.title = t('saveNameTip'); if (n && document.activeElement !== by) by.value = whoKept();
+  const l = hubLine();
+  for (const k of ['p', 'r']) {
     $(`${k}hub`).hidden = !l.text; $(`${k}hub`).textContent = l.text; $(`${k}hub`).classList.toggle('conf', !!l.warn);
-    $(`${k}info`).hidden = !n && !l.text; }
+    $(`${k}info`).hidden = !l.text; }
 }
 let st = '', board = '', kind = '', q = '', open = null, showInfo = true, noBoxes = false;
 const folded = new Set();   // verdict groups folded on the open comparison: kept when it is drawn again

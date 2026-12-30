@@ -927,10 +927,12 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   **Whose name.** A write from another computer, or any write on the hub, is recorded under the name its reader
   typed, never silently the owner's; with no name it is 「someone on another computer」 / 「someone at the hub」
   (`writerName`). The pages remember one name per browser (`spec-agent-v2-q-by`: `cbBy`, `cbByKeep` in
-  `page-shared.js.tpl`), the same the answers and comments use, and show its field only when `remote` or `hub`:
-  Cases beside Save (asked for before saving), Design under the tools of both views (sent as `x-spec-agent-v2-by`,
-  URI-encoded, passed on as `design.ts decide|scope --by`), the Dashboard in a strip under the tabs on Agentic runs,
-  Regression (AT) and CS issues (`markBy`), the AT pages beside 「Confirm AT」. Where it is kept: a table Save in
+  `page-shared.js.tpl`), the same the answers and comments use. **It is set on Settings › Your name, and no page
+  carries a standing field for it (user, 2026-12-30:** 「putting it on every page looks really bad」**; from 2026-12-29
+  until then the Dashboard, Cases, Design and the AT pages each did).** With none set, and only when `remote` or `hub`,
+  Cases and Design ask for it once at Save and keep it (not given: nothing is saved); the Dashboard's and the AT pages'
+  marks (`markBy`, `cbBy`) go without one. Design sends it as `x-spec-agent-v2-by`, URI-encoded, passed on as
+  `design.ts decide|scope --by`. The forms that sign a comment, a wish or an answer keep their own field. Where it is kept: a table Save in
   `manifest.json › approved_by`, its history entry and the decisions log (`saved_by`); Design in `findings.json ›
   decided` (`<name> <day>`) and `plan.json › scope_review.by`; `cs-corrections.json` and `escapes.<platform>.json`
   in the mark's `by`; the other marks in the hub's journal only. The owner's own write on a working computer is
@@ -1003,7 +1005,7 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   go only to such an address (`lib/at-results.ts › trustedOrigin`), never to whatever a table's `at.json` holds.
   **What the pages show.** On the hub: the newest save with the computers that have taken it, have not yet, or are
   in conflict or kept their own, earlier ones folded (Cases in the footer beside Save, `hubLine` in
-  `templates/table.html`; Design beside the name field; the Dashboard's strip on every tab, `hubRow` in
+  `templates/table.html`; Design under the tools of both views; the Dashboard's strip on every tab, `hubRow` in
   `boards-page.tpl`; the AT pages under the lead; sentences from `cbHubLines` in `page-shared.js.tpl`, English and
   中文). On a hub that asks other computers for its passcode (`hub_state.closed`) the line says that other computers
   cannot fetch the save, instead of 「not yet taken」; files of a save that a push put back (`replaced`) are said in
@@ -1211,8 +1213,7 @@ code named in each is where it lives.
   member of the body (`addJson`, `addPage` in pages.ts). Only a page opened as a file from disk cannot save, and it
   says so truthfully: Cases beside the Save button and in the note under the table, Design in the title of its
   buttons, which then copy the block (`CANSAVE` in `templates/table.html`; `canSave`, `noSaveFile` in
-  `design-page.tpl`). At phone width the Cases footer stays one row of buttons, with the name field under it when
-  it shows.
+  `design-page.tpl`). At phone width the Cases footer stays one row of buttons.
 - Once a sign-in has ended, background requests answer 401 as JSON ({error, signin:true}); the Dashboard and the AT
   pages then show 「Signed out · Sign in again / 已登出 · 重新登入」 in the top bar (`cbSignin` in
   `scripts/page-shared.js.tpl`), which opens the sign-in in a new tab so typed text is kept (2026-12-28); a button

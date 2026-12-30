@@ -103,7 +103,7 @@ test('only a file opened from disk cannot save, and says so; every served page c
   const file = can({ save: true, hub: true }, 'file:');
   assert.deepEqual(file.slice(0, 2), [false, false]); assert.match(file[2], /^This is a file opened from disk, with no server to save to\. Open the table from the pages server/);
   assert.doesNotMatch(tpl, /noSaveHub|noSaveRemote|save_off===|The hub cannot save|Save works only on the computer/);
-  for (const k of ['noSave', 'footNoSave', 'footNoSaveEnd', 'saveGone', 'saveName', 'saveNameNeed', 'footHub', 'hubNobody', 'hubKeptOwn']) assert.equal(typeof zh[k], 'string', k);
+  for (const k of ['noSave', 'footNoSave', 'footNoSaveEnd', 'saveGone', 'saveNameAsk', 'saveNameNeed', 'footHub', 'hubNobody', 'hubKeptOwn']) assert.equal(typeof zh[k], 'string', k);
   for (const k of ['savedHub', 'hubSaved', 'hubTaken', 'hubWaiting', 'hubConflict', 'hereConflict']) assert.equal(typeof zh[k], 'function', k);
   assert.match(zh.noSave, /磁碟/); assert.match(zh.saveNoAnswer(502), /HTTP 502/);
   // shown as text by the button, and the note under the table does not describe a Save this page does not have
@@ -123,9 +123,10 @@ test('only a file opened from disk cannot save, and says so; every served page c
   assert.deepEqual(state(true, null), { disabled: false, textContent: 'Save as approved table', title: '' });
   // an in-place update takes the data as the server gives it: nothing about saving is kept apart from it
   assert.doesNotMatch(cut(tpl, 'function applyData(d){', '\n}'), /D\.save=|save_off/);
-  // a Save from another computer or on the hub goes under the name typed, and is not sent without one
+  // a Save from another computer or on the hub goes under the name set on Settings, asked for once when there is none, and is not sent without one
   const click = cut(tpl, '$(\'#save\').onclick=async()=>{', '\n};');
-  assert.match(click, /const by=NAMED\(\)\?\$\('#saveBy'\)\.value\.trim\(\):'';\n\s*if\(NAMED\(\)&&!by\)\{[^\n]*return\}/);
+  assert.match(click, /let by=NAMED\(\)\?whoKept\(\)\.trim\(\):'';\n\s*if\(NAMED\(\)&&!by\)\{by=\(prompt\([^\n]*if\(!by\)\{toast\([^\n]*return\}/);
+  assert.doesNotMatch(tpl, /saveBy|saveWho/, 'no standing name field (user, 2026-12-30)');
   assert.match(click, /base:\{version:D\.version\?\?null,src:editSrc\},\.\.\.\(by\?\{by\}:\{\}\)/);
 });
 
@@ -320,10 +321,10 @@ test('a working copy\'s Save rebases its rows, the update that follows is still 
   assert.match(cut(tpl, 'SPEC_AGENT_V2.onData=d=>{', '\n  };'), /const mine=!untouched\(\)\|\|\(savedSig!=null&&d\.version===savedVer&&diskRows\(d\)===JSON\.stringify\(finalRows\(\)\)\);/);
 });
 
-test('a phone\'s footer keeps the buttons on one row (the name field, where there is one, on its own), and the 中文 note joins its sentences without a space', () => {
+test('a phone\'s footer keeps the buttons on one row, and the 中文 note joins its sentences without a space', () => {
   const phone = cut(tpl, '@media (max-width:600px){footer{', '\n');
   assert.match(phone, /footer \.acts\{flex:1 1 100%;flex-wrap:wrap;gap:6px\}/); assert.match(phone, /footer \.why\{display:none\}/);
-  assert.match(phone, /footer \.who\{flex:1 1 100%\}/); assert.match(phone, /footer \.acts \.btn\{flex:1 1 0;min-width:0;/);
+  assert.match(phone, /footer \.acts \.btn\{flex:1 1 0;min-width:0;/);
   // the note under the table: the reason, then what to do with the edits
   const zh = new Function(`${cut(tpl, 'const I18N=', '\nlet L=')}; return I18N.zh;`)() as Record<string, any>;
   const foot = (L: string, T: (k: string) => string | null, D: object, protocol: string) => { const el = { textContent: '' }, any: any = new Proxy(function () {}, { get: () => any, set: () => true, apply: () => any });

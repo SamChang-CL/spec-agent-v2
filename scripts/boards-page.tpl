@@ -582,15 +582,15 @@ h3 { margin: 0; font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.03
 .hubrow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 24px; margin: 16px 0 0 } .hubrow[hidden], .hubrow [hidden] { display: none }
 #hubline { flex: 1 1 320px; min-width: 0; max-width: 100ch; color: var(--muted); font-size: var(--fs-sm) } #hubline p { margin: 0 0 4px } #hubline summary { cursor: pointer; width: fit-content }
 @media (pointer: coarse) { #hubline summary { min-height: 44px; display: flex; align-items: center } }
-.ebox { padding: 4px 0 16px } .eby { width: 220px } .ebox .kb .t { font-weight: 600; overflow-wrap: anywhere }
+.ebox { padding: 4px 0 16px } .ebox .kb .t { font-weight: 600; overflow-wrap: anywhere }
 .ebd { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 240px } .mono { font-family: var(--mono, ui-monospace, monospace) }
 .ef, .eadd { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-top: 4px } .eadd { margin-top: 16px }
 .el { display: grid; gap: 2px; min-width: 0; color: var(--muted); font-size: var(--fs-xs) }
-.esel, .eadd input, .eby input { height: 32px; max-width: 100%; border: 1px solid var(--line); border-radius: var(--r-lg); background-color: var(--panel); color: var(--ink); font-size: var(--fs-sm) }
+.esel, .eadd input { height: 32px; max-width: 100%; border: 1px solid var(--line); border-radius: var(--r-lg); background-color: var(--panel); color: var(--ink); font-size: var(--fs-sm) }
 .esel { appearance: none; -webkit-appearance: none; width: 220px; padding: 0 28px 0 8px; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; cursor: pointer }
-.esel:hover:not(:disabled), .eadd input:hover, .eby input:hover { border-color: var(--muted) } .esel:disabled { opacity: 0.55; cursor: default } .eadd input, .eby input { width: 200px; padding: 0 8px } .ef .ghost, .eadd .ghost { height: 32px }
-@media (pointer: coarse) { .esel, .eadd input, .eby input, .ef .ghost, .eadd .ghost { min-height: 44px } }
-@media (max-width: 600px) { .esel, .eadd input, .eby input { width: 100%; font-size: max(16px, 1em) } .el { flex: 1 1 100% } .ebd { justify-content: flex-start; max-width: none; order: -1 } }
+.esel:hover:not(:disabled), .eadd input:hover { border-color: var(--muted) } .esel:disabled { opacity: 0.55; cursor: default } .eadd input { width: 200px; padding: 0 8px } .ef .ghost, .eadd .ghost { height: 32px }
+@media (pointer: coarse) { .esel, .eadd input, .ef .ghost, .eadd .ghost { min-height: 44px } }
+@media (max-width: 600px) { .esel, .eadd input { width: 100%; font-size: max(16px, 1em) } .el { flex: 1 1 100% } .ebd { justify-content: flex-start; max-width: none; order: -1 } }
 .vcard .st .cb-scroll { max-width: none } .vcard .kbd { max-width: none; margin-top: 20px } .vcard .kbd > .cb-facets { margin-top: 12px }
 .cb-chip i.f { background: var(--fail) } .cb-chip i.b { background: var(--amber) }
 .vcard .bar { margin-top: 16px } .vcard .bar + .fx { margin-top: 12px }
@@ -626,7 +626,7 @@ footer { color: var(--muted); font-size: var(--fs-sm); margin-top: 24px }
 <nav class="cb-tabs" aria-label="Spec Agent v2"><a class="cb-brand" id="brand" href="/?prod=todo"><b>Spec Agent v2</b></a><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="prods"></select></span><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="plats"></select></span><button type="button" class="cb-upd" id="signin" hidden data-en="Signed out · Sign in again" data-zh="已登出 · 重新登入">Signed out · Sign in again</button><span class="cb-note">__NOTE__</span><a class="cb-set" href="/settings/" data-en="Settings" data-zh="設定">Settings</a><span class="cb-lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="zh">中文</button></span></nav>
 <div class="nav2"><div class="tabs" id="tabs" role="tablist"></div><span class="tdl" id="todolink" hidden></span></div>
 <h1 id="t"></h1>
-<div class="hubrow" id="hubrow" hidden><label class="el eby" id="whobox" hidden><span id="whol"></span><input id="who" autocomplete="name" maxlength="60"></label><div id="hubline" role="status"></div></div>
+<div class="hubrow" id="hubrow" hidden><div id="hubline" role="status"></div></div>
 <div class="bar"><input id="q" type="search" autocomplete="off"><select id="fver"></select><select id="fwho" hidden></select><select id="sort"></select></div>
 <div class="legend"><div class="cb-meta"><span id="cnt" class="cnt" role="status" aria-live="polite"></span><span id="rm"></span><span id="rmread"></span></div><span id="lg" class="lgk"></span></div>
 <main id="list" role="tabpanel"></main>
@@ -1059,24 +1059,20 @@ const cid = () => { try { let t = localStorage.getItem('spec-agent-v2-cid'); if 
 const myComments = () => { try { return JSON.parse(localStorage.getItem('spec-agent-v2-my-comments') || '[]'); } catch (e) { return []; } };
 const signedAs = cbBy;
 // Who sets a mark (user, 2026-12-29). The owner at the pages computer sets marks as before; a reader on another computer
-// (D.remote) and anyone on the hub (D.hub) is offered one name field over the tabs that set marks (Agentic runs,
-// Regression (AT), CS issues), the name this browser already keeps for comments and answers. Every mark sends it as
+// (D.remote) and anyone on the hub (D.hub) sets them under the name this browser keeps, typed once on Settings (user,
+// 2026-12-30: a name field over the tabs, on every page, looked bad; until then it stood here). Every mark sends it as
 // `by`: the hub's journal names it, and a CS correction and an escaped bug's tags keep it in their file. With no name
 // the server records 「someone on another computer」 / 「someone at the hub」, never the owner.
-// (Until that day the field was under CS issues alone, for the escaped bugs' tags, the one mark another computer could set.)
-const NAMED = () => !!D.remote || !!D.hub, MARK_TABS = ['runs', 'at', 'rel'];
-const markBy = () => (NAMED() && $('who')?.value.trim()) || signedAs();
-// The strip under the tabs: that name, and what became of the saves made on the hub. On the hub: the newest save and
+const markBy = () => signedAs();
+// The strip under the tabs: what became of the saves made on the hub. On the hub: the newest save and
 // the working computers that took it, have not yet, or kept their own, the earlier ones folded under it. On a working
 // computer: each save made on the hub that this checkout could not take (it holds its own newer work; nothing of the
-// save was applied), with the command that settles it. Drawn again only when it changed, so a name being typed and an
-// open list stay; shown on every tab when there is something to say, the name only where marks are set.
+// save was applied), with the command that settles it. Drawn again only when it changed, so an open
+// list stays; shown on every tab when there is something to say.
 let HUB_KEY = '';
 function hubRow() {
-  const named = NAMED() && VIEW.prod !== GAI && MARK_TABS.includes(VIEW.tab), lines = cbHubLines(D.saves, L), who = $('who');
-  $('whobox').hidden = !named; $('whol').textContent = tx('Your name, kept with what you save', '您的名字（會與儲存的內容一起保存）');
-  if (named && document.activeElement !== who && !who.value) who.value = signedAs();
-  $('hubrow').hidden = !named && !lines.length;
+  const lines = cbHubLines(D.saves, L);
+  $('hubrow').hidden = !lines.length;
   const key = JSON.stringify([L, lines]); if (key === HUB_KEY) return; HUB_KEY = key;
   const p = x => `<p${x.warn ? ' class="cb-warn"' : ''}>${cbEsc(x.text)}</p>`, [first, ...rest] = lines;
   $('hubline').innerHTML = !first ? '' : p(first) + (rest.length ? `<details><summary>${D.saves?.hub ? tx(`${rest.length} earlier save${rest.length > 1 ? 's' : ''} on the hub`, `Hub 上較早的 ${rest.length} 筆儲存`) : tx(`${rest.length} more`, `另有 ${rest.length} 筆`)}</summary>${rest.map(p).join('')}</details>` : '');
@@ -2201,7 +2197,6 @@ async function fixCs(sel) { const k = `${VIEW.prod}/${VIEW.plat}`, key = sel.dat
   try { const r = await fetch('/cs/correct', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product: VIEW.prod, platform: VIEW.plat, report: sel.dataset.r, key, [f]: sel.value, by: markBy() }) }); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error ?? r.status);
     QUAL[k] = { ...j, got: Date.now() }; render(); document.querySelector(`[data-csfix="${CSS.escape(key)}"][data-f="${f}"]`)?.focus(); toast(cbEsc(tx('Saved.', '已儲存。'))); }
   catch (e) { alert(tx(`Not saved: ${e.message}`, `未儲存：${e.message}`)); QUAL_KEY = ''; render(); } }
-$('who').addEventListener('input', e => cbByKeep(e.target.value));
 $('list').addEventListener('change', e => { if (e.target.dataset?.csfix) { fixCs(e.target); return; } if (e.target.dataset?.esc) { tagEscape(e.target); return; }
   if (e.target.id === 'kweek') { KB.week = e.target.value; toUrl(); loadLive(`${VIEW.prod}/${VIEW.plat}`); return; } });
 // a bug the list lacks, added by its code to the version it escaped
