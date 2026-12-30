@@ -200,6 +200,18 @@ test('To do is a section of the first menu, not a tab, and an address from when 
   assert.doesNotMatch(tpl, /\['next', tx\('To do'/);
   assert.match(tpl, /<div class="nav2"><div class="tabs" id="tabs" role="tablist"><\/div><span class="tdl" id="todolink" hidden><\/span><\/div>/);
   assert.match(tpl, /id="brand" href="\/\?prod=todo"/);
+  // the way back from To do (user, 2026-12-30): a full list to its own product and platform, the page of every one to the view left
+  const bk = tpl.slice(tpl.indexOf('let BACK = null;'), tpl.indexOf('\n}\n', tpl.indexOf('function backRow(')) + 3);
+  const back = (kept: object | null, of = '', plat = '', prod = 'todo') => new Function('sessionStorage', 'cbEsc', `const TABS = ['runs', 'at', 'live', 'rel', 'wish'], GAI = 'gai', L = 'en', VIEW = { prod: '${prod}', plat: 'android', tab: 'runs' }, PICK = {}, TODO = { prod: '${of}', plat: '${plat}' }, el = { hidden: false, innerHTML: '', dataset: {} };
+    const inTodo = () => VIEW.prod === 'todo', $ = () => el, tx = en => en, platName = p => ({ pc: 'PC', ios: 'iOS' })[p] ?? '';
+    ${bk}
+    backRow(id => ({ pdr: 'PowerDirector', promeo: 'Promeo', gai: 'GAI' })[id]); return [el.hidden, el.innerHTML];`)({ getItem: () => JSON.stringify(kept), setItem: () => {} }, String) as [boolean, string];
+  assert.deepEqual(back(null), [true, ''], 'nothing left yet: no way back to show');
+  assert.deepEqual(back({ prod: 'promeo', plat: 'pc', tab: 'at' }), [false, '<a class="cb-link" href="?prod=promeo&plat=pc&tab=at">‹ Back to Promeo PC</a>']);
+  assert.deepEqual(back({ prod: 'promeo', plat: 'pc', tab: 'at' }, 'pdr', 'ios'), [false, '<a class="cb-link" href="?prod=pdr&plat=ios&tab=at">‹ Back to PowerDirector iOS</a>']);
+  assert.deepEqual(back(null, 'pdr', 'ios'), [false, '<a class="cb-link" href="?prod=pdr&plat=ios&tab=runs">‹ Back to PowerDirector iOS</a>'], 'opened by its address');
+  assert.deepEqual(back({ prod: 'gai', plat: 'pc', tab: 'runs' }), [false, '<a class="cb-link" href="?prod=gai">‹ Back to GAI</a>']);
+  assert.deepEqual(back({ prod: 'pdr', plat: 'ios', tab: 'at' }, '', '', 'pdr'), [true, ''], 'a product\'s own view has none');
   // what an address opens, with the section, product and tab the browser was on before it
   const decl = /const TODO_SEC = 'todo', TABS = \[[^\]]+\];/.exec(tpl)![0];
   const src = tpl.slice(tpl.indexOf('const fromUrl ='), tpl.indexOf('\nfromUrl();'));
@@ -294,7 +306,7 @@ test('the platform menu offers a platform with roadmap rows and no table, and a 
   const a = tpl.indexOf('  const nPlat = pl =>'), b = tpl.indexOf('\n  landVer();', a), plats = /PLATS = (\[[^\]]+\])/.exec(tpl)![1];
   assert.ok(a >= 0 && b > a);
   type Pick = { plat: string; fell: string | null };
-  const run = new Function('D', 'VIEW', 'mine', 'PICK', `const PLATS = ${plats}; ${tpl.slice(a, b)}; return { plat: VIEW.plat, offered: PLATS.filter(okPlat) };`) as
+  const run = new Function('D', 'VIEW', 'mine', 'PICK', `const PLATS = ${plats}, leaveFrom = () => {}; ${tpl.slice(a, b)}; return { plat: VIEW.plat, offered: PLATS.filter(okPlat) };`) as
     (D: object, VIEW: { prod: string; plat: string; tab: string }, mine: { p: { platform: string } }[], PICK: Pick) => { plat: string; offered: string[] };
   // one draw of a page just opened (nothing chosen or fallen to before)
   const gate = (D: object, VIEW: { prod: string; plat: string; tab: string }, mine: { p: { platform: string } }[]) => run(D, VIEW, mine, { plat: '', fell: null });

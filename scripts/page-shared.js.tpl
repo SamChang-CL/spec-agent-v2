@@ -96,3 +96,28 @@ function cbHubLines(S, lang) {
     text: tx(`A save made on the hub ${when(c.at)}${c.by ? ` by ${c.by}` : ''} was not applied to this computer (${c.label}): what this computer holds is not what that save started from, so it keeps its own and nothing of the save was written. To choose one of the two, run node scripts/hub.ts saves on this computer.`,
       `${when(c.at)} 在 Hub 儲存的變更${c.by ? `（${c.by}）` : ''}沒有套用到這台電腦（${c.label}）：這台電腦的內容和那次儲存的起點不同，所以保留了自己的版本，那次儲存的內容完全沒有寫入。要選擇其中一邊，請在這台電腦執行 node scripts/hub.ts saves。`) }));
 }
+// cbHubBox(el, S, lang): that state behind one small button in the top bar (user, 2026-12-30: the sentences over the
+// page took up too much space): <details class="cb-hub"> whose summary says how many saves there are, in the warning
+// colour when one needs a person, and whose panel lists each save, what it was, when and by whom, who has it and who
+// has not. A computer is shown by its short name, the whole one in its hover. Drawn again only when it changed, so an
+// open panel stays open; Escape or a press outside closes it. Hidden with nothing to say.
+function cbHubBox(el, S, lang) {
+  const zh = lang === 'zh', tx = (en, z) => zh ? z : en, lines = cbHubLines(S, lang), key = JSON.stringify([lang, lines]), hub = !!(S && S.hub), warn = lines.some(x => x.warn), n = lines.length;
+  if (el.dataset.k === key) return; el.dataset.k = key;
+  el.hidden = !n; if (!n) el.open = false;
+  const [sum, box] = [el.querySelector('summary'), el.querySelector('div')];
+  sum.textContent = !n ? '' : hub ? tx(`Hub saves ${n}`, `Hub 儲存 ${n}`) : tx(`${n} hub save${n > 1 ? 's' : ''} not applied`, `${n} 筆 Hub 儲存未套用`);
+  sum.classList.toggle('cb-warn', warn);
+  const names = a => a.map(c => `<span title="${cbEsc(c)}">${cbEsc(c.split('.')[0])}</span>`).join(zh ? '、' : ', ');
+  const row = v => { const taken = v.taken || [], waiting = S.closed ? [] : v.waiting || [], bad = (v.conflicts || []).map(c => c.why === 'kept its own' ? tx(`${c.computer} kept its own`, `${c.computer} 保留了自己的版本`) : tx(`Conflict on ${c.computer}, which keeps its own (${c.why})`, `${c.computer} 有衝突，保留了自己的版本（${c.why}）`));
+    if ((v.replaced || []).length) bad.push(cbHubReplaced(v, lang));
+    const facts = [taken.length ? `${tx('Taken by', '已取回：')} ${names(taken)}` : '', waiting.length ? `${tx('Not yet:', '尚未取回：')} ${names(waiting)}` : '', S.closed ? cbEsc(cbHubClosed(lang)) : ''].filter(Boolean);
+    if (!facts.length && !bad.length) facts.push(tx('No working computer has asked for it yet', '還沒有工作電腦來取'));
+    return `<li><b>${cbEsc(v.label)}</b><small>${cbEsc(cbWhenZ(v.at, lang))}${v.by ? ` · ${cbEsc(v.by)}` : ''}</small>${facts.map(f => `<p>${f}</p>`).join('')}${bad.map(b => `<p class="cb-warn">${cbEsc(b)}</p>`).join('')}</li>`; };
+  box.innerHTML = !n ? '' : `<ul>${hub ? S.saves.map(row).join('') : lines.map(x => `<li><p class="cb-warn">${cbEsc(x.text)}</p></li>`).join('')}</ul>`;
+  if (el.dataset.on) return; el.dataset.on = '1';
+  document.addEventListener('click', e => { if (el.open && !el.contains(e.target)) el.open = false; });
+  // where the bar wraps, the button may stand at its left end: the panel then moves right, to stay on the page
+  el.addEventListener('toggle', () => { box.style.right = ''; if (el.open) { const x = box.getBoundingClientRect().left; if (x < 12) box.style.right = `${x - 12}px`; } });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape' && el.open) { el.open = false; sum.focus(); } });
+}

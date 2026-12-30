@@ -209,7 +209,10 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   unless the browser remembers another of its tabs. **「To do」 at the end of the tab row** is a link, not a tab: it
   opens that product's and platform's full list in the To do section, with its own history entry so Back returns to
   the tab left; it is shown only where that product and platform has a summary, and the whole end of the row takes
-  the tap. **Address:** `?prod=todo`, with `of=<product>&plat=<platform>` while a full list is open, `ver=` and
+  the tap. **The way back (user, 2026-12-30):** where a product has its tab row, To do has a line 「‹ Back to
+  PowerDirector Android」. A full list leads to its own product and platform, on the tab last open; the page of every one
+  leads to the view left (GAI too), and has no such line when nothing was open before it in that browser tab (`backRow`,
+  `backTo`). **Address:** `?prod=todo`, with `of=<product>&plat=<platform>` while a full list is open, `ver=` and
   `who=<name>`. An address written while To do was a tab keeps working: `?prod=pdr&plat=android&tab=next` opens that
   full list, `?prod=all&plat=all&tab=next` or `?tab=next` the page of every one (a product named with no platform,
   too: there is no product filter any more). A link that names a product's tab and no product (the AT pages' way
@@ -1036,9 +1039,12 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   go only to such an address (`lib/at-results.ts › trustedOrigin`), never to whatever a table's `at.json` holds.
   **What the pages show.** On the hub: the newest save with the computers that have taken it, have not yet, or are
   in conflict or kept their own, earlier ones folded (Cases in the footer beside Save, `hubLine` in
-  `templates/table.html`; Design under the tools of both views; the Dashboard's strip on every tab, `hubRow` in
-  `boards-page.tpl`; the AT pages under the lead; sentences from `cbHubLines` in `page-shared.js.tpl`, English and
-  中文). On a hub that asks other computers for its passcode (`hub_state.closed`) the line says that other computers
+  `templates/table.html`; Design under the tools of both views). **On the Dashboard and the AT pages it is one small
+  button in the top bar (user, 2026-12-30:** 「putting it there is taking up too much space」**):** 「Hub saves 3」 opens
+  a list of the saves, each with what it was, when, by whom, who has taken it and who has not (short computer names, the
+  whole one in the hover); on a working computer it is 「1 hub save not applied」. It takes the warning colour when a
+  save needs a person and is not there with nothing to say (`cbHubBox`, from `cbHubLines`, in `page-shared.js.tpl`,
+  English and 中文). On a hub that asks other computers for its passcode (`hub_state.closed`) the line says that other computers
   cannot fetch the save, instead of 「not yet taken」; files of a save that a push put back (`replaced`) are said in
   the warning colour with the restore command. On a working computer: each hub save it could not take, in the
   warning colour, with `node scripts/hub.ts saves`. `hub` and `hub_state` count in the __check version, so an acknowledgement redraws the line. No served page

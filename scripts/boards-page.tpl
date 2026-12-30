@@ -132,6 +132,8 @@ a, button, select, input, label { touch-action: manipulation }
 .tabs button { flex: none; padding: 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); cursor: pointer; outline-offset: -2px }
 .tabs button:hover { color: var(--ink) }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent) }
+/* To do has no tab row: the way back to the product view the reader came from stands in its place (user, 2026-12-30) */
+.backrow { margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter); background: var(--panel); border-bottom: 1px solid var(--line); font-size: var(--fs-sm) } .backrow[hidden] { display: none } .backrow a { display: inline-flex; align-items: center; min-height: 44px }
 /* one toolbar: the search, then Version and Sort, the same height */
 .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0 }
 .bar input, .bar select { height: 40px; border: 1px solid var(--line); border-radius: var(--r-lg); background-color: var(--panel); min-width: 0 }
@@ -579,9 +581,6 @@ h3 { margin: 0; font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.03
 .lcs > .lc:only-child { max-width: 640px } .resc { margin-top: 24px } .resc h3 { margin: 0 0 4px; font-size: var(--fs-md); font-weight: 600 }
 /* an escaped bug: its title, one muted line, then the four menus under it, wrapping; the source and the fix as tags at the right */
 /* the name a mark is recorded under and what became of the saves made on the hub (2026-12-29), over every tab that sets marks */
-.hubrow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 24px; margin: 16px 0 0 } .hubrow[hidden], .hubrow [hidden] { display: none }
-#hubline { flex: 1 1 320px; min-width: 0; max-width: 100ch; color: var(--muted); font-size: var(--fs-sm) } #hubline p { margin: 0 0 4px } #hubline summary { cursor: pointer; width: fit-content }
-@media (pointer: coarse) { #hubline summary { min-height: 44px; display: flex; align-items: center } }
 .ebox { padding: 4px 0 16px } .ebox .kb .t { font-weight: 600; overflow-wrap: anywhere }
 .ebd { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 240px } .mono { font-family: var(--mono, ui-monospace, monospace) }
 .ef, .eadd { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-top: 4px } .eadd { margin-top: 16px }
@@ -623,10 +622,10 @@ footer { color: var(--muted); font-size: var(--fs-sm); margin-top: 24px }
 </style>
 </head>
 <body>
-<nav class="cb-tabs" aria-label="Spec Agent v2"><a class="cb-brand" id="brand" href="/?prod=todo"><b>Spec Agent v2</b></a><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="prods"></select></span><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="plats"></select></span><button type="button" class="cb-upd" id="signin" hidden data-en="Signed out · Sign in again" data-zh="已登出 · 重新登入">Signed out · Sign in again</button><span class="cb-note">__NOTE__</span><a class="cb-set" href="/settings/" data-en="Settings" data-zh="設定">Settings</a><span class="cb-lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="zh">中文</button></span></nav>
+<nav class="cb-tabs" aria-label="Spec Agent v2"><a class="cb-brand" id="brand" href="/?prod=todo"><b>Spec Agent v2</b></a><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="prods"></select></span><span class="crumb"><span class="sl" aria-hidden="true">/</span><select id="plats"></select></span><button type="button" class="cb-upd" id="signin" hidden data-en="Signed out · Sign in again" data-zh="已登出 · 重新登入">Signed out · Sign in again</button><span class="cb-note">__NOTE__</span><details class="cb-hub" id="hub" hidden><summary></summary><div></div></details><a class="cb-set" href="/settings/" data-en="Settings" data-zh="設定">Settings</a><span class="cb-lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="zh">中文</button></span></nav>
 <div class="nav2"><div class="tabs" id="tabs" role="tablist"></div><span class="tdl" id="todolink" hidden></span></div>
+<div class="backrow" id="backrow" hidden></div>
 <h1 id="t"></h1>
-<div class="hubrow" id="hubrow" hidden><div id="hubline" role="status"></div></div>
 <div class="bar"><input id="q" type="search" autocomplete="off"><select id="fver"></select><select id="fwho" hidden></select><select id="sort"></select></div>
 <div class="legend"><div class="cb-meta"><span id="cnt" class="cnt" role="status" aria-live="polite"></span><span id="rm"></span><span id="rmread"></span></div><span id="lg" class="lgk"></span></div>
 <main id="list" role="tabpanel"></main>
@@ -646,7 +645,7 @@ const $ = id => document.getElementById(id), tx = (en, zh) => L === 'zh' ? zh : 
 // bug's tags) may be set from here: always, from any computer that reached the page and on the hub too (user,
 // 2026-12-29: 「save should be made to work on any computer like the pm question save, same for other buttons」; until
 // then the pages computer alone, and the hub refused them). `D.remote`: the reader is on another computer; `D.hub`: these are
-// the hub's pages, where a mark is saved in the hub's folder and the working computers fetch it (`D.saves`; hubRow).
+// the hub's pages, where a mark is saved in the hub's folder and the working computers fetch it (`D.saves`; cbHubBox).
 // A sign-in that ended (the passcode changed, or 30 days passed; 2026-12-28): every request then answers 401, the page
 // stopped updating without a word and a button press ended in an error. A 401 shows 「Sign in again」 in the top bar,
 // which opens the sign-in in a new tab, so a comment being typed here is kept; the next answer that is not a 401
@@ -1064,18 +1063,18 @@ const signedAs = cbBy;
 // `by`: the hub's journal names it, and a CS correction and an escaped bug's tags keep it in their file. With no name
 // the server records 「someone on another computer」 / 「someone at the hub」, never the owner.
 const markBy = () => signedAs();
-// The strip under the tabs: what became of the saves made on the hub. On the hub: the newest save and
-// the working computers that took it, have not yet, or kept their own, the earlier ones folded under it. On a working
-// computer: each save made on the hub that this checkout could not take (it holds its own newer work; nothing of the
-// save was applied), with the command that settles it. Drawn again only when it changed, so an open
-// list stays; shown on every tab when there is something to say.
-let HUB_KEY = '';
-function hubRow() {
-  const lines = cbHubLines(D.saves, L);
-  $('hubrow').hidden = !lines.length;
-  const key = JSON.stringify([L, lines]); if (key === HUB_KEY) return; HUB_KEY = key;
-  const p = x => `<p${x.warn ? ' class="cb-warn"' : ''}>${cbEsc(x.text)}</p>`, [first, ...rest] = lines;
-  $('hubline').innerHTML = !first ? '' : p(first) + (rest.length ? `<details><summary>${D.saves?.hub ? tx(`${rest.length} earlier save${rest.length > 1 ? 's' : ''} on the hub`, `Hub 上較早的 ${rest.length} 筆儲存`) : tx(`${rest.length} more`, `另有 ${rest.length} 筆`)}</summary>${rest.map(p).join('')}</details>` : '');
+// The way back from To do (user, 2026-12-30: 「there's no go back button on the todo page」). BACK: the product view (or
+// GAI) this browser tab showed last, kept over a reload. A full list leads to its own product and platform, on the tab
+// last open; the page of every product to the view left. With no view left yet, that page has no way back to show.
+let BACK = null; try { BACK = JSON.parse(sessionStorage.getItem('spec-agent-v2-back')); } catch (e) {}
+// (`want`, `fell`: the platform the reader chose, when the product shown lacks it, so coming back does not change it)
+const leaveFrom = prod => { BACK = { prod, plat: VIEW.plat, tab: VIEW.tab, want: PICK.plat, fell: PICK.fell }; try { sessionStorage.setItem('spec-agent-v2-back', JSON.stringify(BACK)); } catch (e) {} };
+const backTo = () => TODO.prod && TODO.plat ? { prod: TODO.prod, plat: TODO.plat, tab: BACK && TABS.includes(BACK.tab) ? BACK.tab : VIEW.tab } : BACK;
+function backRow(nameOf) {
+  const b = inTodo() ? backTo() : null, name = b && nameOf(b.prod), key = name ? JSON.stringify([L, b]) : '', el = $('backrow');
+  el.hidden = !name; if (el.dataset.k === key) return; el.dataset.k = key;
+  const where = !name ? '' : b.prod === GAI || !b.plat ? name : `${name} ${platName(b.plat)}`;
+  el.innerHTML = !name ? '' : `<a class="cb-link" href="?prod=${encodeURIComponent(b.prod)}${b.prod === GAI ? '' : `&plat=${encodeURIComponent(b.plat)}&tab=${b.tab}`}">‹ ${cbEsc(tx(`Back to ${where}`, `回到 ${where}`))}</a>`;
 }
 // a card's steps in two groups (user, 2026-12-08: the tab tells a reader the tasks to plan or do now): 「Do now」, in
 // the agent's order, then 「Plan」, by the date each must be done by; a summary saved before then has no `when`: now
@@ -2350,7 +2349,7 @@ function render() {
   document.documentElement.lang = L === 'zh' ? 'zh-Hant' : 'en';
   document.querySelectorAll('.cb-tabs [data-zh]').forEach(e => e.textContent = e.dataset[L]);
   document.querySelectorAll('.cb-lang button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.l === L)));
-  hubRow();
+  cbHubBox($('hub'), D.saves, L);
   const features = D.products.flatMap(p => p.features.map(f => Object.assign(f, { product: p.id })));
   // one entry per table; a table not approved yet (a draft only) is an agentic run too
   const tables = features.flatMap(f => f.platforms.map(p => ({ f, p }))), isAt = x => !!(x.p.version && atState(x.p) === 'at');
@@ -2372,6 +2371,8 @@ function render() {
   const gai = VIEW.prod === GAI, todo = inTodo();
   $('plats').closest('.crumb').hidden = gai || todo; document.querySelector('.nav2').hidden = gai || todo;
   $('list').removeAttribute('aria-label'); $('fwho').hidden = true;   // To do's own: renderNext sets them
+  if (gai) leaveFrom(GAI);
+  backRow(id => SECS.find(p => p[0] === id)?.[1]);
   if (gai) { NEXT_KEY = ''; LIVE_KEY = ''; QUAL_KEY = ''; WISH_KEY = ''; renderGai(); return; }
   $('fver').hidden = false;   // GAI's own bar is the search box alone
   // To do: the full list of one product and platform only where that one has a summary, else the page of every one
@@ -2392,6 +2393,7 @@ function render() {
   if (VIEW.plat !== PICK.fell) PICK.plat = VIEW.plat;
   PICK.fell = okPlat(PICK.plat) ? null : mine.length ? [...PLATS].sort((a, b) => nPlat(b) - nPlat(a))[0] : rmPl[0] ?? csPl[0] ?? '';
   VIEW.plat = PICK.fell ?? PICK.plat;
+  leaveFrom(VIEW.prod);
   landVer();
   $('plats').innerHTML = (VIEW.plat ? '' : `<option value="" selected disabled hidden>${tx('No platform yet', '尚無平台')}</option>`) + PLATS.map(pl => `<option value="${pl}"${VIEW.plat === pl ? ' selected' : ''}${okPlat(pl) ? '' : ' disabled'}>${platName(pl)}</option>`).join('');
   const platted = mine.filter(x => x.p.platform === VIEW.plat), nAt = platted.filter(isAt).length;
@@ -2571,6 +2573,9 @@ $('brand').onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button
 // own history entry so Back returns to the tab left; opened in a new tab, the link goes by its address
 $('todolink').onclick = e => { if (!e.target.closest('a') || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault();
   history.pushState(null, '', location.href); TODO.prod = VIEW.prod; TODO.plat = VIEW.plat; TODO.who = ''; VIEW.prod = TODO_SEC; keep(); render(); scrollTo(0, 0); };
+// the way back from To do: its own history entry, so Back returns to To do; in a new tab it goes by its address
+$('backrow').onclick = e => { if (!e.target.closest('a') || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; const b = backTo(); if (!b) return; e.preventDefault();
+  history.pushState(null, '', location.href); VIEW.prod = b.prod; VIEW.tab = b.tab; if (b.plat) { VIEW.plat = b.plat; if (b.want) PICK.plat = b.want; PICK.fell = b.fell ?? null; } keep(); render(); scrollTo(0, 0); };
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { VIEW.tab = b.dataset.tab; keep(); render(); } };
 // the tabs move with the arrow keys, Home and End (the tab pattern): the new tab is chosen and keeps the focus
 $('tabs').onkeydown = e => {

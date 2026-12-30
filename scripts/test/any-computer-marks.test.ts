@@ -69,6 +69,32 @@ test('the hub\'s state in a sentence: who took a save, who has not, who kept its
   p.run(`cbByKeep('  Mei  ')`); assert.equal(p.store.get('spec-agent-v2-q-by'), 'Mei'); assert.equal(p.run('cbBy()'), 'Mei');
 });
 
+test('the hub\'s saves behind one button: how many, a list of who has each, and the warning colour when one needs a person', () => {
+  const part = () => ({ textContent: '', innerHTML: '', warn: false, classList: { toggle(_: string, on: boolean) { sum.warn = on; } }, focus() {} }), sum = part(), box = part(), on: Record<string, (e: any) => void> = {}, away: ((e: any) => void)[] = [];
+  const el = { dataset: {} as Record<string, string>, hidden: true, open: false, querySelector: (q: string) => q === 'summary' ? sum : box, contains: () => false, addEventListener: (k: string, f: any) => { on[k] = f; } };
+  const p = page({ el, document: { addEventListener: (_: string, f: any) => { away.push(f); } } });
+  const draw = (S: unknown, L = 'en') => { p.ctx.S = S; p.run(`cbHubBox(el, S, ${JSON.stringify(L)})`); };
+  draw({ hub: true, saves: [] }); assert.deepEqual([el.hidden, sum.textContent, box.innerHTML], [true, '', ''], 'nothing to say: no button');
+  const save = (more: object) => ({ id: 'a', at: '2026-12-29T02:00:00Z', by: 'Mei <x>', label: 'Cases of zz/demo ios', taken: [], waiting: [], conflicts: [], ...more });
+  draw({ hub: true, saves: [save({ taken: ['mac-a.office.example', 'mac-b'], waiting: ['mac-c'] }), save({ by: '' })] });
+  assert.deepEqual([el.hidden, sum.textContent, sum.warn], [false, 'Hub saves 2', false]);
+  assert.match(box.innerHTML, /^<ul><li><b>Cases of zz\/demo ios<\/b><small>12-29 10:00 Taipei time · Mei &lt;x&gt;<\/small><p>Taken by <span title="mac-a\.office\.example">mac-a<\/span>, <span title="mac-b">mac-b<\/span><\/p><p>Not yet: <span title="mac-c">mac-c<\/span><\/p><\/li><li>/);
+  assert.match(box.innerHTML, /<p>No working computer has asked for it yet<\/p><\/li><\/ul>$/);
+  // drawn again only when it changed, so an open panel stays; Escape and a press outside close it
+  el.open = true; box.innerHTML = 'kept'; draw({ hub: true, saves: [save({ taken: ['mac-a.office.example', 'mac-b'], waiting: ['mac-c'] }), save({ by: '' })] }); assert.deepEqual([box.innerHTML, el.open], ['kept', true]);
+  on.keydown({ key: 'Escape' }); assert.equal(el.open, false); el.open = true; away[0]({ target: null }); assert.equal(el.open, false);
+  // at the left end of a wrapped bar the panel moves right, onto the page
+  const at = (left: number) => { Object.assign(box, { style: { right: 'x' }, getBoundingClientRect: () => ({ left }) }); el.open = true; on.toggle({}); el.open = false; return (box as any).style.right; };
+  assert.deepEqual([at(-240), at(300)], ['-252px', '']);
+  // a conflict, a file put back, a hub nobody can fetch from
+  draw({ hub: true, closed: true, saves: [save({ waiting: ['mac-c'], conflicts: [{ computer: 'mac-d', why: 'x' }], replaced: ['f'] })] });
+  assert.equal(sum.warn, true); assert.match(box.innerHTML, /asks them for its passcode/); assert.match(box.innerHTML, /<p class="cb-warn">Conflict on mac-d, which keeps its own \(x\)<\/p><p class="cb-warn">a later push put 1 /); assert.doesNotMatch(box.innerHTML, /Not yet/);
+  // a working computer: only what it could not take, with the command
+  draw({ hub: false, conflicts: [save({})] }); assert.deepEqual([sum.textContent, sum.warn], ['1 hub save not applied', true]); assert.match(box.innerHTML, /run node scripts\/hub\.ts saves on this computer/);
+  draw({ hub: false, conflicts: [save({})] }, 'zh'); assert.equal(sum.textContent, '1 筆 Hub 儲存未套用');
+  draw({ hub: false, conflicts: [] }); assert.equal(el.hidden, true); assert.equal(away.length, 1, 'the listeners are added once');
+});
+
 test('AT pages: Confirm AT can be pressed on the hub and from another computer, says nothing about not saving, and sends the name', () => {
   for (const old of ['The hub saves nothing', '中樞不儲存任何變更', 'Only the computer running these pages can confirm', '只有執行這些頁面的電腦可以確認', 'confirmWhy', 'confirm-why'])
     assert.ok(!AT.includes(old), `the AT pages no longer say ${old}`);
@@ -76,14 +102,8 @@ test('AT pages: Confirm AT can be pressed on the hub and from another computer, 
   assert.doesNotMatch(act, /disabled|D\.local/, 'the button is not turned off by who reads the page');
   assert.match(act, /<button type="button" id="confirm" title=/);
   assert.match(AT, /fetch\('\/regression', \{[^\n]*state: 'at', note: 'Checklist accepted \(AT pages\)', by: cbBy\(\) \}\)/);
-  // the hub's state is drawn from the data's `saves`, and only again when it changed
-  const els: Record<string, any> = { hubline: { hidden: true, innerHTML: '' } }, p = page({ $: (id: string) => els[id], L: 'en', tx: (en: string) => en,
-    D: { saves: { hub: true, saves: [{ id: 'a', at: '2026-12-29T02:00:00Z', by: 'Mei', label: 'AT mark of zz/demo android: in AT', taken: ['mac-a'], waiting: [], conflicts: [] }, { id: 'b', at: '2026-12-28T02:00:00Z', by: '', label: 'AT job of zz/demo android: linked', taken: [], waiting: ['mac-a'], conflicts: [{ computer: 'mac-c', why: 'x' }] }] } } });
-  p.run(`${cut(AT, "let HUB_KEY = '';")}\n${cut(AT, 'function hubLine() {', '}')}\nhubLine()`);
-  assert.equal(els.hubline.hidden, false);
-  assert.match(els.hubline.innerHTML, /^<p>AT mark of zz\/demo android: in AT\. Saved on the hub [^<]*taken by 1 computer \(mac-a\)\.<\/p><details><summary>1 earlier<\/summary><p class="cb-warn">AT job of zz\/demo android: linked\./);
-  els.hubline.innerHTML = 'kept'; p.run('hubLine()'); assert.equal(els.hubline.innerHTML, 'kept', 'not drawn again while it is the same');
-  p.run(`D = { saves: { hub: false, conflicts: [] } }; hubLine()`); assert.deepEqual([els.hubline.hidden, els.hubline.innerHTML], [true, '']);
+  // the hub's state is behind one button in the top bar (user, 2026-12-30), the same on the Dashboard
+  for (const src of [AT, BOARDS]) { assert.ok(src.includes('<details class="cb-hub" id="hub" hidden><summary></summary><div></div></details>')); assert.match(src, /\nfunction render\(\) \{\n(?:[^\n]*\n){3,4}  cbHubBox\(\$\('hub'\), D\.saves, L\);\n/); assert.doesNotMatch(src, /hubline|hubrow/); }
 });
 
 test('Dashboard: every mark sends the reader\'s name, and no control says it belongs to this computer', async () => {
@@ -104,20 +124,6 @@ test('Dashboard: every mark sends the reader\'s name, and no control says it bel
   p.run(`cbByKeep(''); D = { remote: false, hub: false }`); await p.run(`setAt('zz/demo', 'android', 'at')`); assert.equal(sent['/regression'].by, '');
   p.run(`cbByKeep('Owner'); D = { remote: false, hub: true }`); await p.run(`setAt('zz/demo', 'android', 'at')`); assert.equal(sent['/regression'].by, 'Owner');
 
-  // the strip: the hub's state on every tab, and never a name field (user, 2026-12-30: it is on Settings)
-  Object.assign(els, { hubrow: { hidden: true }, hubline: { innerHTML: '' } });
-  p.run(`${cut(BOARDS, "let HUB_KEY = '';")}\n${cut(BOARDS, 'function hubRow() {', '}')}`);
-  const row = (D: object, tab: string, prod = 'zz') => { p.ctx.D0 = D; p.run(`D = D0; VIEW = { prod: ${JSON.stringify(prod)}, plat: 'android', tab: ${JSON.stringify(tab)} }; hubRow()`); return [els.hubrow.hidden, els.hubline.innerHTML]; };
-  assert.deepEqual(row({ remote: false, hub: false, saves: { hub: false, conflicts: [] } }, 'runs'), [true, ''], 'the owner on a working computer: nothing');
-  assert.deepEqual(row({ remote: true, hub: false, saves: { hub: false, conflicts: [] } }, 'runs'), [true, ''], 'another computer: no name field');
-  for (const tab of ['runs', 'at', 'rel']) assert.deepEqual(row({ remote: false, hub: true, saves: { hub: true, saves: [] } }, tab), [true, ''], `the hub with nothing to say, ${tab}`);
-  const c = { id: 'b', at: '2026-12-29T02:00:00Z', by: 'Mei', kind: 'skip', label: 'Skipped on zz android: Small item', state: 'conflict' };
-  const [hidden, html] = row({ remote: false, hub: false, saves: { hub: false, conflicts: [c, { ...c, id: 'c' }] } }, 'next');
-  assert.equal(hidden, false, 'a conflict is said on every tab');
-  assert.match(html as string, /^<p class="cb-warn">A save made on the hub [^<]*node scripts\/hub\.ts saves on this computer\.<\/p><details><summary>1 more<\/summary><p class="cb-warn">/);
-  // called on every draw, and the page holds the strip
-  assert.match(BOARDS, /\nfunction render\(\) \{\n(?:[^\n]*\n){3}  hubRow\(\);\n/);
-  assert.match(BOARDS, /<div class="hubrow" id="hubrow" hidden><div id="hubline" role="status"><\/div><\/div>/);
 });
 
 // ---- the two sides, through their servers ---------------------------------------------------------------------------
