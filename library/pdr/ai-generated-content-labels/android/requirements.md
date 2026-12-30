@@ -1,13 +1,13 @@
 # AI-Generated Content Labels — requirements (android)
 Spec: PM-Labels.txt · [AI 標註規範 Rules](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=87-7364) · PM only, no separate Design or MX supplied.
 Scope: UI and functional checks. No MUI. Compare design units after scaling each capture to the matching Figma frame width. Do not use raw device pixels. Use existing generated results and preconfigured store regions. No purchase or generation is required.
-The request authorizes external Edge for this read. Case notes identify visible example boards. No MCP geometry, hidden layer or automated arrow inventory is claimed.
+The first read used the browser (REQ-005). REQ-019 read the page through the Figma MCP on 2026-12-30: exact label positions, 10 board groups and every control. The page draws no flow arrow.
 
 ## AI labels
 - R-001 [PM:pm-labels] Disclose AI images, videos, examples and demos in the app. [Req: REQ-001]
 - R-002 [PM:pm-labels] [Req: REQ-006] Exempt only the original personal upload from AI disclosure. Product-provided AI templates retain their applicable label on the same screen.
 - R-003 [PM:pm-labels] Mark each AI list, row or grid once with 「AI-generated content」 and omit thumbnail tags.
-- R-004 [PM:pm-labels] Mark each large generated preview, demo, main visual or individual promotional card with the AI tag only.
+- R-004 [PM:pm-labels] Mark each large generated preview, demo, main visual or individual promotional card with the AI tag only. [Req: REQ-025] The Android subscription hero and its 「Video Enhancer」 and 「Auto Caption」 cards need the tag even though Figma draws them without it.
 - R-005 [PM:pm-labels] Place the disclosure 2 units below its section or page title.
 - R-006 [PM:pm-labels] Use the same 24 × 16 AI component throughout.
 - R-007 [PM:pm-labels] Prefer upper left, then lower left, then upper right. Move only when artwork text or UI obstructs the preceding corner.
@@ -22,7 +22,7 @@ The request authorizes external Edge for this read. Case notes identify visible 
 - R-016 [PM:pm-labels] When only category tabs or chips precede the collection, place the disclosure below them and 8 above the content.
 - R-017 [PM:pm-labels] Use 「AI-generated content」 in Label/Large_01_R with Text/Secondary_2.
 
-- R-018 [PM:pm-labels] [Req: REQ-007] Check the launch sequence separately for the GDPR welcome visual and each applicable Opening Intro. Each AI visual carries its own tag only while visible.
+- R-018 [PM:pm-labels] [Req: REQ-007] [Req: REQ-020] Check the launch sequence separately for the GDPR welcome visual and each applicable Opening Intro. Each AI visual carries its own tag only while visible. The served Intros change at any time, so inspect every one served at test time.
 - R-019 [Req: REQ-007] [Req: REQ-008] Every feature Demo page needs disclosure, including non-AI tools. For a large visual apply the single AI tag. A template preview does not cover a tool demo.
 - R-020 [Req: REQ-008] [Req: REQ-010] Walk all feature shortcuts and cards on Launcher (Home) and the AI Magic tab. Exclude Timeline including its AI Magic toolbar. Review all slides of each existing Demo.
 - R-021 [Req: REQ-009] [Req: REQ-010] Record entry and screen title separately. Distinguish automatic Demo pages, manually opened help videos and direct entry. Check each large example for its own label and verify that it leaves with the example.
@@ -30,6 +30,7 @@ The request authorizes external Edge for this read. Case notes identify visible 
 ## Open questions
 - Q-1 [PM] If all three candidate corners are obstructed in a single AI preview, should the artwork be replaced or is there another approved placement?
 - Q-2 [PM] For a non-Launcher list mixing personal uploads and generated examples, should AI items be grouped separately or should the app use a different disclosure?
+- Q-3 [PM] (iOS and Android) The text rule puts 「More / View more」 on the same row as the section title, but Figma draws it beside the 「AI-generated content」 line in Video Edit by Chat (「Try with inspirations」, also the example on the rules page), Image to Video (「Select a Template」) and AI Mini Drama (「Start from a template」), and between the title and that line in AI Mini Drama (「Storyboard Result」). Which position is correct, and does it apply to every section or is 「Storyboard Result」 an exception? Figma: https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=0-1
 
 ### Request ledger coverage
 | Ledger entry | Requirements |
@@ -40,29 +41,32 @@ The request authorizes external Edge for this read. Case notes identify visible 
 | REQ-008 | R-003, R-004, R-006, R-019, R-020 |
 | REQ-009 | R-019, R-020, R-021 |
 | REQ-010 | R-020, R-021 |
+| REQ-019 | R-001, R-002, R-003, R-004, R-005, R-006, R-007, R-008, R-009, R-012, R-016, R-018, R-019 |
+| REQ-020 | R-018 |
+| REQ-025 | R-004 |
 
 ### Rule coverage
 | Requirement | Cases |
 |---|---|
-| R-001 | TC-001, TC-002, TC-003, TC-072, TC-073, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-083, TC-088, TC-157, TC-158, TC-012, TC-014, TC-024, TC-025, TC-026, TC-027 |
+| R-001 | TC-001, TC-002, TC-003, TC-072, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-164, TC-083, TC-088, TC-157, TC-158, TC-012, TC-014, TC-024, TC-025, TC-026, TC-165, TC-027, TC-162, TC-163 |
 | R-002 | TC-016, TC-020, TC-023, TC-028, TC-029, TC-030, TC-031 |
-| R-003 | TC-092, TC-093, TC-012, TC-013, TC-014, TC-015, TC-016, TC-017, TC-019, TC-020, TC-021, TC-022, TC-023, TC-024, TC-025, TC-026, TC-027, TC-028, TC-029, TC-030, TC-031, TC-032, TC-033, TC-034, TC-036, TC-037, TC-039, TC-041, TC-042, TC-043, TC-044, TC-046, TC-047, TC-048, TC-050, TC-052, TC-053, TC-055 |
-| R-004 | TC-001, TC-002, TC-003, TC-072, TC-073, TC-074, TC-092, TC-093, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-006, TC-091, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-083, TC-088, TC-157, TC-158, TC-077, TC-089, TC-007, TC-035, TC-038, TC-045, TC-049, TC-054, TC-056, TC-057, TC-058, TC-059, TC-060, TC-061, TC-062, TC-063, TC-064, TC-065, TC-066, TC-067, TC-068, TC-069 |
-| R-005 | TC-012, TC-014, TC-016, TC-017, TC-019, TC-021, TC-022, TC-023, TC-024, TC-025, TC-026, TC-027, TC-028, TC-029, TC-030, TC-031, TC-037, TC-039, TC-041, TC-042, TC-043, TC-044, TC-046, TC-047, TC-048, TC-050, TC-052, TC-053, TC-055 |
-| R-006 | TC-001, TC-002, TC-003, TC-072, TC-073, TC-092, TC-093, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-083, TC-088, TC-157, TC-158, TC-077, TC-089, TC-007, TC-035, TC-038, TC-045, TC-049, TC-054, TC-056, TC-057, TC-058, TC-059, TC-060, TC-061, TC-062, TC-063, TC-064, TC-065, TC-066, TC-067, TC-068, TC-069 |
-| R-007 | TC-072, TC-073, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-006, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-083, TC-088, TC-157, TC-158, TC-056, TC-065, TC-066, TC-067, TC-068, TC-069 |
-| R-008 | TC-001, TC-002, TC-072, TC-073, TC-054 |
-| R-009 | TC-003, TC-072, TC-073, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-083, TC-088, TC-157, TC-158, TC-045, TC-049, TC-059 |
+| R-003 | TC-092, TC-093, TC-012, TC-013, TC-014, TC-015, TC-016, TC-017, TC-019, TC-020, TC-021, TC-022, TC-023, TC-024, TC-025, TC-026, TC-165, TC-027, TC-028, TC-029, TC-030, TC-031, TC-032, TC-033, TC-034, TC-036, TC-037, TC-162, TC-039, TC-041, TC-042, TC-043, TC-044, TC-046, TC-047, TC-048, TC-050, TC-052, TC-053, TC-055 |
+| R-004 | TC-001, TC-002, TC-003, TC-072, TC-074, TC-092, TC-093, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-006, TC-091, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-164, TC-083, TC-088, TC-157, TC-158, TC-077, TC-089, TC-007, TC-035, TC-161, TC-163, TC-038, TC-045, TC-049, TC-054, TC-056, TC-057, TC-058, TC-174, TC-059, TC-060, TC-061, TC-062, TC-063, TC-064, TC-065, TC-066, TC-067, TC-068, TC-069 |
+| R-005 | TC-012, TC-014, TC-016, TC-017, TC-019, TC-021, TC-022, TC-023, TC-025, TC-026, TC-027, TC-029, TC-030, TC-031, TC-037, TC-162, TC-039, TC-041, TC-042, TC-043, TC-044, TC-046, TC-047, TC-048, TC-050, TC-052, TC-053, TC-055 |
+| R-006 | TC-001, TC-002, TC-003, TC-072, TC-092, TC-093, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-164, TC-083, TC-088, TC-157, TC-158, TC-077, TC-089, TC-007, TC-035, TC-161, TC-163, TC-038, TC-045, TC-049, TC-054, TC-056, TC-057, TC-058, TC-174, TC-059, TC-060, TC-061, TC-062, TC-063, TC-064, TC-065, TC-066, TC-067, TC-068, TC-069 |
+| R-007 | TC-072, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-006, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-083, TC-088, TC-157, TC-158, TC-056, TC-065, TC-066, TC-067, TC-068, TC-069 |
+| R-008 | TC-001, TC-072, TC-035, TC-163, TC-054 |
+| R-009 | TC-003, TC-072, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-164, TC-083, TC-088, TC-157, TC-158, TC-045, TC-049, TC-056, TC-059 |
 | R-010 | TC-062 |
-| R-011 | TC-058, TC-063, TC-064 |
-| R-012 | TC-072, TC-073, TC-057 |
+| R-011 | TC-058, TC-174, TC-063, TC-064 |
+| R-012 | TC-002, TC-072, TC-161, TC-057, TC-060, TC-061 |
 | R-013 | TC-007, TC-011 |
 | R-014 | TC-007, TC-008, TC-009, TC-010, TC-011 |
 | R-015 | TC-018, TC-040, TC-051 |
-| R-016 | TC-032, TC-033, TC-034, TC-036 |
+| R-016 | TC-024, TC-165, TC-028, TC-032, TC-033, TC-034, TC-036 |
 | R-017 | TC-070, TC-071 |
-| R-018 | TC-001, TC-002, TC-003, TC-072, TC-073, TC-074 |
-| R-019 | TC-092, TC-093, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-006, TC-091, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-083, TC-088, TC-157, TC-158, TC-077, TC-089 |
+| R-018 | TC-001, TC-002, TC-003, TC-072, TC-074 |
+| R-019 | TC-092, TC-093, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-006, TC-091, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-164, TC-083, TC-088, TC-157, TC-158, TC-077, TC-089 |
 | R-020 | TC-092, TC-093 |
 | R-021 | TC-092, TC-093, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-006, TC-091, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-083, TC-088, TC-157, TC-158, TC-077, TC-089 |
 
@@ -71,23 +75,22 @@ The request authorizes external Edge for this read. Case notes identify visible 
 | Requirement | Hidden clause | Observed through | Rows |
 |---|---|---|---|
 | R-002 | Keep personal uploads free of AI disclosures. | Visible label and layout | TC-016, TC-020, TC-023, TC-028, TC-029, TC-030, TC-031 |
-| R-003 | Mark each AI list, row or grid once with 「AI-generated content」 and omit thumbnail tags. | Visible label and layout | TC-092, TC-093, TC-012, TC-013, TC-014, TC-015, TC-016, TC-017, TC-019, TC-020, TC-021, TC-022, TC-023, TC-024, TC-025, TC-026, TC-027, TC-028, TC-029, TC-030, TC-031, TC-032, TC-033, TC-034, TC-036, TC-037, TC-039, TC-041, TC-042, TC-043, TC-044, TC-046, TC-047, TC-048, TC-050, TC-052, TC-053, TC-055 |
-| R-007 | Prefer upper left, then lower left, then upper right. Move only when artwork text or UI obstructs the preceding corner. | Visible label and layout | TC-072, TC-073, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-006, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-083, TC-088, TC-157, TC-158, TC-056, TC-065, TC-066, TC-067, TC-068, TC-069 |
-| R-012 | On a full-bleed visual behind navigation or status UI, place the tag 12 from the left edge and 4 below the nav block. | Visible label and layout | TC-072, TC-073, TC-057 |
+| R-003 | Mark each AI list, row or grid once with 「AI-generated content」 and omit thumbnail tags. | Visible label and layout | TC-092, TC-093, TC-012, TC-013, TC-014, TC-015, TC-016, TC-017, TC-019, TC-020, TC-021, TC-022, TC-023, TC-024, TC-025, TC-026, TC-165, TC-027, TC-028, TC-029, TC-030, TC-031, TC-032, TC-033, TC-034, TC-036, TC-037, TC-162, TC-039, TC-041, TC-042, TC-043, TC-044, TC-046, TC-047, TC-048, TC-050, TC-052, TC-053, TC-055 |
+| R-007 | Prefer upper left, then lower left, then upper right. Move only when artwork text or UI obstructs the preceding corner. | Visible label and layout | TC-072, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-005, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-004, TC-006, TC-146, TC-147, TC-148, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-156, TC-105, TC-106, TC-107, TC-159, TC-160, TC-083, TC-088, TC-157, TC-158, TC-056, TC-065, TC-066, TC-067, TC-068, TC-069 |
+| R-012 | On a full-bleed visual behind navigation or status UI, place the tag 12 from the left edge and 4 below the nav block. | Visible label and layout | TC-002, TC-072, TC-161, TC-057, TC-060, TC-061 |
 | R-013 | On a hero banner, align the tag lower left with left inset 12 and its bottom 12 above the caption. | Visible label and layout | TC-007, TC-011 |
 | R-014 | Label only the hero on Launcher. Leave every lower list unlabeled. | Visible label and layout | TC-007, TC-008, TC-009, TC-010, TC-011 |
 | R-015 | Align More and View more with the title on the same row. | Visible label and layout | TC-018, TC-040, TC-051 |
-| R-016 | When only category tabs or chips precede the collection, place the disclosure below them and 8 above the content. | Visible label and layout | TC-032, TC-033, TC-034, TC-036 |
+| R-016 | When only category tabs or chips precede the collection, place the disclosure below them and 8 above the content. | Visible label and layout | TC-024, TC-165, TC-028, TC-032, TC-033, TC-034, TC-036 |
 
 ### Variants
 
 | Requirement | Variant | Rows |
 |---|---|---|
 | R-001, R-004, R-006, R-008, R-018 | GDPR welcome — 1. Launch PowerDirector. 2. Inspect 「Welcome to PowerDirector」 before tapping 「Get Started」. | TC-001 |
-| R-001, R-004, R-006, R-008, R-018 | Opening Intro — 1. Launch PowerDirector from the app icon. 2. Complete the welcome screen if shown. 3. Inspect the edge-to-edge before/after visual on Opening Intro before continuing. | TC-002 |
+| R-001, R-004, R-006, R-012, R-018 | Opening Intro — 1. Launch PowerDirector from the app icon. 2. Complete the welcome screen if shown. 3. Inspect the edge-to-edge before/after visual on Opening Intro before continuing. | TC-002 |
 | R-001, R-004, R-006, R-009, R-018 | Opening Intro — 1. Launch PowerDirector from the app icon. 2. Complete the welcome screen if shown. 3. Inspect the inset before/after visual on Opening Intro before continuing. | TC-003 |
-| R-001, R-004, R-006, R-007, R-008, R-009, R-012, R-018 | Opening Intro — 1. Start PowerDirector with the app closed. 2. Inspect the AI Mini Drama Opening Intro before leaving the campaign. | TC-072 |
-| R-001, R-004, R-006, R-007, R-008, R-009, R-012, R-018 | Opening Intro — 1. Start PowerDirector with the app closed. 2. Inspect the New AI Models for Image to Video Opening Intro before leaving the campaign. | TC-073 |
+| R-001, R-004, R-006, R-007, R-008, R-009, R-012, R-018 | Opening Intro — 1. Start PowerDirector with the app closed. 2. Inspect every page, card and video of each Opening Intro that appears. 3. Record the name of each Intro. 4. Close the app. 5. Repeat steps 1 to 4 until the Intros start repeating and no new one appears. | TC-072 |
 | R-004, R-018 | Opening Intro — 1. Dismiss or finish Opening Intro. 2. Inspect the area previously occupied by its tag on the next screen. | TC-074 |
 | R-003, R-004, R-006, R-019, R-020, R-021 | Demo coverage by entry — 1. Inspect both shortcut pages, the top shortcuts, hero and AI-Powered Creation cards. 2. Open each feature and watch every available Demo slide. 3. Record automatic demos, direct destinations and manually opened tutorials separately. | TC-092 |
 | R-003, R-004, R-006, R-019, R-020, R-021 | Demo coverage by entry — 1. Inspect all categories in the AI Magic tab. 2. Open each feature and watch every available Demo slide. 3. Record automatic demos, direct destinations and manually opened tutorials separately. | TC-093 |
@@ -151,20 +154,20 @@ The request authorizes external Edge for this read. Case notes identify visible 
 | R-003, R-005 | AI Style — Open 「AI Style」 for the selected clip. | TC-021 |
 | R-003, R-005 | AI Style — 1. Open AI Style. 2. Switch from Trending to AI Anime. | TC-022 |
 | R-002, R-003, R-005 | AI Style — 1. Select a personal clip as the source in AI Style. 2. Compare the unmodified input preview with the built-in style presets below it. | TC-023 |
-| R-001, R-003, R-005 | AI creation tools — Inspect the title and all visible style thumbnails in AI Art. | TC-024 |
+| R-001, R-003, R-016 | AI creation tools — 1. Inspect the tabs, the disclosure and all visible style thumbnails in AI Art. 2. Switch from Female to Male. | TC-024 |
 | R-001, R-003, R-005 | AI creation tools — Inspect the title and all visible inspiration thumbnails in Image to Video › Custom. | TC-025 |
 | R-001, R-003, R-005 | AI creation tools — Inspect the title and all visible template thumbnails in Image to Video › Template. | TC-026 |
 | R-001, R-003, R-005 | AI creation tools — Inspect the title and all visible avatar thumbnails in Talking Avatar. | TC-027 |
-| R-002, R-003, R-005 | AI creation tools — 1. Select a personal photo as the source in AI Art. 2. Compare the unmodified input preview with the built-in style templates below it. | TC-028 |
+| R-002, R-003, R-016 | AI creation tools — 1. Select a personal photo as the source in AI Art. 2. Compare the unmodified input preview with the built-in style templates below it. | TC-028 |
 | R-002, R-003, R-005 | AI creation tools — 1. Select a personal photo as the source in Image to Video › Custom. 2. Compare the unmodified input preview with the built-in inspirations below it. | TC-029 |
 | R-002, R-003, R-005 | AI creation tools — 1. Select a personal photo as the source in Image to Video › Template. 2. Compare the unmodified input preview with the built-in video templates below it. | TC-030 |
 | R-002, R-003, R-005 | AI creation tools — 1. Select a personal photo as the source in Talking Avatar. 2. Compare the unmodified input preview with the built-in avatar templates below it. | TC-031 |
 | R-003, R-016 | Templates and previews — Open the Hot category and inspect the first grid row. | TC-032 |
 | R-003, R-016 | Templates and previews — Switch from Hot to Fantasy. | TC-033 |
 | R-003, R-016 | Templates and previews — Scroll down the grid and return to its first item. | TC-034 |
-| R-004, R-006 | Templates and previews — Open an AI template with a large preview and a clear upper-left corner. | TC-035 |
+| R-004, R-006, R-008 | Templates and previews — Open the template and inspect its square preview. | TC-035 |
 | R-003, R-016 | Templates and previews — Use Android Back to dismiss the preview. | TC-036 |
-| R-003, R-005 | Templates and previews — Inspect the first two titled groups on AI Magic. | TC-037 |
+| R-003, R-005 | Templates and previews — Inspect 「AI Creation」 and every other titled group of generated examples on AI Magic. | TC-037 |
 | R-004, R-006 | Templates and previews — Open the selected Image to Video template preview. | TC-038 |
 | R-003, R-005 | AI Mini Drama — Inspect 「Start from a template」. | TC-039 |
 | R-015 | AI Mini Drama — Compare the More action with the heading. | TC-040 |
@@ -183,12 +186,13 @@ The request authorizes external Edge for this read. Case notes identify visible 
 | R-003, R-005 | AI Mini Drama — Tap the right arrow to display Scene 2. | TC-053 |
 | R-004, R-006, R-008 | AI Mini Drama — Play its full-width video preview below the navigation bar. | TC-054 |
 | R-003, R-005 | Mine and VIP — Open Mine and locate 「Your VIP Features」. | TC-055 |
-| R-004, R-006, R-007 | Mine and VIP — Open Mine and inspect the VIP image with copy on its left. | TC-056 |
+| R-004, R-006, R-007, R-009 | Mine and VIP — Open Mine and inspect the VIP image with copy on its left. | TC-056 |
 | R-004, R-006, R-012 | Subscription offers — Open the subscription offer and inspect the top image. | TC-057 |
 | R-004, R-006, R-011 | Subscription offers — Swipe the benefit carousel to the next illustrated card. | TC-058 |
+| R-004, R-006, R-011 | Subscription offers — 1. Swipe the benefit carousel to 「Video Enhancer」 and inspect its image. 2. Swipe to 「Auto Caption」 and inspect its image. | TC-174 |
 | R-004, R-006, R-009 | Credit offers — Open My Credits and inspect the promotional image. | TC-059 |
-| R-004, R-006 | Credit offers — Open the Android credit subscription page without starting the trial. | TC-060 |
-| R-004, R-006 | Credit offers — Open the credit pack selector from Buy More. | TC-061 |
+| R-004, R-006, R-012 | Credit offers — Open the Android credit subscription page without starting the trial. | TC-060 |
+| R-004, R-006, R-012 | Credit offers — Open the credit pack selector from Buy More. | TC-061 |
 | R-004, R-006, R-010 | Layout boundaries — Measure an AI tag against the edges of its own card image. | TC-062 |
 | R-004, R-006, R-011 | Layout boundaries — Measure an AI tag against the edges of its own card image. | TC-063 |
 | R-004, R-006, R-011 | Layout boundaries — Measure an AI tag against the edges of its own card image. | TC-064 |
@@ -199,6 +203,21 @@ The request authorizes external Edge for this read. Case notes identify visible 
 | R-004, R-006, R-007 | Layout boundaries — Open the preview and compare all three candidate corners. | TC-069 |
 | R-017 | Layout boundaries — Compare the disclosure in Video Edit by Chat › Try with inspirations with the Figma text and color styles. | TC-070 |
 | R-017 | Layout boundaries — Compare the disclosure in Template › For You › Hot with the Figma text and color styles. | TC-071 |
+| R-001, R-004, R-006, R-009, R-019 | Help videos — 1. Open Home › Reel Creator for the first time. 2. Inspect 「What is Reel Creator?」 before closing it. | TC-164 |
+| R-001, R-003, R-016 | AI creation tools — 1. Inspect the area between the category chips and the first row of templates. 2. Switch from All to Female. | TC-165 |
+| R-004, R-006, R-012 | Templates and previews — Open the template and inspect the preview behind the navigation bar. | TC-161 |
+| R-001, R-003, R-005 | Templates and previews — Inspect the 「Cinematic Styles」, 「Year-End Recap」 and 「Cool Transition」 rows. | TC-162 |
+| R-001, R-004, R-006, R-008 | Templates and previews — Open a template and inspect its preview below the navigation bar. | TC-163 |
+
+### Repeated screens
+
+| Board | Screen | What differs | Rows |
+|---|---|---|---|
+| AI Mini Drama | AI Mini Drama | assistant landing page; template preview | TC-039, TC-045 |
+| AI Mini Drama | Character Library | character grid; enlarged character with its own tag | TC-047, TC-049 |
+| AI Label Rules | example | one example per rule, each taken from another board | TC-162, TC-163, TC-017, TC-047, TC-032, TC-001, TC-004, TC-058, TC-057, TC-007 |
+| Template | Launcher_template | category grid; square preview; two full-screen 9:16 previews | TC-032, TC-035, TC-161 |
+| Video Edit by Chat | Video Edit by Chat | imported video with the inspiration row; the expanded Inspiration sheet | TC-017, TC-019 |
 
 ### Combinations
 No user-configurable label settings. The card count, layout and obstruction cases are separate test fixtures.
@@ -212,12 +231,12 @@ No user-configurable label settings. The card count, layout and obstruction case
 | [38:13693](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=38-13693) | TC-016, TC-017, TC-018, TC-019, TC-020 |
 | [44:7090](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=44-7090) | TC-021, TC-022, TC-023 |
 | [49:19759](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=49-19759) | TC-024, TC-025, TC-026, TC-027, TC-028, TC-029, TC-030, TC-031 |
-| [38:12998](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=38-12998) | TC-032, TC-033, TC-034, TC-035, TC-036, TC-037, TC-038 |
+| [38:12998](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=38-12998) | TC-032, TC-033, TC-034, TC-035, TC-036, TC-037, TC-038, TC-161, TC-162, TC-163, TC-164, TC-165 |
 | [76:12097](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=76-12097) | TC-039, TC-040, TC-041, TC-042, TC-043, TC-044, TC-045, TC-046, TC-047, TC-048, TC-049, TC-050, TC-051, TC-052, TC-053, TC-054 |
 | [46:17519](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=46-17519) | TC-055, TC-056 |
-| [46:11735](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=46-11735) | TC-057, TC-058 |
+| [46:11735](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=46-11735) | TC-057, TC-058, TC-174 |
 | [46:15960](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=46-15960) | TC-059, TC-060, TC-061 |
-| [87:7364](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=87-7364) | TC-072, TC-073, TC-092, TC-093, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-146, TC-147, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-105, TC-106, TC-107, TC-159, TC-160, TC-083, TC-088, TC-157, TC-158, TC-077, TC-089, TC-016, TC-023, TC-028, TC-029, TC-030, TC-031, TC-062, TC-063, TC-064, TC-065, TC-066, TC-067, TC-068, TC-069, TC-070, TC-071 |
+| [87:7364](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=87-7364) | TC-072, TC-092, TC-093, TC-075, TC-087, TC-081, TC-079, TC-076, TC-078, TC-090, TC-140, TC-084, TC-085, TC-141, TC-142, TC-143, TC-144, TC-145, TC-146, TC-147, TC-149, TC-150, TC-151, TC-108, TC-152, TC-153, TC-104, TC-154, TC-155, TC-105, TC-106, TC-107, TC-159, TC-160, TC-083, TC-088, TC-157, TC-158, TC-077, TC-089, TC-016, TC-023, TC-028, TC-029, TC-030, TC-031, TC-062, TC-063, TC-064, TC-065, TC-066, TC-067, TC-068, TC-069, TC-070, TC-071 |
 
 ### Domain rules
 

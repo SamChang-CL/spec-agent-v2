@@ -2,10 +2,10 @@
   "feature": "pdr/ai-generated-content-labels",
   "platform": "ios",
   "title": "AI-Generated Content Labels",
-  "version": 1,
-  "approved_at": "2026-12-30T04:12:25.823Z",
-  "draft": "20261230-115747",
-  "draft_src": "f877a9204aea82c8",
+  "version": 3,
+  "approved_at": "2026-12-30T08:50:16.668Z",
+  "draft": "20261230-163706",
+  "draft_src": "d104c8a43b726b78",
   "spec_folder": "specs/2026-12-30",
   "spec_files": [
     {
@@ -15,7 +15,7 @@
     }
   ],
   "spec_set_sha256": "b850efe453e139574a89ca3e96342b7948148496486c7aefe076e087d522c6ac",
-  "cases": 116,
+  "cases": 128,
   "history": [
     {
       "version": 1,
@@ -23,6 +23,24 @@
       "spec_set_sha256": "b850efe453e139574a89ca3e96342b7948148496486c7aefe076e087d522c6ac",
       "draft": "20261230-115747",
       "cases": 116,
+      "csv": "history/v1.csv",
+      "requirements": "history/v1-requirements.md"
+    },
+    {
+      "version": 2,
+      "approved_at": "2026-12-30T08:05:52.001Z",
+      "spec_set_sha256": "b850efe453e139574a89ca3e96342b7948148496486c7aefe076e087d522c6ac",
+      "draft": "20261230-154445",
+      "cases": 121,
+      "csv": "history/v2.csv",
+      "requirements": "history/v2-requirements.md"
+    },
+    {
+      "version": 3,
+      "approved_at": "2026-12-30T08:50:16.668Z",
+      "spec_set_sha256": "b850efe453e139574a89ca3e96342b7948148496486c7aefe076e087d522c6ac",
+      "draft": "20261230-163706",
+      "cases": 128,
       "csv": "cases.csv",
       "requirements": "requirements.md"
     }

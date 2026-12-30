@@ -1,4 +1,5 @@
 {
   "Q-1": "若單張 AI 預覽的左上、左下、右上都被遮住，應替換素材，還是有其他核准的標籤位置？",
-  "Q-2": "首頁以外的列表若混有使用者上傳的素材與 AI 範例，應拆成兩區，還是另有標註方式？"
+  "Q-2": "首頁以外的列表若混有使用者上傳的素材與 AI 範例，應拆成兩區，還是另有標註方式？",
+  "Q-3": "（iOS 和 Android）書面規則寫 More／View more 要和區塊標題同一行，但 Figma 有幾處畫在「AI-generated content」那一行：Video Edit by Chat 的「Try with inspirations」（規範頁的範例也是）、Image to Video 的「Select a Template」、AI Mini Drama 的「Start from a template」；AI Mini Drama 的「Storyboard Result」則畫在標題和標註文字之間。以哪個為準？所有區塊都適用，還是「Storyboard Result」例外？假設：回覆前，測項先照書面規則。"
 }
