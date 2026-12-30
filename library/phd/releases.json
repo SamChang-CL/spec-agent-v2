@@ -594,6 +594,11 @@
     {
      "priority": "1",
      "category": "UX",
+     "title": "Cutout: Support aspect ratio adjustment, sync room exits, and auto-cutout on entry"
+    },
+    {
+     "priority": "1",
+     "category": "UX",
      "title": "Image to video: new CMS type for template (action ID remote config)"
     },
     {
@@ -642,18 +647,13 @@
     },
     {
      "priority": "1",
+     "category": "Photo",
+     "title": "Body Reshape: Background Lock"
+    },
+    {
+     "priority": "1",
      "category": "GAI",
      "title": "AI Edit Agent (Edit by Chat) Phase 4: support TTI"
-    },
-    {
-     "priority": "1",
-     "category": "GAI",
-     "title": "Image Harmonization for Background replacement"
-    },
-    {
-     "priority": "1",
-     "category": "MX",
-     "title": "Credit System: add Lucky Draw for high-value users"
     },
     {
      "priority": "2",
@@ -684,11 +684,6 @@
    "items": [
     {
      "priority": "1",
-     "category": "GAI",
-     "title": "AI Edit Agent (Edit by Chat) Phase 5: support TTV"
-    },
-    {
-     "priority": "1",
      "category": "Photo",
      "title": "Adjustment: supports AI Masking (SAM)"
     },
@@ -696,6 +691,21 @@
      "priority": "1",
      "category": "Photo",
      "title": "Swipe Collage: support video input"
+    },
+    {
+     "priority": "1",
+     "category": "MX",
+     "title": "Credit System: add Lucky Draw for high-value users"
+    },
+    {
+     "priority": "1",
+     "category": "GAI",
+     "title": "AI Edit Agent (Edit by Chat) Phase 5: support TTV"
+    },
+    {
+     "priority": "1",
+     "category": "GAI",
+     "title": "Image Harmonization for Background replacement"
     },
     {
      "priority": "2",
@@ -1268,6 +1278,11 @@
      "priority": "1",
      "category": "GAI",
      "title": "Image to Video: supports start/end frame in Custom"
+    },
+    {
+     "priority": "1",
+     "category": "UX",
+     "title": "Cutout: Support aspect ratio adjustment, sync room exits, and auto-cutout on entry"
     }
    ]
   },
@@ -1312,6 +1327,11 @@
      "priority": "1",
      "category": "Photo",
      "title": "Photo Grid (Basic collage) (TBD)"
+    },
+    {
+     "priority": "1",
+     "category": "Photo",
+     "title": "Body Reshape: Background Lock"
     },
     {
      "priority": "1",
@@ -2163,7 +2183,7 @@
    "items": [
     {
      "category": "Feature",
-     "title": "AI Replace: Replace text"
+     "title": "AI Crop & Composition (加上extend by AI輔助)"
     },
     {
      "category": "Feature",
@@ -2242,7 +2262,7 @@
    "items": [
     {
      "category": "Feature",
-     "title": "AI Crop & Composition (加上extend by AI輔助)"
+     "title": "AI Replace: Replace text"
     },
     {
      "category": "Feature",

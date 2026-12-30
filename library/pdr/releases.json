@@ -26,7 +26,7 @@
    "tab": "PDR Mac"
   }
  ],
- "read": "2026-12-29",
+ "read": "2026-12-30",
  "releases": [
   {
    "platform": "android",
@@ -2834,17 +2834,17 @@
     {
      "priority": "2",
      "category": "GAI",
+     "title": "AI Video Enhancement (V3): New Fast Mode at Lower Cost"
+    },
+    {
+     "priority": "2",
+     "category": "GAI",
      "title": "AI Sound Effect Generator (11 Labs)"
     },
     {
      "priority": "1",
      "category": "GAI",
      "title": "AI Replace support reference image"
-    },
-    {
-     "priority": "2",
-     "category": "GAI",
-     "title": "AI Video Enhancement (V3): New Fast Mode at Lower Cost"
     },
     {
      "priority": "2",
