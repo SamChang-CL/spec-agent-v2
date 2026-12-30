@@ -944,11 +944,19 @@
     },
     {
      "category": "Agent",
-     "title": "AI Agent: Enable batch editing capability"
+     "title": "Agent: Enable batch editing capability"
     },
     {
      "category": "Agent",
      "title": "Agent Skill: Creative Cover"
+    },
+    {
+     "category": "Agent",
+     "title": "Agent Skills: Add “View Tutorial & Examples” Link to the Skill Guide"
+    },
+    {
+     "category": "Agent",
+     "title": "Agent Skills: Dropdown menu UI Revamp"
     },
     {
      "category": "UX",
@@ -981,6 +989,22 @@
     {
      "category": "Cloud",
      "title": "Import source from 'Creations' & 'Uploads' to all tools"
+    },
+    {
+     "category": "POL",
+     "title": "AI Image Generator: PNG support alpha"
+    },
+    {
+     "category": "POL",
+     "title": "AI Image Generator: GPT Image models support quality option"
+    },
+    {
+     "category": "POL",
+     "title": "Photo Editor V2: AI Image Generator GPT Image models support quality option"
+    },
+    {
+     "category": "UX",
+     "title": "EU AI Act: Add AI labels to CL-provided content (templates, examples, banners)"
     },
     {
      "category": "Agent",
@@ -1032,10 +1056,6 @@
     },
     {
      "category": "UX",
-     "title": "EU AI Act: Add AI labels to CL-provided content (templates, examples, banners)"
-    },
-    {
-     "category": "UX",
      "title": "Video Editor: Add 'Creations' UI on editing page left panel"
     },
     {
@@ -1057,6 +1077,14 @@
     {
      "category": "VOL",
      "title": "Video Editor: Video Effect"
+    },
+    {
+     "category": "UX",
+     "title": "Video Editor: Grey out muted audio clip in timeline UI"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: Add opacity setting for text"
     },
     {
      "category": "VOL",
@@ -1123,16 +1151,40 @@
      "title": "Photo Editor V2: Align 'Apply' button position"
     },
     {
+     "category": "UX",
+     "title": "Photo Editor: Static Stickers AI Search capability"
+    },
+    {
+     "category": "UX",
+     "title": "Add zoom in & out percentage"
+    },
+    {
+     "category": "UX",
+     "title": "AI Replace: Support cropping the reference image"
+    },
+    {
+     "category": "UX",
+     "title": "Photo Editor V2: AI Replace support cropping the reference image"
+    },
+    {
+     "category": "MX",
+     "title": "Photo Editor V2: Premium content and feature change to 'Try with watermark before buy'"
+    },
+    {
+     "category": "UX",
+     "title": "Background Removal: Cutout engine update from AP"
+    },
+    {
+     "category": "Dev",
+     "title": "Image to Video: Template Action ID from build to CMS"
+    },
+    {
      "category": "Dev",
      "title": "MyEdit MCP - Phase 1, 3rd party API related"
     },
     {
      "category": "Agent",
      "title": "Agent Skill: AI Music Video"
-    },
-    {
-     "category": "POL",
-     "title": "AI Image Generator: PNG support alpha"
     },
     {
      "category": "POL",
@@ -1148,15 +1200,7 @@
     },
     {
      "category": "POL",
-     "title": "AI Image Generator: GPT Image models support quality option"
-    },
-    {
-     "category": "POL",
      "title": "Photo Editor V2: AI Image Generator Setting support output format option"
-    },
-    {
-     "category": "POL",
-     "title": "Photo Editor V2: AI Image Generator GPT Image models support quality option"
     },
     {
      "category": "MX",
@@ -1169,14 +1213,6 @@
     {
      "category": "UX",
      "title": "UGC: Use default settings for Inspirations"
-    },
-    {
-     "category": "Agent",
-     "title": "Agent Skills: Dropdown menu UI Revamp"
-    },
-    {
-     "category": "Agent",
-     "title": "Agent Skills: Add “View Tutorial & Examples” Link to the Skill Guide"
     },
     {
      "category": "UX",
@@ -1308,47 +1344,19 @@
     },
     {
      "category": "UX",
-     "title": "Video Editor: Grey out muted audio clip in timeline UI"
-    },
-    {
-     "category": "VOL",
-     "title": "Video Editor: Add opacity setting for text"
-    },
-    {
-     "category": "UX",
-     "title": "Photo Editor: Static Stickers AI Search capability"
-    },
-    {
-     "category": "UX",
-     "title": "Add zoom in & out percentage"
-    },
-    {
-     "category": "UX",
-     "title": "AI Replace: Support cropping the reference image"
-    },
-    {
-     "category": "UX",
-     "title": "Photo Editor V2: AI Replace support cropping the reference image"
+     "title": "Video Editor: Unable to preview the video from the list"
     },
     {
      "category": "MX",
-     "title": "Photo Editor V2: Premium content and feature change to 'Try with watermark before buy'"
+     "title": "Sales Popup: UI revamp and add discount message design"
     },
     {
-     "category": "UX",
-     "title": "Background Removal: Cutout engine update from AP"
-    },
-    {
-     "category": "Dev",
-     "title": "Image to Video: Template Action ID from build to CMS"
+     "category": "MX",
+     "title": "Vocal Remover, Vocal Isolator: Export limitation from 10 mins to 3 mins"
     },
     {
      "category": "MX",
      "title": "Pricing: Add discount message design"
-    },
-    {
-     "category": "MX",
-     "title": "Sales Popup: Add discount message design"
     },
     {
      "category": "SEO",
@@ -1460,6 +1468,10 @@
     {
      "category": "VOL",
      "title": "Video Editor: Trim directly on timeline for Video PiP"
+    },
+    {
+     "category": "VOL",
+     "title": "Update to new structure HIC for Skill/AI generated video features"
     },
     {
      "category": "VOL",
@@ -1610,6 +1622,10 @@
     },
     {
      "category": "VOL",
+     "title": "Video Background Removal"
+    },
+    {
+     "category": "VOL",
      "title": "Video Editor V2: Text Underline"
     },
     {
@@ -1626,7 +1642,7 @@
     },
     {
      "category": "VOL",
-     "title": "Video Editor: AI Music Generator"
+     "title": "Video Editor: Video Background Removal"
     },
     {
      "category": "VOL",
@@ -1639,6 +1655,10 @@
     {
      "category": "VOL",
      "title": "Video Editor: Photo as PiP (Drop Shadow)"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: AI Music Generator"
     },
     {
      "category": "POL",
@@ -2604,11 +2624,19 @@
     },
     {
      "category": "Agent",
-     "title": "AI Agent: Enable batch editing capability"
+     "title": "Agent: Enable batch editing capability"
     },
     {
      "category": "Agent",
      "title": "Agent Skill: Creative Cover"
+    },
+    {
+     "category": "Agent",
+     "title": "Agent Skills: Add “View Tutorial & Examples” Link to the Skill Guide"
+    },
+    {
+     "category": "Agent",
+     "title": "Agent Skills: Dropdown menu UI Revamp"
     },
     {
      "category": "UX",
@@ -2641,6 +2669,22 @@
     {
      "category": "Cloud",
      "title": "Import source from 'Creations' & 'Uploads' to all tools"
+    },
+    {
+     "category": "POL",
+     "title": "AI Image Generator: PNG support alpha"
+    },
+    {
+     "category": "POL",
+     "title": "AI Image Generator: GPT Image models support quality option"
+    },
+    {
+     "category": "POL",
+     "title": "Photo Editor V2: AI Image Generator GPT Image models support quality option"
+    },
+    {
+     "category": "UX",
+     "title": "EU AI Act: Add AI labels to CL-provided content (templates, examples, banners)"
     },
     {
      "category": "Agent",
@@ -2692,10 +2736,6 @@
     },
     {
      "category": "UX",
-     "title": "EU AI Act: Add AI labels to CL-provided content (templates, examples, banners)"
-    },
-    {
-     "category": "UX",
      "title": "Video Editor: Add 'Creations' UI on editing page left panel"
     },
     {
@@ -2717,6 +2757,14 @@
     {
      "category": "VOL",
      "title": "Video Editor: Video Effect"
+    },
+    {
+     "category": "UX",
+     "title": "Video Editor: Grey out muted audio clip in timeline UI"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: Add opacity setting for text"
     },
     {
      "category": "VOL",
@@ -2783,16 +2831,40 @@
      "title": "Photo Editor V2: Align 'Apply' button position"
     },
     {
+     "category": "UX",
+     "title": "Photo Editor: Static Stickers AI Search capability"
+    },
+    {
+     "category": "UX",
+     "title": "Add zoom in & out percentage"
+    },
+    {
+     "category": "UX",
+     "title": "AI Replace: Support cropping the reference image"
+    },
+    {
+     "category": "UX",
+     "title": "Photo Editor V2: AI Replace support cropping the reference image"
+    },
+    {
+     "category": "MX",
+     "title": "Photo Editor V2: Premium content and feature change to 'Try with watermark before buy'"
+    },
+    {
+     "category": "UX",
+     "title": "Background Removal: Cutout engine update from AP"
+    },
+    {
+     "category": "Dev",
+     "title": "Image to Video: Template Action ID from build to CMS"
+    },
+    {
      "category": "Dev",
      "title": "MyEdit MCP - Phase 1, 3rd party API related"
     },
     {
      "category": "Agent",
      "title": "Agent Skill: AI Music Video"
-    },
-    {
-     "category": "POL",
-     "title": "AI Image Generator: PNG support alpha"
     },
     {
      "category": "POL",
@@ -2808,15 +2880,7 @@
     },
     {
      "category": "POL",
-     "title": "AI Image Generator: GPT Image models support quality option"
-    },
-    {
-     "category": "POL",
      "title": "Photo Editor V2: AI Image Generator Setting support output format option"
-    },
-    {
-     "category": "POL",
-     "title": "Photo Editor V2: AI Image Generator GPT Image models support quality option"
     },
     {
      "category": "MX",
@@ -2829,14 +2893,6 @@
     {
      "category": "UX",
      "title": "UGC: Use default settings for Inspirations"
-    },
-    {
-     "category": "Agent",
-     "title": "Agent Skills: Dropdown menu UI Revamp"
-    },
-    {
-     "category": "Agent",
-     "title": "Agent Skills: Add “View Tutorial & Examples” Link to the Skill Guide"
     },
     {
      "category": "UX",
@@ -2968,47 +3024,19 @@
     },
     {
      "category": "UX",
-     "title": "Video Editor: Grey out muted audio clip in timeline UI"
-    },
-    {
-     "category": "VOL",
-     "title": "Video Editor: Add opacity setting for text"
-    },
-    {
-     "category": "UX",
-     "title": "Photo Editor: Static Stickers AI Search capability"
-    },
-    {
-     "category": "UX",
-     "title": "Add zoom in & out percentage"
-    },
-    {
-     "category": "UX",
-     "title": "AI Replace: Support cropping the reference image"
-    },
-    {
-     "category": "UX",
-     "title": "Photo Editor V2: AI Replace support cropping the reference image"
+     "title": "Video Editor: Unable to preview the video from the list"
     },
     {
      "category": "MX",
-     "title": "Photo Editor V2: Premium content and feature change to 'Try with watermark before buy'"
+     "title": "Sales Popup: UI revamp and add discount message design"
     },
     {
-     "category": "UX",
-     "title": "Background Removal: Cutout engine update from AP"
-    },
-    {
-     "category": "Dev",
-     "title": "Image to Video: Template Action ID from build to CMS"
+     "category": "MX",
+     "title": "Vocal Remover, Vocal Isolator: Export limitation from 10 mins to 3 mins"
     },
     {
      "category": "MX",
      "title": "Pricing: Add discount message design"
-    },
-    {
-     "category": "MX",
-     "title": "Sales Popup: Add discount message design"
     },
     {
      "category": "SEO",
@@ -3120,6 +3148,10 @@
     {
      "category": "VOL",
      "title": "Video Editor: Trim directly on timeline for Video PiP"
+    },
+    {
+     "category": "VOL",
+     "title": "Update to new structure HIC for Skill/AI generated video features"
     },
     {
      "category": "VOL",
@@ -3270,6 +3302,10 @@
     },
     {
      "category": "VOL",
+     "title": "Video Background Removal"
+    },
+    {
+     "category": "VOL",
      "title": "Video Editor V2: Text Underline"
     },
     {
@@ -3286,7 +3322,7 @@
     },
     {
      "category": "VOL",
-     "title": "Video Editor: AI Music Generator"
+     "title": "Video Editor: Video Background Removal"
     },
     {
      "category": "VOL",
@@ -3299,6 +3335,10 @@
     {
      "category": "VOL",
      "title": "Video Editor: Photo as PiP (Drop Shadow)"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: AI Music Generator"
     },
     {
      "category": "POL",

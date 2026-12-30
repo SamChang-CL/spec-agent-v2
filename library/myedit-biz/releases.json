@@ -12,7 +12,7 @@
    "tab": "MyEdit Biz Kanban"
   }
  ],
- "read": "2026-12-29",
+ "read": "2026-12-30",
  "releases": [
   {
    "platform": "mac",
@@ -719,6 +719,18 @@
      "title": "Monetization Update v2.1"
     },
     {
+     "category": "AI Image",
+     "title": "AI Image Generator: PNG support alpha"
+    },
+    {
+     "category": "AI Image",
+     "title": "AI Image Generator: GPT Image models support quality option"
+    },
+    {
+     "category": "AI Image",
+     "title": "Photo Editor V2: AI Image Generator GPT Image models support quality option"
+    },
+    {
      "category": "Marketing",
      "title": "AI Marketing Video (Promotion Video): Add AI Voice Designer"
     },
@@ -735,6 +747,14 @@
      "title": "AI Marketing Video (Promotion Video): AI Voice Clone: Remove Premium-Only Access"
     },
     {
+     "category": "AI Video",
+     "title": "AI Video Generator: Support Inspiration with Reference Videos"
+    },
+    {
+     "category": "UX",
+     "title": "AI Video Generator: Inspiration Displaying [+N] when Having 4+ Reference Images"
+    },
+    {
      "category": "UX",
      "title": "Video Editor: Add 'Creations' UI on editing page left panel"
     },
@@ -749,6 +769,14 @@
     {
      "category": "UX",
      "title": "Photo Editor V2: 'Stock' UI Revamp"
+    },
+    {
+     "category": "UX",
+     "title": "Video Editor: Grey out muted audio clip in timeline UI"
+    },
+    {
+     "category": "AI Video",
+     "title": "Video Editor: Add opacity setting for text"
     },
     {
      "category": "AI Video",
@@ -785,122 +813,6 @@
     {
      "category": "AI Image",
      "title": "Photo Editor V2: Elements support Graphic (SVG)"
-    },
-    {
-     "category": "Content",
-     "title": "Product Video: add motion control section for Template"
-    },
-    {
-     "category": "Agent",
-     "title": "Agent: Update harness model to GPT Terra"
-    },
-    {
-     "category": "Dev",
-     "title": "MyEdit Business: integrate VLM API"
-    },
-    {
-     "category": "UX",
-     "title": "AI Image Generator: Refine Reference Image UI"
-    },
-    {
-     "category": "AI Image",
-     "title": "AI Image Generator: PNG support alpha"
-    },
-    {
-     "category": "AI Image",
-     "title": "Photo Edit by Chat: PNG support alpha"
-    },
-    {
-     "category": "AI Image",
-     "title": "AI Image Generator: Setting support output format option"
-    },
-    {
-     "category": "AI Image",
-     "title": "AI Image Generator: GPT Image models support quality option"
-    },
-    {
-     "category": "Product",
-     "title": "AI Product Background: Upgrade to GPT Image 2.5 flare"
-    },
-    {
-     "category": "Marketing",
-     "title": "Marketing Post: Style options (product bg) upgrade to GPT Image 2.5 flare"
-    },
-    {
-     "category": "Marketing",
-     "title": "Marketing Advisor: Background options (product bg) upgrade to GPT Image 2.5 flare"
-    },
-    {
-     "category": "Marketing",
-     "title": "AI Product Post: Auto keywords recommendation"
-    },
-    {
-     "category": "Agent",
-     "title": "AI Agent: Handle Cloud Storage Limitations"
-    },
-    {
-     "category": "UX",
-     "title": "Launcher: Preserve left panel category state when entering features"
-    },
-    {
-     "category": "MX",
-     "title": "Pricing page footer"
-    },
-    {
-     "category": "SEO",
-     "title": "Fix /edit page SEO: server-side 301 to main URL, keep query string"
-    },
-    {
-     "category": "MX",
-     "title": "AI Image Generator: Support deeplink to selected model"
-    },
-    {
-     "category": "UX",
-     "title": "Model List: Show Full Model Descriptions in Tooltips on Hover"
-    },
-    {
-     "category": "AI Video",
-     "title": "AI Video Generator: Support Inspiration with Reference Videos"
-    },
-    {
-     "category": "UX",
-     "title": "Video Edit by Chat: Refine Inspirations UI"
-    },
-    {
-     "category": "UX",
-     "title": "Video Edit by Chat: Refine Chatbox UI & Add Prompt Tags"
-    },
-    {
-     "category": "UX",
-     "title": "Video Edit by Chat: Show videos in the correct aspect ratio in the Replace Video dialog"
-    },
-    {
-     "category": "UX",
-     "title": "Inspiration: Unify Hover Style"
-    },
-    {
-     "category": "UX",
-     "title": "Image to Video: Inspiration and Template display enlarge"
-    },
-    {
-     "category": "UX",
-     "title": "AI Video Generator: Inspiration Displaying [+N] when Having 4+ Reference Images"
-    },
-    {
-     "category": "MX",
-     "title": "AI Video Generator: Support deeplink to selected model"
-    },
-    {
-     "category": "MX",
-     "title": "Video Edit by Chat: Support deeplink to selected model"
-    },
-    {
-     "category": "UX",
-     "title": "Video Editor: Grey out muted audio clip in timeline UI"
-    },
-    {
-     "category": "AI Video",
-     "title": "Video Editor: Add opacity setting for text"
     },
     {
      "category": "AI Image",
@@ -948,15 +860,107 @@
     },
     {
      "category": "AI Image",
-     "title": "Photo Editor V2: Auto line-break when text exceeds the bounding box"
+     "title": "Photo Editor V2: Premium content and feature change to 'Try with watermark before buy'"
     },
     {
-     "category": "MX",
-     "title": "Credit Pack: Adjust Credit Pack Pricing (lower down Free Credit Pack)"
+     "category": "Content",
+     "title": "Product Video: add motion control section for Template"
+    },
+    {
+     "category": "Agent",
+     "title": "Agent: Update harness model to GPT Terra"
+    },
+    {
+     "category": "Dev",
+     "title": "MyEdit Business: integrate VLM API"
+    },
+    {
+     "category": "UX",
+     "title": "AI Image Generator: Refine Reference Image UI"
     },
     {
      "category": "AI Image",
-     "title": "Photo Editor V2: Support 'Upgrade to Download'"
+     "title": "Photo Edit by Chat: PNG support alpha"
+    },
+    {
+     "category": "AI Image",
+     "title": "AI Image Generator: Setting support output format option"
+    },
+    {
+     "category": "AI Image",
+     "title": "Photo Editor V2: AI Image Generator Setting support output format option"
+    },
+    {
+     "category": "Product",
+     "title": "AI Product Background: Upgrade to GPT Image 2.5 flare"
+    },
+    {
+     "category": "Marketing",
+     "title": "Marketing Post: Style options (product bg) upgrade to GPT Image 2.5 flare"
+    },
+    {
+     "category": "Marketing",
+     "title": "Marketing Advisor: Background options (product bg) upgrade to GPT Image 2.5 flare"
+    },
+    {
+     "category": "Marketing",
+     "title": "AI Product Post: Auto keywords recommendation"
+    },
+    {
+     "category": "Agent",
+     "title": "AI Agent: Handle Cloud Storage Limitations"
+    },
+    {
+     "category": "UX",
+     "title": "Launcher: Preserve left panel category state when entering features"
+    },
+    {
+     "category": "MX",
+     "title": "Pricing page footer"
+    },
+    {
+     "category": "SEO",
+     "title": "Fix /edit page SEO: server-side 301 to main URL, keep query string"
+    },
+    {
+     "category": "MX",
+     "title": "AI Image Generator: Support deeplink to selected model"
+    },
+    {
+     "category": "UX",
+     "title": "Model List: Show Full Model Descriptions in Tooltips on Hover"
+    },
+    {
+     "category": "UX",
+     "title": "Video Edit by Chat: Refine Inspirations UI"
+    },
+    {
+     "category": "UX",
+     "title": "Video Edit by Chat: Refine Chatbox UI & Add Prompt Tags"
+    },
+    {
+     "category": "UX",
+     "title": "Video Edit by Chat: Show videos in the correct aspect ratio in the Replace Video dialog"
+    },
+    {
+     "category": "UX",
+     "title": "Inspiration: Unify Hover Style"
+    },
+    {
+     "category": "UX",
+     "title": "Image to Video: Inspiration and Template display enlarge"
+    },
+    {
+     "category": "MX",
+     "title": "AI Video Generator: Support deeplink to selected model"
+    },
+    {
+     "category": "MX",
+     "title": "Video Edit by Chat: Support deeplink to selected model"
+    },
+    {
+     "category": "AI Image",
+     "title": "Photo Editor V2: Auto line-break when text exceeds the bounding box"
     },
     {
      "category": "Dev",
@@ -1103,6 +1107,10 @@
     {
      "category": "AI Image",
      "title": "Photo Editor V2: PiP BG Tools add Product/People BG entry"
+    },
+    {
+     "category": "MX",
+     "title": "Credit Pack: Adjust Credit Pack Pricing (lower down Free Credit Pack)"
     }
    ]
   },
@@ -1811,6 +1819,18 @@
      "title": "Monetization Update v2.1"
     },
     {
+     "category": "AI Image",
+     "title": "AI Image Generator: PNG support alpha"
+    },
+    {
+     "category": "AI Image",
+     "title": "AI Image Generator: GPT Image models support quality option"
+    },
+    {
+     "category": "AI Image",
+     "title": "Photo Editor V2: AI Image Generator GPT Image models support quality option"
+    },
+    {
      "category": "Marketing",
      "title": "AI Marketing Video (Promotion Video): Add AI Voice Designer"
     },
@@ -1827,6 +1847,14 @@
      "title": "AI Marketing Video (Promotion Video): AI Voice Clone: Remove Premium-Only Access"
     },
     {
+     "category": "AI Video",
+     "title": "AI Video Generator: Support Inspiration with Reference Videos"
+    },
+    {
+     "category": "UX",
+     "title": "AI Video Generator: Inspiration Displaying [+N] when Having 4+ Reference Images"
+    },
+    {
      "category": "UX",
      "title": "Video Editor: Add 'Creations' UI on editing page left panel"
     },
@@ -1841,6 +1869,14 @@
     {
      "category": "UX",
      "title": "Photo Editor V2: 'Stock' UI Revamp"
+    },
+    {
+     "category": "UX",
+     "title": "Video Editor: Grey out muted audio clip in timeline UI"
+    },
+    {
+     "category": "AI Video",
+     "title": "Video Editor: Add opacity setting for text"
     },
     {
      "category": "AI Video",
@@ -1877,122 +1913,6 @@
     {
      "category": "AI Image",
      "title": "Photo Editor V2: Elements support Graphic (SVG)"
-    },
-    {
-     "category": "Content",
-     "title": "Product Video: add motion control section for Template"
-    },
-    {
-     "category": "Agent",
-     "title": "Agent: Update harness model to GPT Terra"
-    },
-    {
-     "category": "Dev",
-     "title": "MyEdit Business: integrate VLM API"
-    },
-    {
-     "category": "UX",
-     "title": "AI Image Generator: Refine Reference Image UI"
-    },
-    {
-     "category": "AI Image",
-     "title": "AI Image Generator: PNG support alpha"
-    },
-    {
-     "category": "AI Image",
-     "title": "Photo Edit by Chat: PNG support alpha"
-    },
-    {
-     "category": "AI Image",
-     "title": "AI Image Generator: Setting support output format option"
-    },
-    {
-     "category": "AI Image",
-     "title": "AI Image Generator: GPT Image models support quality option"
-    },
-    {
-     "category": "Product",
-     "title": "AI Product Background: Upgrade to GPT Image 2.5 flare"
-    },
-    {
-     "category": "Marketing",
-     "title": "Marketing Post: Style options (product bg) upgrade to GPT Image 2.5 flare"
-    },
-    {
-     "category": "Marketing",
-     "title": "Marketing Advisor: Background options (product bg) upgrade to GPT Image 2.5 flare"
-    },
-    {
-     "category": "Marketing",
-     "title": "AI Product Post: Auto keywords recommendation"
-    },
-    {
-     "category": "Agent",
-     "title": "AI Agent: Handle Cloud Storage Limitations"
-    },
-    {
-     "category": "UX",
-     "title": "Launcher: Preserve left panel category state when entering features"
-    },
-    {
-     "category": "MX",
-     "title": "Pricing page footer"
-    },
-    {
-     "category": "SEO",
-     "title": "Fix /edit page SEO: server-side 301 to main URL, keep query string"
-    },
-    {
-     "category": "MX",
-     "title": "AI Image Generator: Support deeplink to selected model"
-    },
-    {
-     "category": "UX",
-     "title": "Model List: Show Full Model Descriptions in Tooltips on Hover"
-    },
-    {
-     "category": "AI Video",
-     "title": "AI Video Generator: Support Inspiration with Reference Videos"
-    },
-    {
-     "category": "UX",
-     "title": "Video Edit by Chat: Refine Inspirations UI"
-    },
-    {
-     "category": "UX",
-     "title": "Video Edit by Chat: Refine Chatbox UI & Add Prompt Tags"
-    },
-    {
-     "category": "UX",
-     "title": "Video Edit by Chat: Show videos in the correct aspect ratio in the Replace Video dialog"
-    },
-    {
-     "category": "UX",
-     "title": "Inspiration: Unify Hover Style"
-    },
-    {
-     "category": "UX",
-     "title": "Image to Video: Inspiration and Template display enlarge"
-    },
-    {
-     "category": "UX",
-     "title": "AI Video Generator: Inspiration Displaying [+N] when Having 4+ Reference Images"
-    },
-    {
-     "category": "MX",
-     "title": "AI Video Generator: Support deeplink to selected model"
-    },
-    {
-     "category": "MX",
-     "title": "Video Edit by Chat: Support deeplink to selected model"
-    },
-    {
-     "category": "UX",
-     "title": "Video Editor: Grey out muted audio clip in timeline UI"
-    },
-    {
-     "category": "AI Video",
-     "title": "Video Editor: Add opacity setting for text"
     },
     {
      "category": "AI Image",
@@ -2040,15 +1960,107 @@
     },
     {
      "category": "AI Image",
-     "title": "Photo Editor V2: Auto line-break when text exceeds the bounding box"
+     "title": "Photo Editor V2: Premium content and feature change to 'Try with watermark before buy'"
     },
     {
-     "category": "MX",
-     "title": "Credit Pack: Adjust Credit Pack Pricing (lower down Free Credit Pack)"
+     "category": "Content",
+     "title": "Product Video: add motion control section for Template"
+    },
+    {
+     "category": "Agent",
+     "title": "Agent: Update harness model to GPT Terra"
+    },
+    {
+     "category": "Dev",
+     "title": "MyEdit Business: integrate VLM API"
+    },
+    {
+     "category": "UX",
+     "title": "AI Image Generator: Refine Reference Image UI"
     },
     {
      "category": "AI Image",
-     "title": "Photo Editor V2: Support 'Upgrade to Download'"
+     "title": "Photo Edit by Chat: PNG support alpha"
+    },
+    {
+     "category": "AI Image",
+     "title": "AI Image Generator: Setting support output format option"
+    },
+    {
+     "category": "AI Image",
+     "title": "Photo Editor V2: AI Image Generator Setting support output format option"
+    },
+    {
+     "category": "Product",
+     "title": "AI Product Background: Upgrade to GPT Image 2.5 flare"
+    },
+    {
+     "category": "Marketing",
+     "title": "Marketing Post: Style options (product bg) upgrade to GPT Image 2.5 flare"
+    },
+    {
+     "category": "Marketing",
+     "title": "Marketing Advisor: Background options (product bg) upgrade to GPT Image 2.5 flare"
+    },
+    {
+     "category": "Marketing",
+     "title": "AI Product Post: Auto keywords recommendation"
+    },
+    {
+     "category": "Agent",
+     "title": "AI Agent: Handle Cloud Storage Limitations"
+    },
+    {
+     "category": "UX",
+     "title": "Launcher: Preserve left panel category state when entering features"
+    },
+    {
+     "category": "MX",
+     "title": "Pricing page footer"
+    },
+    {
+     "category": "SEO",
+     "title": "Fix /edit page SEO: server-side 301 to main URL, keep query string"
+    },
+    {
+     "category": "MX",
+     "title": "AI Image Generator: Support deeplink to selected model"
+    },
+    {
+     "category": "UX",
+     "title": "Model List: Show Full Model Descriptions in Tooltips on Hover"
+    },
+    {
+     "category": "UX",
+     "title": "Video Edit by Chat: Refine Inspirations UI"
+    },
+    {
+     "category": "UX",
+     "title": "Video Edit by Chat: Refine Chatbox UI & Add Prompt Tags"
+    },
+    {
+     "category": "UX",
+     "title": "Video Edit by Chat: Show videos in the correct aspect ratio in the Replace Video dialog"
+    },
+    {
+     "category": "UX",
+     "title": "Inspiration: Unify Hover Style"
+    },
+    {
+     "category": "UX",
+     "title": "Image to Video: Inspiration and Template display enlarge"
+    },
+    {
+     "category": "MX",
+     "title": "AI Video Generator: Support deeplink to selected model"
+    },
+    {
+     "category": "MX",
+     "title": "Video Edit by Chat: Support deeplink to selected model"
+    },
+    {
+     "category": "AI Image",
+     "title": "Photo Editor V2: Auto line-break when text exceeds the bounding box"
     },
     {
      "category": "Dev",
@@ -2195,6 +2207,10 @@
     {
      "category": "AI Image",
      "title": "Photo Editor V2: PiP BG Tools add Product/People BG entry"
+    },
+    {
+     "category": "MX",
+     "title": "Credit Pack: Adjust Credit Pack Pricing (lower down Free Credit Pack)"
     }
    ]
   }
