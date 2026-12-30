@@ -46,7 +46,10 @@
             meaning progress: the selected tab, the gauge, the pass share of a bar, the Next GM badge. Rose (--fail)
             only for failures and open bugs, apricot (--amber) for blocked and drafts; Pass, Fail and Blocked above 0
             sit on their soft tint (green #157a53 / #dcf3e8, dark #6ee0ad / #10301f, user 2026-12-02; rose #c2334d / #fdedf0 and apricot #a8500e / #fcefe1 in light, #fb7185 / #3a1520 and
-            #f6b26b / #38250f in dark). Blue only for the Running badge and the focus ring.
+            #f6b26b / #38250f in dark). Blue only for the Running badge and the focus ring. Orchid (--ui: #9b3fb5 /
+            #f6eafa, dark #d9a2f2 / #2e1838) for UI Difference and teal (--obs: #0e7c86 / #e0f4f5, dark #6fd3db /
+            #0f2e31) for Observation, the two results of 2026-12-30: their column figures above 0 and their share
+            of the bar, nothing else.
    Theme    light and dark, each with its own palette: the system's, unless this browser chose Light or Dark on the
             Settings page (lib/page-shared.ts, set before the page draws); the browser bar (theme-color) matches the top bar.
    Shape    4px spacing grid (4 / 8 / 12 / 16 / 20 / 24 / 32); radius 8-10px on controls, 18px on cards, fully round
@@ -93,11 +96,11 @@
             converted table linked to one of its folders is its own line and leaves the suite's figures.
    Narrow   below 1060px each table is a card with each figure's column name in front; below 600px the gauge takes its
             own line and the two menus share one under the search. */
-:root { --bg: #f7f7f5; --panel: #fff; --line: #e6e5e1; --slash: #cfcdc6; --ink: #1a1a19; --muted: #6b6a65; --hover: #f7f7f4; --sel: #efeeea; --track: #ecebe7; --fail: #c2334d; --fail-bg: #fdedf0; --amber: #a8500e; --amber-bg: #fcefe1; --blue: #0068d6; --blue-bg: #e9f4ff; --accent: #1f9d6c; --accent-bg: #dcf3e8; --accent-ink: #157a53; --skip: #4f52b8; --skip-bg: #ececfb; --s1: #0068d6; --s2: #c2410c;
+:root { --bg: #f7f7f5; --panel: #fff; --line: #e6e5e1; --slash: #cfcdc6; --ink: #1a1a19; --muted: #6b6a65; --hover: #f7f7f4; --sel: #efeeea; --track: #ecebe7; --fail: #c2334d; --fail-bg: #fdedf0; --amber: #a8500e; --amber-bg: #fcefe1; --blue: #0068d6; --blue-bg: #e9f4ff; --ui: #9b3fb5; --ui-bg: #f6eafa; --obs: #0e7c86; --obs-bg: #e0f4f5; --accent: #1f9d6c; --accent-bg: #dcf3e8; --accent-ink: #157a53; --skip: #4f52b8; --skip-bg: #ececfb; --s1: #0068d6; --s2: #c2410c;
   --body: "DM Sans", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif; --display: var(--body);
   --mono: var(--body) } /* figures: the body face with tabular numerals, not a typewriter face */
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111110; --panel: #191918; --line: #2c2b28; --slash: #4a4844; --ink: #ecebe6; --muted: #a09e96; --hover: #1f1f1d; --sel: #262523; --track: #2c2b28; --fail: #fb7185; --fail-bg: #3a1520; --amber: #f6b26b; --amber-bg: #38250f; --blue: #52a8ff; --blue-bg: #06193a; --accent: #3ccf91; --accent-bg: #10301f; --accent-ink: #6ee0ad; --skip: #a5a8f5; --skip-bg: #1f2040; --s1: #338ced; --s2: #d9772b; color-scheme: dark } }
-:root[data-theme="dark"] { --bg: #111110; --panel: #191918; --line: #2c2b28; --slash: #4a4844; --ink: #ecebe6; --muted: #a09e96; --hover: #1f1f1d; --sel: #262523; --track: #2c2b28; --fail: #fb7185; --fail-bg: #3a1520; --amber: #f6b26b; --amber-bg: #38250f; --blue: #52a8ff; --blue-bg: #06193a; --accent: #3ccf91; --accent-bg: #10301f; --accent-ink: #6ee0ad; --skip: #a5a8f5; --skip-bg: #1f2040; --s1: #338ced; --s2: #d9772b; color-scheme: dark }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111110; --panel: #191918; --line: #2c2b28; --slash: #4a4844; --ink: #ecebe6; --muted: #a09e96; --hover: #1f1f1d; --sel: #262523; --track: #2c2b28; --fail: #fb7185; --fail-bg: #3a1520; --amber: #f6b26b; --amber-bg: #38250f; --blue: #52a8ff; --blue-bg: #06193a; --ui: #d9a2f2; --ui-bg: #2e1838; --obs: #6fd3db; --obs-bg: #0f2e31; --accent: #3ccf91; --accent-bg: #10301f; --accent-ink: #6ee0ad; --skip: #a5a8f5; --skip-bg: #1f2040; --s1: #338ced; --s2: #d9772b; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #111110; --panel: #191918; --line: #2c2b28; --slash: #4a4844; --ink: #ecebe6; --muted: #a09e96; --hover: #1f1f1d; --sel: #262523; --track: #2c2b28; --fail: #fb7185; --fail-bg: #3a1520; --amber: #f6b26b; --amber-bg: #38250f; --blue: #52a8ff; --blue-bg: #06193a; --ui: #d9a2f2; --ui-bg: #2e1838; --obs: #6fd3db; --obs-bg: #0f2e31; --accent: #3ccf91; --accent-bg: #10301f; --accent-ink: #6ee0ad; --skip: #a5a8f5; --skip-bg: #1f2040; --s1: #338ced; --s2: #d9772b; color-scheme: dark }
 /* the shared scale with Signal's own values: 14px text, a 20px slash, 10px controls, 18px cards */
 :root { --fs-md: 14px; --fs-lg: 20px; --r-lg: 10px; --r-card: 18px }
 body { padding-bottom: 48px; font: var(--fs-md)/1.5 var(--body); -webkit-font-smoothing: antialiased }
@@ -174,7 +177,9 @@ h2 .fold:hover, h3 .fold:hover { background: var(--hover) }
 .name small a.draft { color: var(--amber) } .name small a.x { color: var(--fail) }
 /* a feature's sub-line is a shared .cb-meta line (page-shared.css.tpl): its dots are drawn there */
 .feat.hd .name, .feat.tot .name > b { font-weight: inherit } .feat.tot { font-weight: 600; background: var(--hover) } .feat.tot .name small, .feat.tot .dim { font-weight: 400 }
-.line { display: grid; grid-template-columns: 52px 48px 52px 60px 84px 84px 88px 72px 112px; gap: 0 14px; align-items: center; font: var(--fs-md)/1.5 var(--mono); font-variant-numeric: tabular-nums }
+/* eleven columns since 2026-12-30 (UI diff and Observation after Fail): every track gives a little before the name
+   does, so the line is about as narrow as the nine were (772 px against 764) where the page is 1061 px wide and 904 px where there is room */
+.line { display: grid; grid-template-columns: minmax(40px, 52px) minmax(36px, 48px) minmax(36px, 52px) minmax(44px, 56px) minmax(68px, 84px) minmax(48px, 60px) minmax(60px, 84px) minmax(60px, 84px) minmax(76px, 88px) minmax(56px, 72px) minmax(108px, 112px); gap: 0 14px; align-items: center; font: var(--fs-md)/1.5 var(--mono); font-variant-numeric: tabular-nums }
 .line.atl { grid-template-columns: 56px 48px 48px 60px 64px 96px 160px }
 .feat.hd .line { font: inherit; align-items: end }
 /* grouped table (user, 2026-12-02): bands over the column heads, a divider before each later band down the card, and
@@ -189,13 +194,13 @@ h2 .fold:hover, h3 .fold:hover { background: var(--hover) }
 .feat.hd .c.cut::before { top: -8px; bottom: -8px }
 .line.band > .cut::before { top: -8px; bottom: -8px }
 .feat.hd .line:not(.band) .c.cut::before { top: -8px; bottom: -8px }
-.c .pp, .c .pf, .c .pb, .c .ps { display: inline-block; padding: 0 8px; border-radius: var(--r-pill); font-weight: 600 }
+.c .pp, .c .pf, .c .pu, .c .po, .c .pb, .c .ps { display: inline-block; padding: 0 8px; border-radius: var(--r-pill); font-weight: 600 }
 /* PM questions: a round chip, filled only when something waits; the result bar under a feature's name: pass, fail,
    blocked and not run (or skipped) as shares of its cases, explained once by the legend under the toolbar */
 .c .qc { display: inline-flex; justify-content: center; align-items: center; min-width: 24px; height: 22px; padding: 0 7px; border-radius: var(--r-pill); font-weight: 600 }
 .c .qc.has { background: var(--sel); color: var(--ink) } .c .qc:not(.has) { color: var(--muted); font-weight: 400 }
 .rbar { display: flex; width: 180px; max-width: 100%; height: 5px; margin-top: 8px; border-radius: var(--r-sm); overflow: hidden; background: var(--track) }
-.rbar i, .legend i { display: block; height: 100% } .rbar .p, .legend .p { background: var(--accent) } .rbar .f, .legend .f { background: var(--fail) } .rbar .b, .legend .b { background: var(--amber) } .rbar .s, .legend .s { background: var(--skip) }
+.rbar i, .legend i { display: block; height: 100% } .rbar .p, .legend .p { background: var(--accent) } .rbar .f, .legend .f { background: var(--fail) } .rbar .b, .legend .b { background: var(--amber) } .rbar .u, .legend .u { background: var(--ui) } .rbar .o, .legend .o { background: var(--obs) } .rbar .s, .legend .s { background: var(--skip) }
 /* a gauge in the four result colours (AT: every test is passed, failed, blocked or skipped), the same as the columns */
 .gauge.stack { display: flex } .gauge.stack i { border-radius: 0; flex: none } .gauge.stack .f { background: var(--fail) } .gauge.stack .b { background: var(--amber) } .gauge.stack .s { background: var(--skip) }
 /* The whole launch (user, 2026-12-08): on Regression (AT), a band across the page above the Core AT suite, the head of
@@ -222,13 +227,13 @@ h2 .fold:hover, h3 .fold:hover { background: var(--hover) }
 .legend > .cb-meta { margin-right: auto }
 
 .legend .lgk { display: inline-flex; flex-wrap: wrap; gap: 4px 12px } .legend .lgk > span { display: inline-flex; align-items: center; gap: 6px } .legend i { width: 10px; height: 5px; border-radius: var(--r-sm) } .legend .n { background: var(--track); box-shadow: inset 0 0 0 1px var(--line) }
-.c .pp { background: var(--accent-bg); color: var(--accent-ink) } .c .pf { background: var(--fail-bg) } .c .pb { background: var(--amber-bg); color: var(--amber) } .c .ps { background: var(--skip-bg); color: var(--skip) }
+.c .pp { background: var(--accent-bg); color: var(--accent-ink) } .c .pf { background: var(--fail-bg) } .c .pb { background: var(--amber-bg); color: var(--amber) } .c .pu { background: var(--ui-bg); color: var(--ui) } .c .po { background: var(--obs-bg); color: var(--obs) } .c .ps { background: var(--skip-bg); color: var(--skip) }
 .c { min-width: 0; text-align: center; white-space: nowrap } /* centred in its column, clear of the dividers (user, 2026-12-02) */
 .c a { color: inherit; text-decoration: none } .c a:hover { text-decoration: underline }
 .c b { font-weight: 500 }
 .c-at, .c-report { font-family: var(--body); font-size: var(--fs-sm) }
 .c-report a { color: var(--ink) } .c-report .x { color: var(--fail) }
-.dim, .c .no { color: var(--muted) } .x, .c a.x { color: var(--fail) }
+.dim, .c .no, .c a.dim { color: var(--muted) } .x, .c a.x { color: var(--fail) }
 .at-in { color: var(--ink) }
 .badge { display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: var(--r-pill); background: var(--sel); color: var(--muted); font: 500 var(--fs-xs)/1 var(--body); white-space: nowrap }
 .badge.blue { background: var(--blue-bg); color: var(--blue) } .badge.go { background: var(--accent-bg); color: var(--accent-ink) } .badge.amber { background: var(--amber-bg); color: var(--amber) } .badge.fail { background: var(--fail-bg); color: var(--fail) }
@@ -687,14 +692,14 @@ const verKey = v => v.split('.').map(n => n.padStart(6, '0')).join('.');
 // that stopped on an error before its check; the data keeps the key `blocked`.
 const AT_COLS = () => [['tests', tx('Tests', '測試數')], ['pass', tx('Pass', '通過')], ['fail', tx('Fail', '失敗')], ['blocked', tx('Broken', '中斷')], ['skip', tx('Skipped', '略過')],
   ['bugs', tx('[AT Found] eBugs<br>this\u00a0run\u00a0/\u00a0open', '[AT Found] eBug<br>本次\u00a0/\u00a0未結')], ['report', tx('Report', '報告')]];
-const COLS = () => VIEW.tab === 'at' ? AT_COLS() : [['cases', tx('Cases', '案例')], ['pass', tx('Pass', '通過')], ['fail', tx('Fail', '失敗')], ['blocked', tx('Blocked', '受阻')],
+const COLS = () => VIEW.tab === 'at' ? AT_COLS() : [['cases', tx('Cases', '案例')], ['pass', tx('Pass', '通過')], ['fail', tx('Fail', '失敗')], ['ui', tx('UI diff', '介面差異')], ['obs', tx('Observation', '觀察')], ['blocked', tx('Blocked', '受阻')],
   ['bugs', tx('eBugs<br>open\u00a0/\u00a0filed', 'eBug<br>未結\u00a0/\u00a0已開')], ['mui', tx('MUI bugs<br>open\u00a0/\u00a0filed', 'MUI bug<br>未結\u00a0/\u00a0已開')], ['design', tx('Design bugs<br>open\u00a0/\u00a0filed', '設計 bug<br>未結\u00a0/\u00a0已開')], ['qs', tx('PM<br>questions', 'PM<br>待答問題')], ['at', 'AT']];
 // Grouped table (user, 2026-12-02): the columns sit under bands (results · bugs, open / filed · what waits on a person)
 // with a divider before each later band; the band says 「open / filed」 once, so the bug columns' own heads drop it.
 // On Regression (AT) one band covers the build's figures; its eBugs and Report sit after a divider, heads unchanged.
 const BANDS = () => VIEW.tab === 'at'
   ? [[5, tx('Latest Jenkins build', '最新 Jenkins 建置')], [2, '']]
-  : [[4, tx('Results', '結果')], [3, tx('Bugs · open / filed', 'Bug · 未結 / 已開')], [2, tx('Follow-up', '待處理')]];
+  : [[6, tx('Results', '結果')], [3, tx('Bugs · open / filed', 'Bug · 未結 / 已開')], [2, tx('Follow-up', '待處理')]];
 const CUTS = () => { let n = 0; return new Set(BANDS().slice(0, -1).map(([span]) => (n += span))); };
 const line = cells => { const cuts = CUTS(); return `<div class="line${VIEW.tab === 'at' ? ' atl' : ''}">${COLS().map(([id, label], i) => `<div class="c c-${id}${cuts.has(i) ? ' cut' : ''}${cells[i] === dash || !cells[i] ? ' blank' : ''}" data-l="${cbEsc(label.replace(/<br>/g, ' ').replace(/<[^>]+>/g, ''))}">${cells[i] ?? ''}</div>`).join('')}</div>`; };
 const headLine = () => `<div class="hdl"><div class="line band${VIEW.tab === 'at' ? ' atl' : ''}" aria-hidden="true">${BANDS().map(([span, label], i) => `<div class="${i ? 'cut' : ''}" style="grid-column: span ${span}">${label}</div>`).join('')}</div>${line(COLS().map(c => VIEW.tab === 'at' ? c[1] : c[1].replace(/<br>(open|未結) \/ (filed|已開)$/, '')))}</div>`;
@@ -710,8 +715,15 @@ function subLine(f, p) {
   // the latest full run's date (no build: groups go by version); opens the run plan
   const when = p.tested ? md(p.tested.date) : r ? cbWhen(r.at).slice(0, 5) : '';
   const run = when ? `<a href="${root}/${p.plan ? 'progress' : 'results'}/" title="${cbEsc(r ? r.id : '')}">${tx('last run', '最近執行')} ${cbEsc(when)}</a>` : '';
-  const badges = (r?.live ? `<span class="badge blue">${tx('Running', '執行中')}</span>` : '') + (!when && p.version ? `<span class="badge">${tx('Not run', '尚未執行')}</span>` : '') + ranOn(p);
-  return `<small class="cb-meta">${[draftLink, run].filter(Boolean).map(x => `<span>${x}</span>`).join('')}<span class="cb-nodot">${badges}</span></small>`;
+  // Results that are none of the five the columns count (2026-12-30: Inconclusive, or a word of a results.csv written
+  // outside the run log; 20 of a run's 76 cases once had such words and were shown nowhere): said under the name with
+  // each word's count on hover, opening Results on them. No column for a figure that is 0 on nearly every table.
+  const t = shown(p) ?? p.draft_results, names = Object.entries(t?.others ?? {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`).join(', ');
+  const other = t?.other ? `<a href="${root}/results/?run=${p.running ? encodeURIComponent(p.running.run) : 'latest'}&res=other" title="${cbEsc(tx(`Newest results that are none of the five in the columns: ${names}`, `最新結果中不屬於欄位五種結果者：${names}`))}">${tx(`${num(t.other)} other ${t.other === 1 ? 'result' : 'results'}`, `其他結果 ${num(t.other)}`)}</a>` : '';
+  // A table run before its review (2026-12-30): its results are shown, marked, and stay out of every total
+  const unsaved = p.draft_results ? `<span class="badge amber" title="${cbEsc(tx(`Pass, Fail and Blocked here are results recorded on draft ${p.draft_results.draft}, a table nobody has reviewed and saved yet. They are left out of the totals until it is saved.`, `此列的通過、失敗、受阻是記錄在草稿 ${p.draft_results.draft} 上的結果，表格尚未審閱與儲存；儲存前不計入合計。`))}">${tx('Unreviewed table', '表格未審閱')}</span>` : '';
+  const badges = (r?.live ? `<span class="badge blue">${tx('Running', '執行中')}</span>` : '') + (!when && p.version ? `<span class="badge">${tx('Not run', '尚未執行')}</span>` : '') + unsaved + ranOn(p);
+  return `<small class="cb-meta">${[draftLink, run, other].filter(Boolean).map(x => `<span>${x}</span>`).join('')}<span class="cb-nodot">${badges}</span></small>`;
 }
 // The AT state of a table (user, 2026-11-25/27): waiting for its conversion, in the regression suite, or not AT-capable
 // (it stays under Agentic runs). This computer changes it with a menu; other computers read it.
@@ -823,9 +835,12 @@ const atKey = (list, suites = []) => JSON.stringify({ tables: list.map(x => [x.f
 // not run (on Regression (AT): skipped); nothing before a first run. The figures stay in their columns; the bar adds shape.
 function resultBar(r, total, en, zh) {
   if (!r || !total) return '';
-  const w = n => `${Math.max(0, n) / total * 100}%`, rest = total - (r.pass ?? 0) - (r.fail ?? 0) - (r.blocked ?? 0);
-  const label = tx(`${r.pass ?? 0} pass, ${r.fail ?? 0} fail, ${r.blocked ?? 0} ${en === 'skipped' ? 'broken' : 'blocked'}, ${rest} ${en} of ${total}`, `${total} 個中：${r.pass ?? 0} 通過、${r.fail ?? 0} 失敗、${r.blocked ?? 0} ${en === 'skipped' ? '中斷' : '受阻'}、${rest} ${zh}`);
-  return `<span class="rbar" role="img" aria-label="${cbEsc(label)}" title="${cbEsc(label)}"><i class="p" style="width:${w(r.pass ?? 0)}"></i><i class="f" style="width:${w(r.fail ?? 0)}"></i><i class="b" style="width:${w(r.blocked ?? 0)}"></i>${en === 'skipped' ? `<i class="s" style="width:${w(rest)}"></i>` : ''}</span>`;
+  // (a result that is neither of the three is said apart: it was run, so it is not part of 「not run」; 2026-12-30)
+  // UI Difference and Observation (2026-12-30) have their own share, in the columns' order; the AT bar has neither
+  const at = en === 'skipped', ui = at ? 0 : r.ui ?? 0, obs = at ? 0 : r.obs ?? 0;
+  const w = n => `${Math.max(0, n) / total * 100}%`, other = at ? 0 : r.other ?? 0, rest = Math.max(0, total - (r.pass ?? 0) - (r.fail ?? 0) - ui - obs - (r.blocked ?? 0) - other);
+  const label = tx(`${r.pass ?? 0} pass, ${r.fail ?? 0} fail, ${at ? '' : `${ui} UI difference, ${obs} observation, `}${r.blocked ?? 0} ${at ? 'broken' : 'blocked'}, ${other ? `${other} other, ` : ''}${rest} ${en} of ${total}`, `${total} 個中：${r.pass ?? 0} 通過、${r.fail ?? 0} 失敗、${at ? '' : `${ui} 介面差異、${obs} 觀察、`}${r.blocked ?? 0} ${at ? '中斷' : '受阻'}、${other ? `${other} 其他、` : ''}${rest} ${zh}`);
+  return `<span class="rbar" role="img" aria-label="${cbEsc(label)}" title="${cbEsc(label)}"><i class="p" style="width:${w(r.pass ?? 0)}"></i><i class="f" style="width:${w(r.fail ?? 0)}"></i>${at ? '' : `<i class="u" style="width:${w(ui)}"></i><i class="o" style="width:${w(obs)}"></i>`}<i class="b" style="width:${w(r.blocked ?? 0)}"></i>${at ? `<i class="s" style="width:${w(rest)}"></i>` : ''}</span>`;
 }
 // A gauge in the result colours (user, 2026-12-07): pass, fail, blocked and skipped as shares of the tests, the colours
 // of the table's columns; the figure beside it stays 「passed / tests」.
@@ -848,9 +863,15 @@ function tableLine(f, p, s) {
   const newest = now ? tx(`The run going now (${now.run}), so far, as recorded`, `執行中的這一輪（${now.run}）目前記錄的結果`) : tx('Cases at their newest result from any run', '各案例在所有執行中的最新結果');
   const fixedT = r?.fixed ? tx(`${r.fixed} failed and were fixed since (eBug closed in eCL, or fixed and verified again at the eBug review)`, `${r.fixed} 個原為失敗，之後已修正（eBug 在 eCL 已關閉，或 eBug 審核時已修正並重驗）`) : '';
   const nabT = r?.ruled ? tx(`${r.ruled} failed and were ruled not a bug (NAB or Cancelled in eCL, or a ruling at the eBug review)`, `${r.ruled} 個原為失敗，之後判定非 bug（eCL 的 NAB、Cancelled，或 eBug 審核時的裁示）`) : '';
-  const tip = { Pass: fixedT || nabT ? tx(`${newest}; of them ${[fixedT, nabT].filter(Boolean).join(', ')}, not re-run`, `${newest}；其中 ${[fixedT, nabT].filter(Boolean).join('，')}，尚未重新執行`) : newest,
+  const uiT = tx('The function works and the screen differs from the spec or the Design. A UI difference follows its eBug as a Fail does: closed or ruled not a bug, it counts as Pass', '功能正常，但畫面與規格或設計不同。介面差異與失敗相同，依其 eBug 計算：eBug 已關閉或判定非 bug 即計為通過');
+  const obsT = tx('The expected result was met, and something else worth a look was seen: it is in the case\'s text', '預期結果已達成，另外看到值得注意的現象：記在該案例的文字中');
+  const KEY = { Pass: 'pass', Fail: 'fail', 'UI Difference': 'ui', Observation: 'obs', Blocked: 'blocked' };
+  const tip = { 'UI Difference': `${newest}. ${uiT}`, Observation: `${newest}. ${obsT}`, Pass: fixedT || nabT ? tx(`${newest}; of them ${[fixedT, nabT].filter(Boolean).join(', ')}, not re-run`, `${newest}；其中 ${[fixedT, nabT].filter(Boolean).join('，')}，尚未重新執行`) : newest,
     Fail: now ? tx(`${newest}; closed and ruled eBugs are counted when the run has stopped`, `${newest}；已關閉或已裁示的 eBug 於執行結束後才計入`) : tx(`${newest}; a failure whose eBug is Won't fix or Postpone stays Fail`, `${newest}；eBug 為 Won't fix 或 Postpone 的失敗仍算失敗`) };
-  const res = (n, k, cls) => r ? `<a${cls && n ? ` class="${cls}"` : ''} href="${root}/results/?run=${now ? encodeURIComponent(now.run) : 'latest'}&res=${k}" title="${cbEsc(tip[k] ?? newest)}">${n}</a>` : dash;
+  // a table not saved yet shows the results recorded on its draft, in the muted colour, on its own line only (subLine says why)
+  const dr = r ? null : p.draft_results, draftT = dr ? tx(`Recorded on draft ${dr.draft}, not reviewed yet: left out of the totals`, `記錄於草稿 ${dr.draft}，尚未審閱：不計入合計`) : '';
+  const res = (n, k, cls) => r ? `<a${cls && n ? ` class="${cls}"` : ''} href="${root}/results/?run=${now ? encodeURIComponent(now.run) : 'latest'}&res=${encodeURIComponent(k)}" title="${cbEsc(tip[k] ?? newest)}">${n ?? 0}</a>`
+    : dr ? `<a class="dim" href="${root}/results/?run=latest&res=${encodeURIComponent(k)}" title="${cbEsc(draftT)}">${dr[KEY[k]] ?? 0}</a>` : dash;
   const bugs = bugPair(B.fn, `${root}/results/?bugs=1`, tx('eBugs (functional and UX)', '功能與 UX eBug')) || dash;
   const wait = (w.questions ?? 0) + (w.answers ?? 0) + (w.notes ?? 0);
   const qTip = tx(`${w.questions ?? 0} open questions (not answered, not filed, not determined by a run; ${w.filed ?? 0} more are filed as an eBug), ${w.answers ?? 0} answers to apply, ${w.notes ?? 0} new-case notes`, `${w.questions ?? 0} 個無人回答也未開單的問題、${w.filed ?? 0} 個已開單、${w.answers ?? 0} 個待套用答案、${w.notes ?? 0} 則新案例備註`);
@@ -862,19 +883,20 @@ function tableLine(f, p, s) {
   // Design bugs always open the table's Design tab (user, 2026-12-02) with its eBug list unfolded (?bugs=1, 2026-12-08), where each design item shows the eBug it became
   const design = bugPair(B.ui, `${root}/design/?bugs=1`, tx('Design ([UI]) eBugs', '設計（[UI]）eBug')) || dash;
   // Cases: the approved table's rows (its MUI section is counted under MUI, not here)
-  const cases = p.version ? `<a href="${root}/cases/" title="${cbEsc(tx(`${num(p.cases)} test cases in the approved table (v${p.version})${p.mui_cases ? `, plus ${p.mui_cases} MUI rows counted under MUI` : ''}`, `已核准表格（v${p.version}）有 ${num(p.cases)} 個測試案例${p.mui_cases ? `，另有 ${p.mui_cases} 列 MUI 計入 MUI 欄` : ''}`))}">${num(p.cases)}</a>` : dash;
+  const cases = p.version ? `<a href="${root}/cases/" title="${cbEsc(tx(`${num(p.cases)} test cases in the approved table (v${p.version})${p.mui_cases ? `, plus ${p.mui_cases} MUI rows counted under MUI` : ''}`, `已核准表格（v${p.version}）有 ${num(p.cases)} 個測試案例${p.mui_cases ? `，另有 ${p.mui_cases} 列 MUI 計入 MUI 欄` : ''}`))}">${num(p.cases)}</a>`
+    : dr && p.draft_cases ? `<a class="dim" href="${root}/draft/${dr.draft}/cases/" title="${cbEsc(tx(`${num(p.draft_cases)} rows in draft ${dr.draft}, waiting for review: not counted as cases yet`, `草稿 ${dr.draft} 有 ${num(p.draft_cases)} 列，待審閱：尚未計為案例`))}">${num(p.draft_cases)}</a>` : dash;
   const at = !p.version ? dash : atMenu(f, p);
-  return line([cases, res(r?.pass, 'Pass', 'pp'), res(r?.fail, 'Fail', 'x pf'), res(r?.blocked, 'Blocked', 'pb'), bugs, mui, design, qs, at]);
+  return line([cases, res(r?.pass, 'Pass', 'pp'), res(r?.fail, 'Fail', 'x pf'), res(r?.ui, 'UI Difference', 'pu'), res(r?.obs, 'Observation', 'po'), res(r?.blocked, 'Blocked', 'pb'), bugs, mui, design, qs, at]);
 }
 // a group's last line: its tables added up, under the same columns
 function totalLine(list) {
   const t = list.map(x => x.p), sum = k => t.reduce((a, p) => a + (k(p) ?? 0), 0);
-  const pass = sum(p => shown(p)?.pass), fail = sum(p => shown(p)?.fail), blocked = sum(p => shown(p)?.blocked);
+  const pass = sum(p => shown(p)?.pass), fail = sum(p => shown(p)?.fail), ui = sum(p => shown(p)?.ui), obs = sum(p => shown(p)?.obs), blocked = sum(p => shown(p)?.blocked);
   const pair = k => { const filed = sum(p => k(p)?.filed), open = sum(p => k(p)?.open); return filed ? `<span${open ? ' class="x"' : ''}>${num(open)}</span><span class="dim"> / ${num(filed)}</span>` : ''; };
   const qs = sum(p => (p.waiting?.questions ?? 0) + (p.waiting?.answers ?? 0) + (p.waiting?.notes ?? 0));
   const ranAny = t.some(p => shown(p)), asked = t.some(p => p.waiting?.asked);
   const cases = t.reduce((n, p) => n + (p.version ? p.cases ?? 0 : 0), 0);
-  return line([cases ? num(cases) : dash, ranAny ? `<span${pass ? ' class="pp"' : ''}>${num(pass)}</span>` : dash, ranAny ? `<span${fail ? ' class="x pf"' : ''}>${num(fail)}</span>` : dash, ranAny ? `<span${blocked ? ' class="pb"' : ''}>${num(blocked)}</span>` : dash,
+  return line([cases ? num(cases) : dash, ranAny ? `<span${pass ? ' class="pp"' : ''}>${num(pass)}</span>` : dash, ranAny ? `<span${fail ? ' class="x pf"' : ''}>${num(fail)}</span>` : dash, ranAny ? `<span${ui ? ' class="pu"' : ''}>${num(ui)}</span>` : dash, ranAny ? `<span${obs ? ' class="po"' : ''}>${num(obs)}</span>` : dash, ranAny ? `<span${blocked ? ' class="pb"' : ''}>${num(blocked)}</span>` : dash,
     pair(p => p.bugs?.fn) || dash, pair(p => p.bugs?.mui) || (t.some(p => p.mui?.run) ? `0<span class="dim"> / 0</span>` : dash), pair(p => p.bugs?.ui) || dash, qs || asked ? `<span class="qc${qs ? ' has' : ''}">${num(qs)}</span>` : dash, '']);
 }
 // when the group's eBug statuses were last read from eCL, and the button that reads them again
@@ -910,7 +932,7 @@ const groupHtml = (g, s) => { const { key, title, list, gm, gauge, stage, folded
   // row that only screen readers see, so its one line is still read with its column names
   const tbl = rows => `<div class="tbl" aria-label="${cbEsc(title)}">${rows}</div>`, hdRow = cls => `<div class="feat hd${cls}"><div class="name">${tx('Feature', '功能')}</div>${headLine()}</div>`;
   if (folded) return `<section class="folded" id="s-${cbEsc(key)}">${head}<div class="card" id="v-${cbEsc(key)}">${tbl(`${hdRow(' vh')}${suites.length ? suites.map(x => suiteRow(x)).join('') : ''}${list.length ? total(nFeat(list.length)) : suites.length ? '' : `<div class="feat empty"><div class="name">${held.length ? metaLine('', held) : `<small>${tx('Nothing listed', '沒有項目')}</small>`}</div></div>`}`)}</div></section>`;
-  const rows = list.map(({ f, p }) => { const root = `/${f.id}/${p.platform}`; return `<div class="feat" id="r-${cbEsc(f.id)}-${p.platform}"><div class="name"><a href="${AT && p.conversion ? atHref(f, p) : featHref(root, s)}" title="${cbEsc(f.id)}">${cbEsc(f.title)}</a>${AT ? atSubLine(f, p) : subLine(f, p)}${AT ? resultBar(p.at_result, p.at_result?.total, 'skipped', '略過') : resultBar(shown(p), p.version ? p.cases : 0, 'not run', '尚未執行')}</div>${AT ? atLine(f, p) : tableLine(f, p, s)}</div>`; }).join('');
+  const rows = list.map(({ f, p }) => { const root = `/${f.id}/${p.platform}`; return `<div class="feat" id="r-${cbEsc(f.id)}-${p.platform}"><div class="name"><a href="${AT && p.conversion ? atHref(f, p) : featHref(root, s)}" title="${cbEsc(f.id)}">${cbEsc(f.title)}</a>${AT ? atSubLine(f, p) : subLine(f, p)}${AT ? resultBar(p.at_result, p.at_result?.total, 'skipped', '略過') : resultBar(shown(p) ?? p.draft_results, p.version ? p.cases : p.draft_results ? p.draft_cases : 0, 'not run', '尚未執行')}</div>${AT ? atLine(f, p) : tableLine(f, p, s)}</div>`; }).join('');
   const none = !list.length && !g.items.length && !suites.length ? `<div class="feat empty"><div class="name"><small>${tx('No feature table for this version yet.', '此版本還沒有功能表格。')}</small></div></div>` : '';
   return `<section id="s-${cbEsc(key)}">${head}<div class="card" id="v-${cbEsc(key)}">${tbl(`${hdRow('')}${suites.map(x => suiteRow(x)).join('')}${rows}${items.map(itemLine).join('')}${skipped.map(itemLine).join('')}${none}${list.length > 1 ? total(tx('Total', '合計')) : ''}`)}${AT ? atRefreshHtml(list, suites) : refreshHtml(list)}</div></section>`; };
 function tableRoles(root) {
@@ -1199,7 +1221,7 @@ function renderNext(PRODS) {
   // every card folds to its heading and figures (user, 2026-12-07), remembered per browser like the versions elsewhere
   const fkey = id => `next/${pair}/${id}`, shut = id => !!FOLD[fkey(id)], cardId = id => `c-${pid}-${id}`;
   const foldBtn = (id, label) => `<button type="button" class="fold" data-fold="${cbEsc(fkey(id))}" aria-expanded="${!shut(id)}" aria-controls="${cbEsc(cardId(id))}">${CHEV}${label}</button>`;
-  const vCard = v => { const w = written.get(v.version), t = v.tables, sumOf = k => t.reduce((n, x) => n + x[k], 0), cases = sumOf('cases'), ran = sumOf('ran');
+  const vCard = v => { const w = written.get(v.version), t = v.tables, sumOf = k => t.reduce((n, x) => n + x[k], 0), some = k => t.reduce((n, x) => n + (x[k] ?? 0), 0), cases = sumOf('cases'), ran = sumOf('ran');
     const open = t.reduce((n, x) => n + x.bugs.open + x.design_bugs.open + x.mui_bugs.open, 0), name = v.version === 'none' ? tx('Not tested yet', '尚未測試') : v.version;
     // the countdown is counted here, from the reader's own date: a page left open overnight, or a summary written
     // days ago, never shows yesterday's number (2026-12-07)
@@ -1207,7 +1229,7 @@ function renderNext(PRODS) {
     const gm = v.gm ? `<span>GM <b>${cbEsc(v.gm)}</b>${left != null && left >= 0 ? ` · ${left === 0 ? tx('today', '今天') : tx(`in ${left} ${left === 1 ? 'day' : 'days'}`, `還有 ${left} 天`)}` : ''}</span>` : '';
     const gauge = cases ? `<span class="right"><span class="gauge"><i style="width:${ran / cases * 100}%"></i></span><span class="mono"><b>${num(ran)}</b>/${num(cases)}</span><span class="meta">${tx('cases run', '案例已執行')}</span></span>` : '';
     const facts = [t.length ? `<span><a class="cb-link" href="?prod=${prod}&plat=${plat}&tab=runs&ver=${encodeURIComponent(v.version)}" data-go="runs" data-ver="${cbEsc(v.version)}">${tx(`${t.length} ${t.length === 1 ? 'table' : 'tables'}`, `${t.length} 個表格`)}</a></span>` : `<span>${tx('No table yet', '尚無表格')}</span>`,
-      ran ? fact(tx('Pass', '通過'), num(sumOf('pass'))) : cases ? `<span>${tx('Not run yet', '尚未執行')}</span>` : '', ran ? fact(tx('Fail', '失敗'), num(sumOf('fail')), 'x') : '', ran ? fact(tx('Blocked', '受阻'), num(sumOf('blocked')), 'am') : '',
+      ran ? fact(tx('Pass', '通過'), num(sumOf('pass'))) : cases ? `<span>${tx('Not run yet', '尚未執行')}</span>` : '', ran ? fact(tx('Fail', '失敗'), num(sumOf('fail')), 'x') : '', ran && some('ui_difference') ? fact(tx('UI diff', '介面差異'), num(some('ui_difference'))) : '', ran && some('observation') ? fact(tx('Observation', '觀察'), num(some('observation'))) : '', ran ? fact(tx('Blocked', '受阻'), num(sumOf('blocked')), 'am') : '',
       t.length ? fact(tx('Open eBugs', '未結 eBug'), num(open), 'x') : '', t.length ? fact(tx('PM questions', 'PM 待答問題'), num(sumOf('questions_open'))) : '',
       t.some(x => x.running) ? `<span class="cb-nodot"><span class="badge blue">${tx('Running', '執行中')}</span></span>` : '',
       v.uncovered_items.length ? `<span title="${cbEsc(v.uncovered_items.join('\n'))}">${tx('Roadmap items without a table', '尚無表格的路線圖項目')} <b class="am">${v.uncovered_items.length}</b></span>` : ''].filter(Boolean).join('');
@@ -1276,7 +1298,7 @@ function renderNext(PRODS) {
     const rows = vers.map(v => ({ v, w: written.get(v.version), steps: mine(written.get(v.version)?.next ?? []) })).filter(r => !TODO.who || r.steps.length);
     if (TODO.who && !rows.length && !atSteps.length) return '';
     const href = `?prod=${TODO_SEC}&of=${prod}&plat=${plat}${TODO.who ? `&who=${encodeURIComponent(TODO.who)}` : ''}`;
-    const vRow = ({ v, w, steps }) => { const t = v.tables, sumOf = k => t.reduce((n, x) => n + x[k], 0), cases = sumOf('cases'), ran = sumOf('ran');
+    const vRow = ({ v, w, steps }) => { const t = v.tables, sumOf = k => t.reduce((n, x) => n + x[k], 0), some = k => t.reduce((n, x) => n + (x[k] ?? 0), 0), cases = sumOf('cases'), ran = sumOf('ran');
       const open = t.reduce((n, x) => n + x.bugs.open + x.design_bugs.open + x.mui_bugs.open, 0), name = v.version === 'none' ? tx('Not tested yet', '尚未測試') : v.version, left = v.gm ? daysUntil(v.gm) : null;
       // who has the steps that block the GM: a name and how many, the one with the most first
       const blocks = steps.filter(st => st.gm), by = new Map(); for (const st of blocks) for (const n of stepPeople(st)) by.set(n, (by.get(n) ?? 0) + 1);
@@ -1285,7 +1307,7 @@ function renderNext(PRODS) {
         : blocks.length ? `<span>${tx('Blocks the GM', '會擋 GM')} <b class="x">${blocks.length}</b></span><span class="cb-nodot">${has}</span>`
         : `<span>${TODO.who ? tx(`Nothing of ${who}'s blocks the GM`, `${who} 沒有會擋 GM 的待辦`) : tx('Nothing is blocking the GM', '沒有會擋 GM 的事項')}</span>`;
       const facts = [said, w && steps.length > blocks.length ? fact(tx('Can wait', '可稍後'), steps.length - blocks.length) : '',
-        ran && sumOf('fail') ? fact(tx('Fail', '失敗'), num(sumOf('fail')), 'x') : '', ran && sumOf('blocked') ? fact(tx('Blocked', '受阻'), num(sumOf('blocked')), 'am') : '',
+        ran && sumOf('fail') ? fact(tx('Fail', '失敗'), num(sumOf('fail')), 'x') : '', ran && some('ui_difference') ? fact(tx('UI diff', '介面差異'), num(some('ui_difference'))) : '', ran && sumOf('blocked') ? fact(tx('Blocked', '受阻'), num(sumOf('blocked')), 'am') : '',
         open ? fact(tx('Open eBugs', '未結 eBug'), num(open), 'x') : '', sumOf('questions_open') ? fact(tx('PM questions', 'PM 待答問題'), num(sumOf('questions_open'))) : '',
         !t.length ? `<span>${tx('No table yet', '尚無表格')}</span>` : cases && !ran ? `<span>${tx('Not run yet', '尚未執行')}</span>` : '',
         v.uncovered_items.length ? `<span title="${cbEsc(v.uncovered_items.join('\n'))}">${tx('Roadmap items without a table', '尚無表格的路線圖項目')} <b class="am">${v.uncovered_items.length}</b></span>` : '',
@@ -2465,7 +2487,7 @@ function render() {
     + `<optgroup label="${cbEsc(tx('One version', '單一版本'))}">${vers.map(v => opt(v, vName(v), nVer(v))).join('')}</optgroup>`;
   $('q').placeholder = tx('Search features…', '搜尋功能…'); $('q').setAttribute('aria-label', tx('Search features', '搜尋功能'));
   const lgi = (c, en, zh) => `<span><i class="${c}" aria-hidden="true"></i>${tx(en, zh)}</span>`;
-  $('lg').innerHTML = `<span>${tx('Bar under each feature:', '功能下方長條：')}</span>${lgi('p', 'Pass', '通過')}${lgi('f', 'Fail', '失敗')}${VIEW.tab === 'at' ? lgi('b', 'Broken', '中斷') : lgi('b', 'Blocked', '受阻')}${VIEW.tab === 'at' ? lgi('s', 'Skipped', '略過') : lgi('n', 'Not run', '尚未執行')}`;
+  $('lg').innerHTML = `<span>${tx('Bar under each feature:', '功能下方長條：')}</span>${lgi('p', 'Pass', '通過')}${lgi('f', 'Fail', '失敗')}${VIEW.tab === 'at' ? lgi('b', 'Broken', '中斷') : lgi('u', 'UI diff', '介面差異') + lgi('o', 'Observation', '觀察') + lgi('b', 'Blocked', '受阻')}${VIEW.tab === 'at' ? lgi('s', 'Skipped', '略過') : lgi('n', 'Not run', '尚未執行')}`;
   $('lg').hidden = bare;   // no table, no bar to explain
   $('sort').setAttribute('aria-label', tx('Sort features', '功能排序'));
   $('sort').innerHTML = SORTS.map(([id, en, zh]) => `<option value="${id}"${id === SORT ? ' selected' : ''}>${tx(`Sort: ${en}`, `排序：${zh}`)}</option>`).join('');

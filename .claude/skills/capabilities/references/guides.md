@@ -413,6 +413,16 @@ below). For one capability's software: `node scripts/install.ts <its id> --apply
 - **Use**:
   - Send: `node scripts/hub.ts push [<product>[/<feature>]]` (`--dry-run` shows what would go). It also happens by
     itself during a run and while the pages are open.
+  - Send less: `node scripts/hub.ts push <product>/<feature>/<platform>` is one table without the feature's spec
+    originals; `node scripts/hub.ts push --run <run dir>` is one run's results and evidence with the table it ran.
+  - Look first: `--dry-run` lists each file as new on the hub or newer here, with its size (`--all` names more than
+    200); `--offline` lists what the scope holds without asking the hub, for a computer off the network. Which
+    scope to use and what `SPEC_AGENT_V2_NO_HUB` turns off:
+    `.claude/skills/spec-agent-v2/references/hub.md`.
+  - Choose how this computer sends: `node scripts/hub.ts send` shows it, `node scripts/hub.ts send <always|ask|manual>`
+    or Settings › 「Files to the hub」 changes it. `always` is the team's rule and the default; `ask` sends nothing in
+    the background and a push lists first, sending with `--yes`; `manual` sends nothing until a push is run. It is
+    this computer's own setting and changes no other computer.
   - After a `git pull`: a file git wrote here (tracked, unchanged, newer than its commit) is held back where the
     hub's copy is work git never had; the push's line counts and names those files (`--dry-run` lists them all).
     Nothing to do when the hub's copies are the newer work. To put this checkout's committed versions over them

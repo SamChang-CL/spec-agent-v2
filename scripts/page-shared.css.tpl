@@ -2,7 +2,7 @@
    one type scale (the --fs-, --r- and --dur tokens are under Foundations; a page uses them, never a size of its own), and the time and usage strip of Progress and Design. A page's own rules come after and may override. */
 :root {
   --bg: #f4f6f6; --panel: #ffffff; --ink: #172426; --muted: #5b6b6e; --line: #d8e0e1; --accent: #0f6e73; --chip-bg: #eef2f2;
-  --pass: #2f7d4f; --fail: #b8402f; --blocked: #a86b12; --inc: #6a55a8; --notrun: #9aa6a8; --hold: #7a5a14; --skip: #7d878a;
+  --pass: #2f7d4f; --fail: #b8402f; --blocked: #a86b12; --inc: #6a55a8; --uidiff: #9b3f9f; --obs: #3566a8; --notrun: #9aa6a8; --hold: #7a5a14; --skip: #7d878a;
   --differs: #b8402f; --question: #a86b12; --unreviewed: #6a55a8; --matches: #2f7d4f; --none: #9aa6a8; --info: #2c6fa8;
   /* text on an accent or status fill (2026-12-28): the dark palette's fills are light, so white on them is 2.1-2.8:1; the dark
      value is the dark page background, 4.5:1 or more (AA) on every dark fill, 6:1 or more on the shared palette's. A page writes color: var(--on-accent), never #fff, on a token fill. */
@@ -15,11 +15,11 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #111a1b; --panel: #182325; --ink: #e3ecec; --muted: #93a5a7; --line: #2a3a3c; --accent: #4fb8bd; --chip-bg: #213032;
-  --pass: #5cbf83; --fail: #ec7a66; --blocked: #e0a548; --inc: #a796e0; --notrun: #5f6f71; --hold: #e0b85a; --skip: #8c9a9c;
+  --pass: #5cbf83; --fail: #ec7a66; --blocked: #e0a548; --inc: #a796e0; --uidiff: #dc9be0; --obs: #86b4ea; --notrun: #5f6f71; --hold: #e0b85a; --skip: #8c9a9c;
   --differs: #ec7a66; --question: #e0a548; --unreviewed: #a796e0; --matches: #5cbf83; --none: #5f6f71; --info: #74b3ea; --on-accent: #111a1b; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #111a1b; --panel: #182325; --ink: #e3ecec; --muted: #93a5a7; --line: #2a3a3c; --accent: #4fb8bd; --chip-bg: #213032;
-  --pass: #5cbf83; --fail: #ec7a66; --blocked: #e0a548; --inc: #a796e0; --notrun: #5f6f71; --hold: #e0b85a; --skip: #8c9a9c;
+  --pass: #5cbf83; --fail: #ec7a66; --blocked: #e0a548; --inc: #a796e0; --uidiff: #dc9be0; --obs: #86b4ea; --notrun: #5f6f71; --hold: #e0b85a; --skip: #8c9a9c;
   --differs: #ec7a66; --question: #e0a548; --unreviewed: #a796e0; --matches: #5cbf83; --none: #5f6f71; --info: #74b3ea; --on-accent: #111a1b; color-scheme: dark }
 * { box-sizing: border-box }
 [hidden] { display: none !important }

@@ -756,6 +756,33 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   (「… (Portrait)」, 「… (Landscape)」) are one feature. An entry that is there is never changed by it. `links` lists
   first drafts too.
   An empty figure is 「–」 when it never had a value and 0 when it had one and is now none (questions all settled: 0).
+- **UI diff and Observation; other results; unreviewed tables (user, 2026-12-30, after a colleague's feedback).** A
+  desktop run recorded outside the run log held 「UI Difference」 on 12 and 「Observation」 on 8 of its 76 cases, and its
+  table had not been saved: the Dashboard showed nothing for it, and Results gave those 20 no chip. The user made the
+  two words results of the log (`scripts/lib/results.ts`: a UI Difference behaves like a Fail, an Observation like
+  a Pass with a note) and chose columns for them. **Columns.** Agentic runs' Results band is Cases, Pass, Fail,
+  **UI diff**, **Observation**, Blocked (six columns under one band); each figure opens Results on that result, a
+  figure above 0 sits on its tint (orchid `--ui` for UI diff, teal `--obs` for Observation), the bar under a name
+  has a share for each in the same order, and the legend names them. A UI Difference follows its eBugs as a Fail
+  does (`latestTally`: closed or ruled not a bug → Pass). The group's total adds them; the To do cards name them
+  only where there are some. The eleven tracks of `.line` are `minmax()` so the line is as narrow as the nine were
+  at 1061 px. **On Results, Progress and Coverage** the two have their own colour from the shared palette
+  (`--uidiff`, `--obs`); on Results a UI Difference counts under 「Needs attention」, shows its Problem block and its
+  eBugs and is in the 「with no eBug」 filter, and an Observation does none of that. **Other results.** A newest result
+  that is none of the five the columns count (Inconclusive, or a word of a results.csv written outside the log) is
+  in `latestTally` › `other` and `others` (by word). The Dashboard says it under the table's name, in the line of
+  facts: 「2 other results」, a link to Results' `res=other`, with each word's count on hover; the bar's label names
+  them apart from 「not run」. On Results such a word has a chip, a share of the bar and a filter after the log's
+  own, in the colour of Inconclusive, with a hover that says it is not one of the log's words, and counts under
+  「Needs attention」; 「Other」 is drawn when the address asks for it or when it groups more than one word.
+  **Unreviewed tables.** A table with no approved version and a run shows that run's results against its newest
+  draft's rows (`draft_results`, `draft_cases` in `/boards.json`; never in `latest`): its figures in the muted
+  colour, an apricot 「Unreviewed table」 badge beside the draft link, and nothing of it in the group's total, the To
+  do figures or a version's header. Results reads the same draft for its case text and 「Latest results」 and says
+  「Table not reviewed yet (draft …)」 in the line under the run. Once the table is saved the approved rows count as
+  before and a later draft is never read for results (`lib/boards.ts` › `latestTally`, `draftCases`;
+  `boards-page.tpl` › `COLS`, `subLine`, `tableLine`, `resultBar`; `results-page.ts` › `draftOf`;
+  `results-page.tpl` › `RES`, `shownRes`).
 - **Design tab: filed eBugs where they came from (user, 2026-12-02).** Like Results shows a failed case's eBugs, each
   Design item shows the eBug it became once its batch is filed (「Filed as DRA…」, or 「Already filed as」 the ticket it was
   left off for), linked to eCL, and each screen card counts its eBugs; read from the batch's files by
@@ -875,6 +902,26 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   computers for nothing unless a passcode is set: `--passcode <code>`, or on the hub `hub.ts on --passcode <code>`
   (`--no-passcode` drops it). This computer never needs one (`lib/passcode.ts`). Startup and discovery
   report only whether a passcode is required. Keep its value out of logs and status responses.
+- **A push's scope, and what a dry run says (a colleague's feedback, passed on by the user, 2026-12-30).** A first
+  push of one desktop run would have sent 143 files, the feature's spec originals and analysis files among them, and
+  the dry run said only the total. **Scopes:** `hub.ts push <product>/<feature>/<platform>` sends one table (its
+  platform folder and AT folder: no `specs/`, not the other platform); `--run <run dir>` sends the run, its plans
+  and the table it ran (`cases.csv`, `manifest.json`; for a table not saved yet its drafts' `draft.csv` and
+  `spec.json`), so a run sent alone still lists on the hub's Dashboard. **A dry run lists** how many files are new
+  on the hub and how many are newer here, where they are (each run, eBug batch or spec set with count and size),
+  then each file as new or newer with its size, 200 of them unless `--all`. **`--offline`** lists what the scope
+  holds with the hub not asked (no network, no hub named): every file, since what the hub has cannot be known; a
+  dry run that cannot reach the hub names this command. **How a computer sends is its own setting (user, the same
+  day).** Asked whether a push should wait for a yes, the user kept the rule (files go by themselves, nothing is
+  confirmed) and let each person change it for their own computer: `settings.json` › `hubSend`, set with `node
+  scripts/hub.ts send <always|ask|manual>` or on **Settings › This computer › 「Files to the hub」** (three choices:
+  By itself, Ask me first, By hand only; a line that says what each does; 「Saved」 beside them). `ask` and `manual`
+  stop every background push from that computer; in `ask`, `hub.ts push` lists and sends only with `--yes`. The
+  section shows where a hub is named, is changed only from the computer itself (`POST /settings/hub-send` refuses
+  the others, and a visitor from another computer sees the choices disabled with a line saying so), and is not
+  offered on the hub's own pages, which send nothing. The rules an agent follows (which scope, what to do under
+  each setting, what `SPEC_AGENT_V2_NO_HUB` turns off) are in `spec-agent-v2/references/hub.md` (`lib/hub.ts` ›
+  SCOPES, LISTED, HOW THIS COMPUTER SENDS).
 - **The hub (user, 2026-12-11).** One computer holds every computer's files and hosts the pages, so its Dashboard is
   the complete one. **Files travel by rsync over SSH, never by git** (user, the same day: "it shouldn't be using git
   to sync"; expected on the hub: logs, key images, cases, results, design boards): `node scripts/hub.ts push` sends a

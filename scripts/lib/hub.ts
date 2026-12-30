@@ -300,8 +300,13 @@ function rsync(args: string[], opt: { cwd?: string; timeout?: number; maxBuffer?
   return execFileSync(tool.bin, args, { cwd: opt.cwd, timeout: opt.timeout, maxBuffer: opt.maxBuffer, encoding: 'utf8', windowsHide: true, env: rsyncEnv(tool),
     ...(opt.input !== undefined ? { input: opt.input, stdio: ['pipe', 'pipe', 'pipe'] as const } : { stdio: opt.quiet ? 'ignore' as const : ['ignore', 'pipe', 'pipe'] as const }) }) ?? '';
 }
+/** One file a dry run would send: `new` where the hub has no copy, `update` where its copy is older. */
+export type PushItem = { path: string; bytes: number; state: 'new' | 'update' };
 export type Push = { ok: boolean; to: string; local: boolean; dryRun: boolean; tier: Tier; files?: number; bytes?: number; error?: string; busy?: boolean;
   thumbs?: number; newer?: string[]; moved?: string[];
+  /** LISTED: the files a dry run would send, each with its size here (pushOnce › list). `offline`: the hub was not
+   *  asked, so they are every file the push holds (pushOnce › offline). */
+  items?: PushItem[]; offline?: boolean;
   /** PULLED: files git wrote here that were left out, the hub's copy being work git never had; `pulledRoadmap`: how
    *  many more of them are the roadmap's own output; `pulledWhy`: the hub could not be asked what it holds. */
   pulled?: string[]; pulledRoadmap?: number; pulledWhy?: string };
@@ -347,6 +352,9 @@ BEGIN { if (cols < 40) cols = 80; if (mode == "send" && list != "") while ((getl
 mode == "send" && !done && !/\\/$/ && !/^(Transfer starting|sending incremental|building file list)/ { draw($0); n++; doneB += sz[$0]; if (!($0 in sz)) totN++ }
 { print }
 END { if (mode == "send") { doneB = totB; draw("") ; printf "\\n" > "/dev/fd/3" } else printf "\\r\\033[K" > "/dev/fd/3" }'`;
+/** The files an itemized output names (-i), each with the flags after its `<f` (a byte rsync cannot print comes as \#ooo). */
+const itemized = (out: string): [string, string][] => out.split(/\r?\n/).map(l => l.match(/^[<>]f(\S*) (.+)$/)).filter((m): m is RegExpMatchArray => !!m)
+  .map(m => [m[1], m[2].includes('\\#') ? Buffer.from(m[2].replace(/\\#(\d{3})/g, (_, o) => String.fromCharCode(parseInt(o, 8))), 'latin1').toString('utf8') : m[2]]);
 /** The files a dry run's verbose output names (no folders, no rsync headers or figures). */
 const sentNames = (out: string) => { const names: string[] = []; for (const l of out.split('\n')) { if (/^Number of files/.test(l) || l === '') break; if (!l.endsWith('/') && !/^(Transfer starting|sending incremental|building file list)/.test(l)) names.push(l); } return names; };
 
@@ -472,21 +480,37 @@ function pulledHeld(from: string, to: string, local: boolean, sources: string[],
   }) };
 }
 
-/** `scope` narrows the push to one product or feature (`pdr`, `pdr/video-enhance`), `run` to one run folder; without
- *  them, everything. `tier` light sends the small files and the screenshots' small copies (made first), full the rest too. */
+/** `scope` narrows the push to one product, feature or table (`pdr`, `pdr/video-enhance`, `pdr/video-enhance/mac`),
+ *  `run` to one run folder; without them, everything. `tier` light sends the small files and the screenshots' small
+ *  copies (made first), full the rest too.
+ *  SCOPES (2026-12-30: a colleague's first push of one desktop run would have sent the feature's spec originals and
+ *  analysis files with it, 143 files for one run's results). A table's scope is its platform folder and its AT
+ *  folder: the feature's specs/ and the other platform's table stay here. A run's scope is the run folder, its plans
+ *  and THE TABLE IT RAN (cases.csv and manifest.json; for a table not saved yet, its drafts' draft.csv and spec.json),
+ *  so a run sent alone still shows on the hub's Dashboard: with no table there the hub lists nothing for it. */
+/** `list` (a dry run): the files it would send come back in `items`, new or update, with their sizes (LISTED).
+ *  `offline`: a dry run that asks the hub nothing; it is compared with an empty folder, so `items` holds every file
+ *  the push's scope and tier hold, whether or not the hub has them. For a computer off the network, and for seeing
+ *  what a scope is before the hub is set up. */
 /** `exclude`: files (paths under the checkout) this push leaves on both sides as they are: the ones of a hub save this
  *  computer is in conflict with (lib/hub-saves.ts › conflictPaths). `hold`: rsync patterns left out the same way: the
  *  files a hub save could own, for a push that could not read the hub's journal first (lib/hub-saves.ts › SAVE_GLOBS). */
 /** `pulled: 'send'`: the files git wrote here go over the hub's copies all the same (PULLED; a person's choice, never
  *  a background push's). `keep`: files a person chose to send (lib/hub-saves.ts › keptPaths). */
-export function pushOnce(opt: { scope?: string; run?: string; tier?: Tier; dryRun?: boolean; from?: string; to?: string; check?: boolean; state?: string; progress?: boolean; tokens?: boolean; exclude?: string[]; hold?: string[]; pulled?: 'send'; keep?: string[] } = {}): Push {
-  const from = opt.from ?? ROOT, dryRun = !!opt.dryRun, tier: Tier = opt.tier ?? 'full';
-  const local = opt.to !== undefined || isHub(), ssh = hubSsh();
-  const to = opt.to ?? (local ? hubFolder() : ssh ? `${ssh}:${hubFolderName()}` : '');
-  const fail = (error: string, busy = false): Push => ({ ok: false, to, local, dryRun, tier, error, ...(busy ? { busy } : {}) });
+export type PushOpt = { scope?: string; run?: string; tier?: Tier; dryRun?: boolean; list?: boolean; offline?: boolean; from?: string; to?: string; check?: boolean; state?: string; progress?: boolean; tokens?: boolean; exclude?: string[]; hold?: string[]; pulled?: 'send'; keep?: string[] };
+export function pushOnce(opt: PushOpt = {}): Push {
+  const from = opt.from ?? ROOT, offline = !!opt.offline, dryRun = !!opt.dryRun || offline, tier: Tier = opt.tier ?? 'full';
+  // offline: nothing is asked of the hub, so the other side is an empty folder of this computer's
+  const empty = offline ? mkdtempSync(join(tmpdir(), 'hub-offline-')) : undefined;
+  try { return pushTo(opt, from, dryRun, tier, empty); } finally { if (empty) rmSync(empty, { recursive: true, force: true }); }
+}
+function pushTo(opt: PushOpt, from: string, dryRun: boolean, tier: Tier, empty?: string): Push {
+  const local = !!empty || opt.to !== undefined || isHub(), ssh = hubSsh();
+  const to = empty ?? opt.to ?? (local ? hubFolder() : ssh ? `${ssh}:${hubFolderName()}` : '');
+  const fail = (error: string, busy = false): Push => ({ ok: false, to, local, dryRun, tier, error, ...(busy ? { busy } : {}), ...(empty ? { offline: true } : {}) });
   if (!to) return fail('hub.json names no hub to send to (on the hub: node scripts/hub.ts on).');
   if (local && resolvePath(to) === resolvePath(from)) return fail('this is the hub\'s own folder: files are sent from a working checkout.');
-  if (opt.scope && !/^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(opt.scope)) return fail(`not a product or feature: ${opt.scope}`);
+  if (opt.scope && !SCOPE.test(opt.scope)) return fail(`not a product, feature or table (<product>[/<feature>[/<${PLATFORM_DIRS.join('|')}>]]): ${opt.scope}`);
   let runRel: string | undefined;
   if (opt.run) {
     runRel = relative(from, resolve(from, opt.run)).split(sep).join('/');
@@ -494,10 +518,15 @@ export function pushOnce(opt: { scope?: string; run?: string; tier?: Tier; dryRu
   }
   // a run's push carries its plan with it (user, 2026-12-17: "at least the plan should be pushed so it shows up"): the
   // run plans beside the run folder and the platform's phases drafts, which a plan written after `init` is otherwise not in
+  // and the table it ran (SCOPES): the approved table's own two files, and for a table not saved yet its drafts' rows and titles
   const plans = (rel: string) => { const runs = dirname(rel), platform = dirname(runs), list = (d: string) => { try { return readdirSync(join(from, d)); } catch { return []; } };
+    const saved = existsSync(join(from, platform, 'manifest.json'));
     return [...list(runs).filter(f => /^RUN-PLAN-.*\.md$/.test(f)).map(f => `${runs}/${f}`),
-      ...list(`${platform}/drafts`).map(d => `${platform}/drafts/${d}/phases.json`)]; };
-  const sources = (runRel ? [`${runRel}/`, ...plans(runRel)] : opt.scope ? [`library/${opt.scope}/`, ...PLATFORM_DIRS.map(p => `at/${p}/${opt.scope}/`)] : SYNCED.map(d => `${d}/`)).filter(d => existsSync(join(from, d)));
+      ...list(`${platform}/drafts`).flatMap(d => ['phases.json', ...(saved ? [] : ['draft.csv', 'spec.json'])].map(f => `${platform}/drafts/${d}/${f}`)),
+      `${platform}/cases.csv`, `${platform}/manifest.json`]; };
+  const [product, feature, table] = (opt.scope ?? '').split('/');
+  const scoped = table ? [`library/${product}/${feature}/${table}/`, `at/${table}/${product}/${feature}/`] : [`library/${opt.scope}/`, ...PLATFORM_DIRS.map(p => `at/${p}/${opt.scope}/`)];
+  const sources = (runRel ? [`${runRel}/`, ...plans(runRel)] : opt.scope ? scoped : SYNCED.map(d => `${d}/`)).filter(d => existsSync(join(from, d)));
   if (!sources.length) return fail(`nothing to send: ${opt.scope ? `library/${opt.scope}` : 'library/'} is not in this checkout.`);
   const sshArgs = local ? [] : ['-z', '-e', `ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new${pushKeyArg(from)}`];
   // a path with a / in it is matched against the whole path, so it names that one file (no pattern characters: [ * ? are escaped)
@@ -515,13 +544,17 @@ export function pushOnce(opt: { scope?: string; run?: string; tier?: Tier; dryRu
     if (local) mkdirSync(to, { recursive: true });
     // the files git wrote here stay out where the hub's copy is work git never had (PULLED); first of the filters,
     // before the ones that let a folder in whole
-    if (opt.pulled !== 'send') say('looking at the files git wrote here...');
-    const back = opt.pulled === 'send' ? { held: [] as string[] } : pulledHeld(from, to, local, sources, sshArgs, filters, new Set(opt.keep ?? []));
+    // (offline nothing is on the other side, so nothing can be held back)
+    if (opt.pulled !== 'send' && !empty) say('looking at the files git wrote here...');
+    const back = opt.pulled === 'send' || empty ? { held: [] as string[] } : pulledHeld(from, to, local, sources, sshArgs, filters, new Set(opt.keep ?? []));
     // (given to rsync as a list on its standard input: a fresh clone's first push can hold back hundreds of files,
     // more than a command line carries on Windows)
-    const args = ['-a', '-u', '-R', '--stats', ...(dryRun ? ['-n'] : []), ...sshArgs, ...(back.held.length ? ['--exclude-from=-'] : []), ...filters];
+    // LISTED: a dry run asked to list names each file with what would happen to it (-i: `<f+++…` a new file, any
+    // other `<f…` one that replaces an older copy)
+    const listed = dryRun && !!opt.list;
+    const args = ['-a', '-u', '-R', '--stats', ...(dryRun ? ['-n'] : []), ...(listed ? ['-i'] : []), ...sshArgs, ...(back.held.length ? ['--exclude-from=-'] : []), ...filters];
     const left = back.held.length ? { input: back.held.map(x => x.replace(/[\[\]*?\\]/g, '\\$&')).join('\n') + '\n' } : {};
-    say(`${dryRun ? 'comparing with' : 'sending to'} ${local ? to : `the hub (${to})`}: ${sources.join(' ')}`);
+    say(empty ? `listing what this push holds (the hub is not asked): ${sources.join(' ')}` : `${dryRun ? 'comparing with' : 'sending to'} ${local ? to : `the hub (${to})`}: ${sources.join(' ')}`);
     const run = { cwd: from, encoding: 'utf8' as const, maxBuffer: 256 << 20, timeout: 6 * 3_600_000, ...left };
     const live = (mode: 'scan' | 'send', a: string[], list = '') => execFileSync('bash', ['-c', PROGRESS, 'bash', '-v', ...a, ...sources, `${to}/`],
       { ...run, stdio: [back.held.length ? 'pipe' : 'ignore', 'pipe', 'pipe', 2], env: { ...process.env, MODE: mode, LIST: list, COLS: String(process.stderr.columns ?? 80) } });
@@ -535,7 +568,8 @@ export function pushOnce(opt: { scope?: string; run?: string; tier?: Tier; dryRu
       finally { rmSync(tmp, { recursive: true, force: true }); }
     } else out = progress ? live('scan', args) : rsync([...args, ...sources, `${to}/`], run);
     const num = (re: RegExp) => { const m = out.match(re); return m ? Number(m[1].replace(/[,.]/g, '')) : undefined; };
-    const done: Push = { ok: true, to, local, dryRun, tier, files: num(/Number of (?:regular )?files transferred: ([\d,.]+)/), bytes: num(/Total transferred file size: ([\d,.]+)/), ...(thumbs ? { thumbs } : {}) };
+    const done: Push = { ok: true, to, local, dryRun, tier, files: num(/Number of (?:regular )?files transferred: ([\d,.]+)/), bytes: num(/Total transferred file size: ([\d,.]+)/), ...(thumbs ? { thumbs } : {}), ...(empty ? { offline: true } : {}) };
+    if (listed) done.items = itemized(out).map(([flags, path]) => { let bytes = 0; try { bytes = statSync(join(from, path)).size; } catch {} return { path, bytes, state: flags.startsWith('+') ? 'new' as const : 'update' as const }; });
     const named = back.held.filter(p => !ROADMAP_FILE.test(p)).sort();
     if (named.length) done.pulled = named;
     if (back.held.length > named.length) done.pulledRoadmap = back.held.length - named.length;
@@ -563,6 +597,7 @@ export function pushOnce(opt: { scope?: string; run?: string; tier?: Tier; dryRu
   } finally { if (!dryRun) unlock(); }
 }
 const RUN_DIR = /^library\/[a-z0-9-]+\/[a-z0-9-]+\/(ios|android|pc|mac)\/runs\/[^/]+$/;
+const SCOPE = /^[a-z0-9-]+(\/[a-z0-9-]+(\/(ios|android|pc|mac))?)?$/;
 const dirsOf = (d: string) => { try { return readdirSync(d, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name); } catch { return []; } };
 const mtime = (f: string) => { try { return statSync(f).mtimeMs; } catch { return 0; } };
 /** The run and eBug batch folders under the sources: `library/<product>/<feature>/<platform>/(runs|ebugs)/<name>`. */
@@ -573,7 +608,7 @@ function folders(from: string, sources: string[], kinds = ['runs', 'ebugs']): st
     if (parts[0] !== 'library') continue;
     if (parts.length === 6) { if (kinds.includes(parts[4]) && existsSync(join(from, s))) out.push(s); continue; }
     const products = parts[1] ? [parts[1]] : dirsOf(join(from, 'library'));
-    for (const p of products) for (const f of parts[2] ? [parts[2]] : dirsOf(join(from, 'library', p))) for (const pl of PLATFORM_DIRS) for (const k of kinds)
+    for (const p of products) for (const f of parts[2] ? [parts[2]] : dirsOf(join(from, 'library', p))) for (const pl of PLATFORM_DIRS.includes(parts[3]) ? [parts[3]] : PLATFORM_DIRS) for (const k of kinds)
       for (const r of dirsOf(join(from, 'library', p, f, pl, k))) out.push(`library/${p}/${f}/${pl}/${k}/${r}`);
   }
   return out;
@@ -742,12 +777,44 @@ export async function fetchHubAnswers(state = STATE_HOME): Promise<{ ok: boolean
   } catch (e) { return { ok: false, changed: [], why: /timeout|abort/i.test(String((e as Error).name + (e as Error).message)) ? 'the hub\'s pages did not answer' : 'the hub\'s pages cannot be reached from this computer' }; }
 }
 
+// ---- HOW THIS COMPUTER SENDS (user, 2026-12-30) --------------------------------------------------------------------
+// The team's rule is that files reach the hub by themselves (user, 2026-12-11: every computer's results and logs on
+// one Dashboard; 2026-12-17: while a run is going; 2026-12-18: 「no putting in passcode or sending files manually」).
+// That stays the rule and the default. Asked whether a push should wait for a yes, the user kept it and added: a
+// person may change it for their own computer. So the choice is this computer's own setting (settings.json ›
+// hubSend, outside the repo, never sent anywhere), and nothing in git can change how another computer sends:
+//   always   the rule: the background pushes of kickPush happen, and `hub.ts push` sends when it is run.
+//   ask      nothing is sent in the background. `hub.ts push` lists what would go (a dry run) and sends nothing;
+//            the same command with --yes sends. An agent passes --yes only after the user said yes to that list.
+//   manual   nothing is sent in the background and nobody is asked at a wrap-up; `hub.ts push` sends when a person
+//            runs it or asks for it.
+// What is fetched from the hub (the saves and answers made on its pages) is not sending and goes on in every mode.
+export type SendMode = 'always' | 'ask' | 'manual';
+export const SEND_MODES: SendMode[] = ['always', 'ask', 'manual'];
+export const sendMode = (): SendMode => { const v = json(settingsFile())?.hubSend; return SEND_MODES.includes(v) ? v : 'always'; };
+export function setSendMode(mode: SendMode): SendMode {
+  if (!SEND_MODES.includes(mode)) throw new Error(`How this computer sends is one of: ${SEND_MODES.join(', ')}`);
+  const f = settingsFile(), all = json(f) ?? {};
+  if (mode === 'always') delete all.hubSend; else all.hubSend = mode;   // the default leaves no entry
+  mkdirSync(dirname(f), { recursive: true });
+  writeFileSync(f, JSON.stringify(all, null, 2) + '\n');
+  try { chmodSync(f, 0o600); } catch {}   // it may hold a passcode
+  return mode;
+}
+/** One line for a person: how this computer sends, and where that is changed. */
+export const sendLine = (mode = sendMode()): string => ({
+  always: 'by itself, during a run and at its wrap-up (the team\'s rule)',
+  ask: 'only after a yes: nothing goes in the background, and hub.ts push lists first and sends with --yes',
+  manual: 'by hand only: nothing goes in the background, and hub.ts push sends when it is run',
+})[mode];
+
 // ---- asking for a push without waiting for it --------------------------------------------------------------------
 // A recorded case, a checkpoint, a Save and the pages server's timer ask; the push runs in its own process, so the
 // asker goes on. Nothing happens where there is no hub to send to, in the hub's own folder, or for a folder outside
 // this checkout's library (a test's temporary run). `gapMs` spaces the asks of one kind for one scope.
 export function kickPush(opt: { scope?: string; run?: string; tier?: Tier; gapMs?: number } = {}): boolean {
   if (process.env.SPEC_AGENT_V2_NO_HUB || !hubAddress() || (!isHub() && !hubSsh())) return false;
+  if (sendMode() !== 'always') return false;   // this computer's owner chose to be asked, or to send by hand (HOW THIS COMPUTER SENDS)
   if (resolvePath(ROOT) === resolvePath(hubFolder())) return false;
   let run = opt.run;
   if (run) { run = relative(ROOT, resolve(run)).split(sep).join('/'); if (!RUN_DIR.test(run)) return false; }
@@ -808,11 +875,34 @@ function pulledPart(p: Push): string {
 }
 export function pushLine(p: Push): string {
   if (!p.ok) return `not sent: ${p.error}`;
+  if (p.offline) return `this push holds ${p.files ?? '?'} file${p.files === 1 ? '' : 's'}${p.bytes !== undefined ? ` (${size(p.bytes)})` : ''}${p.tier === 'light' ? ', small files only (the screenshots\' small copies are made when it is sent)' : ''}. The hub was not asked: it is sent only what it lacks or has older.`;
   return `${p.dryRun ? 'would send' : 'sent'} ${p.files ?? '?'} file${p.files === 1 ? '' : 's'}${p.bytes !== undefined ? ` (${size(p.bytes)})` : ''} to ${p.local ? p.to : `the hub (${p.to})`}`
     + (p.tier === 'light' ? ', small files and small copies of the screenshots only' : '')
     + (p.newer?.length ? `; ${p.newer.length} file${p.newer.length === 1 ? ' is' : 's are'} newer on the hub and kept as they are there (${p.newer.slice(0, 3).join(', ')}${p.newer.length > 3 ? ', …' : ''})` : '')
     + pulledPart(p)
     + (p.moved?.length ? `; moved aside on the hub (removed here): ${p.moved.join(', ')}` : '');
+}
+
+// LISTED (2026-12-30: a dry run said 「143 files」 and nothing about which): what a dry run would send, for a person to
+// read before sending. First how many are new on the hub and how many replace an older copy, then where they are
+// (the run, eBug batch or spec set, else the table or feature folder; largest first), then the files in path order,
+// each with new or newer and its size here. `max` files are named (every one with `all`); the figures count them all.
+const groupOf = (path: string): string => { const s = path.split('/');
+  const n = s[0] === 'at' ? 4 : PLATFORM_DIRS.includes(s[3]) && ['runs', 'ebugs'].includes(s[4]) && s.length > 6 ? 6 : s[3] === 'specs' && s.length > 5 ? 5 : PLATFORM_DIRS.includes(s[3]) ? 4 : 3;
+  return s.length > n ? `${s.slice(0, n).join('/')}/` : s.slice(0, -1).join('/') + '/'; };
+export function listLines(p: Push, opt: { all?: boolean; max?: number } = {}): string[] {
+  const items = p.items ?? []; if (!p.ok || !items.length) return [];
+  const fresh = items.filter(i => i.state === 'new').length, out: string[] = [];
+  if (!p.offline) out.push(`  ${fresh} new on the hub, ${items.length - fresh} newer here than the hub's copy`);
+  const groups = new Map<string, { n: number; bytes: number }>();
+  for (const i of items) { const g = groups.get(groupOf(i.path)) ?? groups.set(groupOf(i.path), { n: 0, bytes: 0 }).get(groupOf(i.path))!; g.n++; g.bytes += i.bytes; }
+  const pad = (x: string, n: number) => x.padStart(n);
+  if (groups.size > 1) { out.push('  Where they are:'); for (const [g, v] of [...groups].sort((a, b) => b[1].bytes - a[1].bytes)) out.push(`    ${pad(size(v.bytes), 8)}  ${pad(String(v.n), 5)} file${v.n === 1 ? ' ' : 's'}  ${g}`); }
+  const max = opt.all ? items.length : opt.max ?? 200, sorted = [...items].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+  out.push('  Files:');
+  for (const i of sorted.slice(0, max)) out.push(`    ${p.offline ? '' : i.state === 'new' ? 'new    ' : 'newer  '}${pad(size(i.bytes), 8)}  ${i.path}`);
+  if (sorted.length > max) out.push(`    ... and ${sorted.length - max} more (every name: --all)`);
+  return out;
 }
 
 /** Free space on the disk that holds a folder, in bytes; undefined when it cannot be read. */

@@ -59,7 +59,8 @@ Use `node scripts/run-log.ts <run dir> <command>` with one of these [inspection 
 Compare the last checkpoint with `activity.log` and recorded waits. The [watchdog](../../../../scripts/run-watchdog.ts)
 normally flags 20 minutes of inactivity and allows extra time for a longer explicit wait. Check usage-limit
 waits before diagnosing a stall. Missing required behavior fails its own case. Dependent cases can be
-Blocked. Inconclusive means evidence is incomplete. The [finish check](../../../../scripts/lib/run-finish.ts)
+Blocked. A UI Difference is a row that works and looks different from the spec or Design; it needs a
+disposition like a Fail. An Observation is a pass with something else noted. Inconclusive means evidence is incomplete. The [finish check](../../../../scripts/lib/run-finish.ts)
 can fail even with every row recorded. Exit 1 lists missing work. A recorded `not-done` step can coexist
 with exit 0, so disclose it. The command leaves run records unchanged but can update the local
 [Codex usage cache](../../../../scripts/lib/codex-usage.ts). For a strict no-write review, inspect

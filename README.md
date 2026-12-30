@@ -122,7 +122,7 @@ flowchart LR
 | **Open question** | A product decision (`Q-12 [PM]`) goes to Knowledge Center. A device question has an observing row and an outcome at wrap-up. |
 | **Control group** | A tappable Design element counted once (the same button on many screens, or a whole choice list). `control-trace.json` names the rows that press it, or why it is excluded. |
 | **Phase / segment** | A run is split into phases (P1 core, P23 regression and flows, …) and each phase into segments of 10–40 cases, one clean agent context per segment. |
-| **Result / disposition** | Pass, Fail, Blocked, Inconclusive or Not run. Every Fail and Blocked carries a disposition: `defect`, `spec-addition`, `question`, `observability` or `test-data`. |
+| **Result / disposition** | Pass, Fail, UI Difference, Observation, Blocked, Inconclusive or Not run. A **UI Difference** is a row whose function works while the screen differs from the spec or the Design; it behaves like a Fail. An **Observation** is a row that passed with something else worth a look noted; it behaves like a Pass (both since 2026-12-30). Every Fail, UI Difference and Blocked carries a disposition: `defect`, `spec-addition`, `question`, `observability` or `test-data`. |
 | **Profile** | A product's own rules (`library/<product>/profile/`). Skills are product-neutral; where a profile differs, the profile wins. |
 
 ## Rules every table and run follows
@@ -796,8 +796,15 @@ passcode is required without printing its value. Browser preferences belong to e
 **The hub: one computer that holds everyone's files and hosts the pages.** Each working computer sends its files
 straight to the hub with rsync over SSH, so the hub's Dashboard is the complete one; git is not what carries them.
 
-- **Sending** (any computer): `node scripts/hub.ts push [<product>[/<feature>]] [--dry-run]` sends this checkout's
-  `library/` and `at/`: cases, results, run screenshots, logs, design boards and captures, committed or not. Nothing
+- **Sending** (any computer): `node scripts/hub.ts push [<product>[/<feature>[/<platform>]] | --run <run dir>] [--dry-run | --offline]` sends this checkout's
+  `library/` and `at/`: cases, results, run screenshots, logs, design boards and captures, committed or not. A
+  feature's push carries its spec originals; `<product>/<feature>/<platform>` sends one table without them, and
+  `--run <run dir>` one run's results and evidence with the table it ran. `--dry-run` sends nothing and lists each
+  file as new or newer with its size (`--all` for more than 200); `--offline` lists what the scope holds without
+  asking the hub. Files go by themselves and nothing is confirmed: that is the team's rule, and
+  `node scripts/hub.ts send <always|ask|manual>` changes it for one's own computer only (`ask`: a push lists first
+  and sends with `--yes`; `manual`: nothing goes until a push is run). The rules an agent follows are in
+  `.claude/skills/spec-agent-v2/references/hub.md`. Nothing
   is deleted on the hub, and a file that is newer there is never replaced (the push's line names it). A file git
   wrote here (after a pull or a checkout: tracked, unchanged, newer than its commit) is not sent over a copy on the
   hub that holds work git never had: the line names what was held back, and `--git-over-hub` sends it for a person
@@ -874,7 +881,10 @@ straight to the hub with rsync over SSH, so the hub's Dashboard is the complete 
 Not on the hub yet: AT and Skip marks, a way in from outside the office
 network, and a limit on how long the hub keeps original screenshots.
 
-**Settings and 「Rules and knowledge」.** `/settings/` holds this browser's appearance, language and name.
+**Settings and 「Rules and knowledge」.** `/settings/` holds this browser's appearance, language and name, and, for
+the computer that serves the pages, how it sends its files to the hub (「Files to the hub」: By itself, the team's rule
+and the default; Ask me first; By hand only. Also `node scripts/hub.ts send <always|ask|manual>`; it is that
+computer's own setting and changes no other).
 Claude estimates use a fixed 6.25× Team seat. Codex estimates use separate model rates.
 `/settings/rules/` (linked from Settings) shows what the agent is told and what it
 knows, read from the repo and never changed there: **Rules** (the rules for every session, the team preferences by
@@ -1125,6 +1135,7 @@ files by default. The internal helpers below are called by their owners.
 | `credits.ts <run dir> [--segment <id>] [--balance <N>]` | Estimate credits for remaining cases. `--balance` also records the balance check. |
 | `phone-settings.ts <command> <serial> …` | Android notifications, permissions and gallery contents a row needs |
 | `run-log.ts <run dir> <command>` | Record results, dispositions, phases, gates, checkpoints and observations. Inspect `retest`, `time --cases` and `usage` (Claude and Codex by segment). `wait <ID> start\|end` records generation waits. At wrap-up use `wrapup`, `report-tables --write` and `finish` to check completeness. |
+| `run-log.ts <run dir> import <results.csv\|json> [--shots <folder>] [--map "<word>=<Result>[:<disposition>]"] [--table <csv>] [--dry]` | Bring in results recorded outside the run log (a desktop run, another tool): records each case, copies its evidence into the run's `screenshots/`, and stops on a result word it does not know until `--map` says what it means. |
 | `run-log.ts <run dir> carry [--dry]` | Carry eligible known failures into a repeat run. `--dry` saves a preview to `carry-dry.json` without changing results. Exclude rechecks, verifications, MUI and release candidates. |
 | `run-watchdog.ts <run dir>` | Background watch that exits on a new checkpoint or a 20-minute stall |
 | `replay.ts <run dir> [--dry]` | Prepare flows for unchanged cases that passed last time and routes for other eligible cases. Use `--dry` to preview or `--backtest <feature> <platform>` to check previous runs. |

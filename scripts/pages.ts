@@ -77,7 +77,7 @@ import { COOKIE, attempts, hasSession, passcodeMatches, safeNext, sessionOf } fr
 import { THEME_JS, withShared } from './lib/page-shared.ts';
 import { rulesData } from './lib/rules.ts';
 import { SEAT } from './lib/settings.ts';
-import { copiesAt, hubAddress, hubAnswers, hubFolder, hubPort, hubSetting, hubSsh, isOwnAddress, kickPush, recentRuns } from './lib/hub.ts';
+import { SEND_MODES, copiesAt, hubAddress, hubAnswers, hubFolder, hubPort, hubSetting, hubSsh, isOwnAddress, kickPush, recentRuns, sendMode, setSendMode, type SendMode } from './lib/hub.ts';
 import { RESTART, SUPERVISED, carried, handOver, importClosure, standalone, supervise, supervised } from './lib/supervise.ts';
 
 const MAX_LIVE = 12;
@@ -1002,7 +1002,18 @@ const atPage = (ref: Ref, local: boolean, remote: boolean) => { const { body, v 
 
 // The Settings page (user, 2026-11-17): this computer's settings (lib/settings.ts), linked only from the navigation
 // page's top bar so the table pages stay uncrowded. The seat is a fixed fact, not a setting (user, 2026-12-10: 6.25× only).
-const settingsData = (local: boolean) => ({ seat: SEAT, local });
+// How this computer sends its files to the hub (user, 2026-12-30; lib/hub.ts › HOW THIS COMPUTER SENDS) is its own
+// setting too: shown to everyone who opens the page, changed only from this computer itself (POST /settings/hub-send),
+// and not offered on the hub's own pages, which send nothing.
+const settingsData = (local: boolean) => ({ seat: SEAT, local, hub: { named: !!hubAddress(), send: sendMode(), is_hub: hubMode.on || inHubFolder } });
+async function saveHubSend(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) {
+  const json = (status: number, body: unknown) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
+  if (!here(req)) { json(403, { error: 'How a computer sends its files is set on that computer itself: open its own pages there, or run node scripts/hub.ts send.' }); return; }
+  if (hubMode.on || inHubFolder) { json(409, { error: 'These are the hub\'s own pages: the hub sends nothing.' }); return; }
+  let raw = ''; for await (const c of req) { raw += c; if (raw.length > 2_000) break; }
+  try { const mode = String(JSON.parse(raw).mode ?? ''); if (!SEND_MODES.includes(mode as SendMode)) throw new Error(`One of: ${SEND_MODES.join(', ')}`); json(200, { send: setSendMode(mode as SendMode) }); }
+  catch (e) { json(400, { error: String((e as Error).message) }); }
+}
 // Settings › Rules and knowledge (user, 2026-12-08): what the agent is told (the rules for every session, the team
 // preferences by kind of work, each product's own rules, which files each skill reads per platform) and what it knows
 // (the domain knowledge of every scope), read from the repo on every view (lib/rules.ts). It changes nothing.
@@ -1056,7 +1067,7 @@ const bodyOf = (req: import('node:http').IncomingMessage, max: number, ms: numbe
   req.on('data', take); req.once('end', () => end(Buffer.concat(parts))); req.once('error', () => end('slow')); req.once('close', () => { if (!req.complete) end('slow'); });
 });
 // the Dashboard's own writes, each sent by its page as JSON (boards-page.tpl, at-page.tpl)
-const JSON_POSTS = new Set(['/__saves/ack', '/__copies', '/regression', '/skipped', '/ebugs/refresh', '/escapes/tag', '/cs/correct', '/roadmap/refresh', '/gai/refresh', '/summary/comment', '/summary/ask', '/summary/step', '/wishlist', '/at/source', '/at/refresh']);
+const JSON_POSTS = new Set(['/__saves/ack', '/__copies', '/regression', '/skipped', '/ebugs/refresh', '/escapes/tag', '/cs/correct', '/roadmap/refresh', '/gai/refresh', '/summary/comment', '/summary/ask', '/summary/step', '/wishlist', '/at/source', '/at/refresh', '/settings/hub-send']);
 async function handle(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) {
   const url = req.url ?? '/', write = req.method !== 'GET' && req.method !== 'HEAD';
   const refuse = (status: number, error: string, more: object = {}) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(write ? { connection: 'close' } : {}) }); res.end(JSON.stringify({ error, ...more })); };
@@ -1098,6 +1109,7 @@ async function handle(req: import('node:http').IncomingMessage, res: import('nod
   if (url === '/summary/ask' && req.method === 'POST') { await summaryPost(req, res, 'ask'); return; }
   if (url === '/summary/step' && req.method === 'POST') { await summaryPost(req, res, 'step'); return; }
   if (url === '/wishlist' && req.method === 'POST') { await wishPost(req, res); return; }
+  if (url === '/settings/hub-send' && req.method === 'POST') { await saveHubSend(req, res); return; }
   if (url === '/at/source' && req.method === 'POST') { await saveAtSource(req, res); return; }
   if (url === '/at/refresh' && req.method === 'POST') { await refreshAtResults(req, res); return; }
   if (url === '/__stamp') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(stamps()); return; }

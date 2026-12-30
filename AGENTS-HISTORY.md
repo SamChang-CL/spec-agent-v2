@@ -962,3 +962,36 @@ belongs to no skill.
   with no error (a dated row with no OS joining the release above once a broken head cell is mended; an item naming
   a release with no date yet filed under the one above; a half-filled row ending a release; a stop word matching
   the start of a title): each fixed with its test, the eight live tabs reading the same before and after.
+- **A desktop run's results on the shared Dashboard: six suggestions (a colleague's feedback, passed on by the user,
+  2026-12-30).** A colleague ran a desktop table on another computer and wrote up what stood in the way of showing it
+  on the Dashboard; the user pasted the note as the request. The run was not in this checkout or on the hub, so its
+  files were not read: the changes were built and checked against fixtures with the figures the note gives (76 cases:
+  49 Pass, 0 Fail, 7 Blocked, 12 and 8 under two result words of the tester's own). What each point came to:
+  1. *Import of desktop results.* The run had been recorded outside `run-log.ts`, so its file was converted by hand
+     and its screenshots moved by hand. `run-log.ts <run dir> import` now does both (`lib/run-import.ts`). A run
+     recorded with `run-log.ts` from its start needed no conversion on any platform; the skill's desktop line now
+     says so. The repo still has no desktop driver or run reference.
+  2. *The two extra result words.* First built so that no result went uncounted while the vocabulary stayed at five;
+     then put to the user, who answered 「yes」: **UI Difference and Observation are results of the log.** Asked how
+     they behave, the user chose: a UI Difference like a Fail (a disposition, its eBug, 「Needs attention」, following
+     its eBug), an Observation like a Pass with a note; and two new Dashboard columns over a line under the table's
+     name. The agent's definitions, for the user to correct: UI Difference = the function works and the screen
+     differs from the spec or the Design; Observation = the expected result was met and something else worth a look
+     was seen (`scripts/lib/results.ts`).
+  3. *Results of a table not saved yet.* Shown, marked 「Unreviewed table」, out of every total.
+  4. *Narrower pushes.* A feature and a run could already be named; a table (`<product>/<feature>/<platform>`) is
+     new, and a run's push now carries the table it ran. The wrap-up's push stays the feature's, full: the user
+     asked for a list of what a smaller one would send, skip and cost the Dashboard, then chose 「Keep whole feature」.
+     The list, measured on one feature with 9 runs: the feature holds 10,607 files (1,222 MiB), its table 10,526
+     (1,219), its newest run 3,659 (626). A table's push skips `specs/` (73 files, 3 MiB) and 8 feature ledgers and
+     costs the hub the Coverage tab, the Figma side of Design, the roadmap's version for the table, the AT state and
+     the MUI-due mark; a run's push also skips the eBug batches, the requirements and the earlier runs.
+  5. *The dry run.* It now lists the files, new or newer, with sizes; `--offline` lists a scope with the hub not
+     asked. The 143 files of the note's dry run were a feature's full push from a computer the hub had nothing of.
+  6. *Upload rules in the skill.* `spec-agent-v2/references/hub.md`: what is sent by itself, the scopes, the dry run
+     and `SPEC_AGENT_V2_NO_HUB`, which stops a process's own background pushes and fetches and never a push typed by
+     hand. On whether a push should wait for a yes, the user: 「what's the original rule? if it's always push then
+     follow that but allow the user to change it on their own computer」. The original rule is always push (the
+     hub entries of 2026-12-11, 2026-12-17 and 2026-12-18 above: every computer's files on one Dashboard, while a run
+     goes, with 「no putting in passcode or sending files manually」), so it stays the default, and each computer has
+     its own setting beside it: `hub.ts send <always|ask|manual>` and Settings › 「Files to the hub」.

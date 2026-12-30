@@ -1,5 +1,6 @@
 // What the pages server knows about the library without opening a table: the navigation page's list (a few small
 // files per table, each read once per change), which run plan a table's Progress tab shows, and which drafts are still open.
+import { isBlocked, isFinding, isObs, isPass, isUi } from './results.ts';
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { readRecords } from './csv.ts';
@@ -64,7 +65,7 @@ function tallyOf(csv: string, mui = false) {
   for (const r of readRecords(readFileSync(csv, 'utf8'))) { const at = Date.parse(r['Recorded At']) || 0; if (r.ID && (r.Section === 'MUI') === mui && (latest.get(r.ID)?.at ?? -1) <= at) latest.set(r.ID, { at, result: r.Result ?? '' }); }
   const n = (re: RegExp) => [...latest.values()].filter(x => re.test(x.result)).length;
   // recorded: the newest Recorded At among the counted rows (0 when the column is empty), the run's own time
-  return { total: latest.size, pass: n(/^pass/i), fail: n(/^fail/i), blocked: n(/^block/i), recorded: Math.max(0, ...[...latest.values()].map(x => x.at)) };
+  return { total: latest.size, pass: n(/^pass/i), fail: n(/^fail/i), ui: n(/^ui difference/i), obs: n(/^observation/i), blocked: n(/^block/i), recorded: Math.max(0, ...[...latest.values()].map(x => x.at)) };
 }
 
 /** The table's latest run: the one whose newest result was recorded last, each case counted at its newest result.
@@ -187,6 +188,12 @@ export function caseCounts(feature: string, platform: string): { cases: number; 
   return byFile(csv, () => { const rows = readRecords(readFileSync(csv, 'utf8')).filter(r => r.ID), mui = rows.filter(r => r.Section === 'MUI').length; return { cases: rows.length - mui, mui }; });
 }
 
+/** The rows of a draft that would be its table's cases (no MUI section, none marked removed). */
+export function draftCases(feature: string, platform: string, draft: string): number {
+  const csv = join(draftsDir(feature, platform), draft, 'draft.csv');
+  return byFile(csv, () => readRecords(readFileSync(csv, 'utf8')).filter(r => r.ID && r.Section !== 'MUI' && r.Change !== 'removed').length, 'draftn:') ?? 0;
+}
+
 /** How many of the approved table's cases (MUI left out) have a Pass, Fail or Blocked result from any run on a device
  *  (user, 2026-11-26: a version's header says how many of the cases created have been run). A case that only an older
  *  run reached still counts; one removed from the table since does not. */
@@ -197,7 +204,7 @@ export function ranCases(feature: string, platform: string): number {
   for (const n of names(dir)) {
     if (n.startsWith('_')) continue;
     const c = join(dir, n, 'results.csv');
-    for (const id of byFile(c, () => [...new Set(readRecords(readFileSync(c, 'utf8')).filter(r => r.ID && r.Section !== 'MUI' && /^(pass|fail|block)/i.test(r.Result ?? '')).map(r => r.ID))], 'ran:') ?? []) ran.add(id);
+    for (const id of byFile(c, () => [...new Set(readRecords(readFileSync(c, 'utf8')).filter(r => r.ID && r.Section !== 'MUI' && /^(pass|fail|block|ui difference|observation)/i.test(r.Result ?? '')).map(r => r.ID))], 'ran:') ?? []) ran.add(id);
   }
   return ids.filter(id => ran.has(id)).length;
 }
@@ -309,10 +316,18 @@ export function designStatus(feature: string, platform: string) {
  *  `only` (user, 2026-12-17): one run's own results from zero, for the run going now: the Dashboard's Pass, Fail and
  *  Blocked start at 0 0 0 when a run starts and rise as it records. They are the run's results as recorded, the same
  *  figures Progress shows (user, 2026-12-18): no Fail follows its eBugs while the run goes; that rule counts again
- *  when the run has stopped and the newest results from any run are shown. */
-export function latestTally(feature: string, platform: string, only?: string): { pass: number; fail: number; blocked: number; other: number; fixed: number; ruled: number; run?: string } | null {
-  const csv = join(tableDir(feature, platform), 'cases.csv'), dir = join(tableDir(feature, platform), 'runs');
-  const ids = new Set(byFile(csv, () => readRecords(readFileSync(csv, 'utf8')).filter(r => r.ID && r.Section !== 'MUI').map(r => r.ID), 'ids:') ?? []);
+ *  when the run has stopped and the newest results from any run are shown.
+ *  `ui` and `obs` (user, 2026-12-30; lib/results.ts): the cases whose newest result is UI Difference or Observation,
+ *  each a column of its own. A UI Difference follows its eBugs as a Fail does (closed or ruled not a bug → Pass); an
+ *  Observation is counted as recorded.
+ *  `other` is every newest result that is none of the five (Inconclusive, or a word a results.csv written outside the
+ *  run log holds); `others` names them with their counts (2026-12-30: 20 of a run's 76 cases had a word of their own
+ *  and were shown nowhere).
+ *  `draft` (2026-12-30): the cases of a table not saved yet, read from that draft's rows, so a run made before the
+ *  review can be shown; listBoards keeps it apart from `latest` (`draft_results`), out of every total. */
+export function latestTally(feature: string, platform: string, only?: string, draft?: string): { pass: number; fail: number; ui: number; obs: number; blocked: number; other: number; others?: Record<string, number>; fixed: number; ruled: number; run?: string; draft?: string } | null {
+  const csv = draft ? join(draftsDir(feature, platform), draft, 'draft.csv') : join(tableDir(feature, platform), 'cases.csv'), dir = join(tableDir(feature, platform), 'runs');
+  const ids = new Set(byFile(csv, () => readRecords(readFileSync(csv, 'utf8')).filter(r => r.ID && r.Section !== 'MUI' && (!draft || r.Change !== 'removed')).map(r => r.ID), 'ids:') ?? []);
   const best = new Map<string, { at: number; result: string; run: string; carried: string }>();
   for (const n of names(dir).sort()) {
     if (n.startsWith('_') || (only && n !== only)) continue;
@@ -320,14 +335,16 @@ export function latestTally(feature: string, platform: string, only?: string): {
     const recs = byFile(c, () => readRecords(readFileSync(c, 'utf8')).filter(r => r.ID && r.Section !== 'MUI' && r.Result && !/^not run/i.test(r.Result)).map(r => ({ id: r.ID, at: Date.parse(r['Recorded At']) || 0, result: r.Result, carried: r.Carried ?? '' })), 'latest2:') ?? [];
     for (const r of recs) if (ids.has(r.id) && (best.get(r.id)?.at ?? -1) <= r.at) best.set(r.id, { at: r.at, result: r.result, run: n, carried: r.carried });
   }
-  if (!best.size) return only ? { pass: 0, fail: 0, blocked: 0, other: 0, fixed: 0, ruled: 0, run: only } : null;
+  if (!best.size) return only ? { pass: 0, fail: 0, ui: 0, obs: 0, blocked: 0, other: 0, fixed: 0, ruled: 0, run: only } : null;
   const settled = only ? () => null : settledBy(feature, platform);
-  let pass = 0, fail = 0, blocked = 0, fixed = 0, ruled = 0;
+  let pass = 0, fail = 0, ui = 0, obs = 0, blocked = 0, fixed = 0, ruled = 0; const others: Record<string, number> = {};
   for (const [id, x] of best) {
-    if (/^pass/i.test(x.result)) pass++; else if (/^block/i.test(x.result)) blocked++;
-    else if (/^fail/i.test(x.result)) { const s = settled(id, x.at); if (s?.state === 'fixed') { pass++; fixed++; } else if (s) { pass++; ruled++; } else fail++; }
+    if (isPass(x.result)) pass++; else if (isBlocked(x.result)) blocked++; else if (isObs(x.result)) obs++;
+    else if (isFinding(x.result)) { const s = settled(id, x.at); if (s?.state === 'fixed') { pass++; fixed++; } else if (s) { pass++; ruled++; } else if (isUi(x.result)) ui++; else fail++; }
+    else others[x.result] = (others[x.result] ?? 0) + 1;
   }
-  return { pass, fail, blocked, other: best.size - pass - fail - blocked, fixed, ruled, ...(only ? { run: only } : {}) };
+  const other = best.size - pass - fail - ui - obs - blocked;
+  return { pass, fail, ui, obs, blocked, other, ...(other ? { others } : {}), fixed, ruled, ...(only ? { run: only } : {}), ...(draft ? { draft } : {}) };
 }
 
 /** A table's AT side (user, 2026-11-27): its Jenkins job (at.json), the latest build read from it and its [AT] eBugs
@@ -354,7 +371,11 @@ function listBoardsNow() {
       const m = readManifest(id, platform), drafts = openDrafts(id, platform), plan = newestPlan(id, platform), last = lastRun(id, platform);
       title ||= m?.title ?? json(join(draftsDir(id, platform), drafts.at(-1) ?? '', 'spec.json'))?.title ?? '';
       const n = m ? caseCounts(id, platform) : null, plannedFor = planned(id, platform), ran = testedVersion(id, platform);
-      return [{ platform, version: m?.version ?? null, cases: n?.cases ?? m?.cases ?? null, mui_cases: n?.mui ?? 0, ran_cases: m ? ranCases(id, platform) : 0, approved_at: m?.approved_at ?? null, drafts, plan: !!(plan.md && plan.draft), runs: runCount(id, platform), last, latest: m ? latestTally(id, platform) : null, ...(m && last?.live ? { running: latestTally(id, platform, last.id) } : {}), waiting: waiting(id, platform, m ? undefined : drafts.at(-1)), app: plannedFor?.version || ran, ran, items: plannedFor?.items ?? [], tested: lastTested(id, platform), at: readRegression(id)[platform] ?? null, ...atOf(id, platform),
+      // a table not saved yet that has been run (2026-12-30): its results against the newest draft's rows, kept apart
+      // from `latest` so no total, summary or version figure counts a table nobody has reviewed
+      const draftResults = !m && drafts.length ? latestTally(id, platform, undefined, drafts.at(-1)) : null;
+      return [{ platform, version: m?.version ?? null, cases: n?.cases ?? m?.cases ?? null, mui_cases: n?.mui ?? 0, ran_cases: m ? ranCases(id, platform) : 0, approved_at: m?.approved_at ?? null, drafts, plan: !!(plan.md && plan.draft), runs: runCount(id, platform), last, latest: m ? latestTally(id, platform) : null, ...(m && last?.live ? { running: latestTally(id, platform, last.id) } : {}),
+        ...(draftResults ? { draft_results: draftResults, draft_cases: draftCases(id, platform, drafts.at(-1)!) } : {}), waiting: waiting(id, platform, m ? undefined : drafts.at(-1)), app: plannedFor?.version || ran, ran, items: plannedFor?.items ?? [], tested: lastTested(id, platform), at: readRegression(id)[platform] ?? null, ...atOf(id, platform),
         // a table the at-conversion skill has converted (at/<platform>/<product>/<feature>/conversion.json, scripts/at.ts): listed under Regression (AT)
         // as waiting to be confirmed until its AT mark is set (user, 2026-12-01)
         conversion: json(join(atDir(id, platform), 'conversion.json')) ?? null,

@@ -317,7 +317,8 @@ CSV rather than asking the user to open the page. Never edit an approved `cases.
 | `references/formats.md` | Writing `requirements.md`, `draft.csv` / `cases.csv`, `update-plan.md` |
 | `references/run.md` | Any on-device run segment, phase wrap-up or run plan (iPhone and shared run rules) |
 | `references/run-android.md` | Android runs, together with `run.md` |
-| (none yet) | PC and Mac runs: a desktop table is drafted, reviewed and approved like any other, but this repo has no desktop driver or run reference yet; ask the user before running one |
+| (none yet) | PC and Mac runs: a desktop table is drafted, reviewed and approved like any other, but this repo has no desktop driver or run reference yet; ask the user before running one. Whatever drives the app, the run is recorded with `run-log.ts` like any other (`init`, `set` with its evidence files); results recorded another way come in with `run-log.ts <run dir> import` (`references/hub.md` › *Results recorded outside the run log*) |
+| `references/hub.md` | Sending files to the hub: what is sent by itself, the scopes of a push by hand (a run, a table, a feature), the dry run and its offline form, this computer's own setting (`always`, `ask`, `manual`) and what the agent does under each, what `SPEC_AGENT_V2_NO_HUB` turns off, and importing results recorded outside the run log |
 | `references/ebugs.md` | Turning run failures into eBug drafts, the review page and filing |
 | `references/mui.md` | The MUI test: languages, translation sheet and tags, MUI rows, running them, MUI eBug tags |
 | `references/page-checks.md` | The formatting check every HTML page or artifact gets before hand-over |

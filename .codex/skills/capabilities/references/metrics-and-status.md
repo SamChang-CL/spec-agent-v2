@@ -17,7 +17,7 @@ Flag missing data. Commands assume the repo root and placeholders replaced.
 ## Does coverage mean a test passed?
 
 **Pressed (tap proof)** means a logged tap matched a control. **Pressed (row ran)** means a linked row
-ran with Pass, Fail or Inconclusive and no matching tap proved the press. An arrow is walked when its
+ran with Pass, Fail, UI Difference, Observation or Inconclusive and no matching tap proved the press. An arrow is walked when its
 requirement's row runs. Check the case in Coverage for its requirement and board, then Results for the
 actual outcome. **No row** indicates a gap in the table. **Planned**, **Blocked** and **Excluded** have
 different causes. Check the [coverage rules](../../../../scripts/coverage-page.ts) and the reason on the board.

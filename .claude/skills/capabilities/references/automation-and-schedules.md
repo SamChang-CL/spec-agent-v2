@@ -35,8 +35,10 @@ confirm the most recent successful refresh.
 
 The hub's optional macOS login service starts its pages and keeps the host awake while serving.
 `node scripts/hub.ts autostart` with no additional argument reports the setting. On a working checkout
-`SPEC_AGENT_V2_NO_HUB` suppresses automatic push requests from that process. It does not disable all network
-activity or block an explicitly invoked push.
+`SPEC_AGENT_V2_NO_HUB` suppresses automatic push requests from that process, and its fetches of the saves and
+answers made on the hub's pages. It does not disable all network activity or block an explicitly invoked push.
+The full scope, and why not to push by hand with it set, is in
+[sending files to the hub](../../spec-agent-v2/references/hub.md).
 
 See [server timers](../../../../scripts/pages.ts), [weekly scheduling](../../../../scripts/lib/known-bugs.ts),
 [page housekeeping](../../../../scripts/lib/housekeeping.ts), [hub commands](../../../../scripts/hub.ts)

@@ -10,7 +10,8 @@
 // The rest of eCL's statuses (37 in 2026, read 2026-12-17), confirmed by the user the same day: NewFeature, ProposeNAB,
 // every Propose… / QA Propose…, RDResolved, BuildResolved, TRCreated, NeedMoreInfo and the other working states keep the
 // case Fail (ProposeNAB until eCL says NAB); Cancelled, CreatorClose and NotReproducible count as Pass as above.
-// Only a Fail is settled this way. A Blocked case stays Blocked: nobody has seen it pass.
+// Only a Fail is settled this way, and a UI Difference, which follows its eBugs as a Fail does (user, 2026-12-30;
+// lib/results.ts). A Blocked case stays Blocked: nobody has seen it pass.
 // Rulings made on the eBug review page count the same way (user, 2026-12-16), read from the batch that holds them:
 //   - a draft entry's disposition 「已修正（重驗）」 (fixed and verified again before filing) → `fixed`, for a failure
 //     recorded no later than the batch's day

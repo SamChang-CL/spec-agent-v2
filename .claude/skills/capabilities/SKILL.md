@@ -350,7 +350,8 @@ When a goal could belong to two capabilities, this is how they divide. The full 
 - One computer holds everyone's files and hosts the pages. `node scripts/hub.ts` shows it (from
   `hub.json`) and whether it answers; open its address (it asks for a passcode only if its owner set one). `node
   scripts/hub.ts push [<product>/<feature>]` sends this computer's cases, results, screenshots, logs and design
-  files there with rsync over SSH, signed in with the repo's own key (`hub-key/`): nothing is set up or typed first
+  files there (one table: `<product>/<feature>/<platform>`; one run: `--run <run dir>`; `--dry-run` lists what
+  would go, `--offline` without asking the hub; `spec-agent-v2/references/hub.md`) with rsync over SSH, signed in with the repo's own key (`hub-key/`): nothing is set up or typed first
   (a Windows computer gets rsync once, with `node scripts/install.ts hub --apply`: it has none of its own). It also happens by itself:
   the small files and small copies of the screenshots after each recorded case and, while `pages.ts` is open, every
   10 minutes for a running feature and every hour for everything; the originals and logs at each checkpoint and

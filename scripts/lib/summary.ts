@@ -50,6 +50,9 @@ export type Thread = { asked: { at: string; by: string } | null; comments: Comme
 type Pair = { open: number; filed: number };
 export type TableFacts = {
   feature: string; title: string; cases: number; ran: number; pass: number; fail: number; blocked: number; not_run: number;
+  /** Cases whose newest result is UI Difference or Observation (2026-12-30; lib/results.ts): given only when there are
+   *  some, so a table with none reads, and counts as changed, exactly as before. */
+  ui_difference?: number; observation?: number;
   last_run: string; tested_on: string; running: boolean; drafts: number; questions_open: number; answers_to_apply: number; notes_open: number;
   bugs: Pair; design_bugs: Pair; mui_bugs: Pair; mui: 'due' | 'run' | 'none'; design: 'due' | 'none' | { screens: number; differs: number; unreviewed: number };
   at: 'waiting' | 'to-confirm' | 'not-capable'; blocked_why: { n: number; why: string }[];
@@ -188,6 +191,7 @@ export function summaryFacts(product: string, platform: string, products: any[] 
   const tableFacts = ({ f, p }: { f: any; p: any }): TableFacts => {
     const l = p.latest ?? { pass: 0, fail: 0, blocked: 0 }, cases = p.cases ?? 0;
     return { feature: f.id, title: f.title, cases, ran: p.ran_cases ?? 0, pass: l.pass, fail: l.fail, blocked: l.blocked, not_run: Math.max(0, cases - (p.ran_cases ?? 0)),
+      ...(l.ui ? { ui_difference: l.ui } : {}), ...(l.obs ? { observation: l.obs } : {}),
       last_run: p.tested?.date ?? p.last?.at?.slice(0, 10) ?? '', tested_on: p.ran ?? '', running: !!p.last?.live, drafts: p.drafts.length,
       questions_open: p.waiting?.questions ?? 0, answers_to_apply: p.waiting?.answers ?? 0, notes_open: p.waiting?.notes ?? 0,
       bugs: p.bugs.fn, design_bugs: p.bugs.ui, mui_bugs: p.bugs.mui, mui: p.mui?.due ? 'due' : p.mui ? 'run' : 'none',
@@ -252,7 +256,7 @@ function significant(f: Facts) {
   const pair = (p?: Pair) => [p?.open ?? 0, p?.filed ?? 0];
   return {
     versions: f.versions.map(v => ({ version: v.version, stage: v.stage, gm: v.gm, uncovered: v.uncovered_items.length,
-      tables: v.tables.map(t => ({ feature: t.feature, cases: t.cases, ran: t.ran, pass: t.pass, fail: t.fail, blocked: t.blocked, drafts: t.drafts, questions: t.questions_open, answers: t.answers_to_apply,
+      tables: v.tables.map(t => ({ feature: t.feature, cases: t.cases, ran: t.ran, pass: t.pass, fail: t.fail, blocked: t.blocked, ...(t.ui_difference ? { ui_difference: t.ui_difference } : {}), ...(t.observation ? { observation: t.observation } : {}), drafts: t.drafts, questions: t.questions_open, answers: t.answers_to_apply,
         bugs: pair(t.bugs), design_bugs: pair(t.design_bugs), mui_bugs: pair(t.mui_bugs), mui: t.mui, design: typeof t.design === 'string' ? t.design : [t.design.differs, t.design.unreviewed], at: t.at })) })),
     at: { tables: f.at.tables.map(t => ({ feature: t.feature, state: t.state, linked: t.linked, error: !!t.error, build: t.build, tests: t.tests, pass: t.pass, fail: t.fail, skip: t.skip, bugs_open: t.bugs_open, todo: t.checklist?.todo ?? 0 })),
       suite: f.at.suite ? { build: f.at.suite.build, tests: f.at.suite.launch?.tests ?? f.at.suite.tests, pass: f.at.suite.launch?.pass ?? f.at.suite.pass, fail: f.at.suite.launch?.fail ?? f.at.suite.fail } : null,
