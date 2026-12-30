@@ -520,7 +520,8 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   its number is, and every figure opens the exact place behind it (Questions opens the Cases page's question panel,
   a result count opens Results on that run and result). **MUI stays out of the counts:** cases, run tallies and eBugs
   leave out MUI rows, runs and eBugs, which show only in the MUI column. **eBugs are open / filed** in three kinds
-  that never overlap: functional and UX (eBugs column), MUI (MUI column), [UI] (Design column); 「Refresh eBugs」 on a
+  that never overlap: functional and UX (eBugs column), MUI (MUI column), [UI] (Design column), existing tickets
+  included since 2026-12-30 (*Existing eBugs in the Dashboard's eBug figures*, below); 「Refresh eBugs」 on a
   version group reads their status from eCL (this computer only, statuses only, `lib/ebug-status.ts`; reading, never
   commenting). A table is marked converted with 「Mark as AT」 on its line (from any computer that has the page open, and on the
   hub; user, 2026-12-29) or
@@ -756,6 +757,29 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   (「… (Portrait)」, 「… (Landscape)」) are one feature. An entry that is there is never changed by it. `links` lists
   first drafts too.
   An empty figure is 「–」 when it never had a value and 0 when it had one and is now none (questions all settled: 0).
+- **Existing eBugs in the Dashboard's eBug figures (a tester's wish, 2026-12-30).** A Mac run of 89 cases had 7
+  Fail, all on 3 tickets that were already in eCL and still open; nothing new was filed, and Agentic runs showed 「–」
+  under eBugs while Results listed the three: the figures counted only what the table's own runs filed
+  (`filed_bugcodes.json`). **What is counted.** `bugCounts` (`lib/boards.ts`) gives per kind `filed` and `open` as
+  before, and `known` / `known_open`: the existing tickets the table's results are linked to and its runs did not
+  file (`knownBugs`), read from the same links a Fail follows and Results shows (`lib/closed-bugs.ts` `linkedCases`:
+  the batches' dedupe.txt, draft tables and dispositions, `case-bugs.json`). One per BugCode, however many cases or
+  batches name it; a ticket the table filed (or its design home filed for its screens) is never existing. The kinds
+  still never overlap: a ticket only MUI rows are linked to is an MUI bug, one only a Design item names (the design
+  check's 「already filed」) is a Design bug, every other one is in the eBugs column; an existing ticket's title is
+  not read. One eCL was never asked about counts as open until 「Refresh eBugs」 reads it (the button already read
+  the linked tickets; a group whose tables hold only existing tickets now shows it, and 「not read from eCL yet」
+  until then). **What is shown.** A pair is open / all tickets, new and existing; where a table has existing ones,
+  two short lines under the pair say 「n new」 and 「n existing」 (`bugNew`; below 1060px they follow the pair as
+  「n new + n existing」), and the hover
+  gives both with their open counts. A table with none reads exactly as before. The wish's run reads 7 Fail and
+  3 / 3 with 「0 new, 3 existing」. **Totals.** A group's total and the To do facts count a ticket once over their
+  tables (`sumBugs`, in `lib/boards.ts` and the page; each kind carries its `list` of `[code, existing, open]`): one
+  a table filed and another is linked to is filed. **To do.** A table's facts carry `known` and `known_open` where
+  there are some, a version `existing_bugs` (`linked`, `open`), and a version's 「Open eBugs」 adds the open ones; no
+  list is saved in a summary. A summary saved before this is not out of date for it alone (`existing_counted`,
+  `isStale`); one saved since goes out of date when an existing ticket is linked or closed
+  (`scripts/test/existing-bugs.test.ts`).
 - **UI diff and Observation; other results; unreviewed tables (user, 2026-12-30, after a colleague's feedback).** A
   desktop run recorded outside the run log held 「UI Difference」 on 12 and 「Observation」 on 8 of its 76 cases, and its
   table had not been saved: the Dashboard showed nothing for it, and Results gave those 20 no chip. The user made the

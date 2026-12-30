@@ -71,7 +71,8 @@ whatever version they belong to.
    draft as `"written_from"`) and three things:
    - `facts`: today's state. `versions`, only those under way (each with `stage`: `next` = the next GM, `later`, or
      `none` = not on the roadmap; the days to its GM; roadmap items no table covers (`uncovered_items`; those marked skipped are apart in `skipped_items` and are nobody's step); and its tables not yet converted to AT, each with cases, results,
-     open eBugs, open PM questions, drafts, answers to apply, whether MUI or the design check is due, its AT state and
+     open eBugs (`open` of `filed`: the ones its runs filed; `known_open` of `known`: existing tickets its results are
+     linked to, given where there are some; the version's `existing_bugs` counts those once over its tables), open PM questions, drafts, answers to apply, whether MUI or the design check is due, its AT state and
      why its cases are blocked) and `at` (converted tables with their latest build and failed tests, the product's
      own suite, and `candidates`: tables fully run and ready for their conversion).
    - `current`: the summary now on the page and what changed since. Revise it; keep steps that still hold, in order.

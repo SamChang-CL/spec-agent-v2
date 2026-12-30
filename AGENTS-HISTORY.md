@@ -995,3 +995,15 @@ belongs to no skill.
      hub entries of 2026-12-11, 2026-12-17 and 2026-12-18 above: every computer's files on one Dashboard, while a run
      goes, with 「no putting in passcode or sending files manually」), so it stays the default, and each computer has
      its own setting beside it: `hub.ts send <always|ask|manual>` and Settings › 「Files to the hub」.
+- **Existing eBugs count in the Dashboard's eBug figures (2026-12-30).** A tester's wish from the Dashboard's
+  Wishlist (kind: Dashboard improvement), pasted to the agent by the user with no other words: the PowerDirector Mac
+  「My Favorites & Recent」 run had 89 cases and 7 Fail, on 3 existing tickets that were all still open; Results
+  showed the links, and Agentic runs showed 「–」 under 「open / filed」 because only filings were counted. Asked for:
+  count existing tickets too, once per BugCode, and tell this run's new tickets from existing ones, so the overview
+  reads 7 Fail, 3 existing, 3 open, 0 new. Built as asked. The agent's own choices, for the user to correct: the
+  pair became open / all tickets with 「n new」 and 「n existing」 under it, not a fourth column; an existing ticket
+  whose status was never read counts as open; the To do cards' 「Open eBugs」 count them too; a summary saved before
+  the change is not marked out of date for it. The change raises the figures of every table whose failures repeated
+  existing tickets (on the day: AI Mini Drama Android 13 / 45 became 41 / 132). The run's own files were on the
+  hub, not on the computer the change was made on: it was checked against the hub's Dashboard data and a fixture
+  with the wish's figures (`scripts/PAGES.md` › *Existing eBugs in the Dashboard's eBug figures*).

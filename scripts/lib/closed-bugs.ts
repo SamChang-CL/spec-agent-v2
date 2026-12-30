@@ -150,6 +150,14 @@ function tableLinks(feature: string, platform: string) {
  *  with the ones the table filed). */
 export const linkedCodes = (feature: string, platform: string): string[] => [...new Set([...(tableLinks(feature, platform)?.links.values() ?? [])].flatMap(l => l.map(x => x.code)))];
 
+/** Every eBug a table's cases are linked to, with the rows that name it: code → case IDs (the Dashboard counts the
+ *  existing tickets among them, lib/boards.ts `knownBugs`). */
+export function linkedCases(feature: string, platform: string): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const [id, links] of tableLinks(feature, platform)?.links ?? []) for (const l of links) { const v = out.get(l.code) ?? out.set(l.code, []).get(l.code)!; if (!v.includes(id)) v.push(id); }
+  return out;
+}
+
 /** For one table: every eBug a case is linked to. */
 export function bugsOf(feature: string, platform: string): (id: string) => string[] {
   const t = tableLinks(feature, platform);

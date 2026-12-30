@@ -234,6 +234,9 @@ h2 .fold:hover, h3 .fold:hover { background: var(--hover) }
 .c-at, .c-report { font-family: var(--body); font-size: var(--fs-sm) }
 .c-report a { color: var(--ink) } .c-report .x { color: var(--fail) }
 .dim, .c .no, .c a.dim { color: var(--muted) } .x, .c a.x { color: var(--fail) }
+/* under an eBug pair that holds existing tickets: how many are new and how many existing (wish, 2026-12-30) */
+.c .bk { display: block; margin-top: 2px; font: var(--fs-xs)/1.3 var(--body); color: var(--muted) } .c .bk span { display: block } .c .bk .bp { display: none }
+@media (max-width: 1060px) { .c .bk { display: inline-block; margin: 0 0 0 6px; white-space: nowrap } .c .bk span, .c .bk .bp { display: inline } .c:has(.bk) { white-space: normal } }
 .at-in { color: var(--ink) }
 .badge { display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: var(--r-pill); background: var(--sel); color: var(--muted); font: 500 var(--fs-xs)/1 var(--body); white-space: nowrap }
 .badge.blue { background: var(--blue-bg); color: var(--blue) } .badge.go { background: var(--accent-bg); color: var(--accent-ink) } .badge.amber { background: var(--amber-bg); color: var(--amber) } .badge.fail { background: var(--fail-bg); color: var(--fail) }
@@ -703,8 +706,24 @@ const BANDS = () => VIEW.tab === 'at'
 const CUTS = () => { let n = 0; return new Set(BANDS().slice(0, -1).map(([span]) => (n += span))); };
 const line = cells => { const cuts = CUTS(); return `<div class="line${VIEW.tab === 'at' ? ' atl' : ''}">${COLS().map(([id, label], i) => `<div class="c c-${id}${cuts.has(i) ? ' cut' : ''}${cells[i] === dash || !cells[i] ? ' blank' : ''}" data-l="${cbEsc(label.replace(/<br>/g, ' ').replace(/<[^>]+>/g, ''))}">${cells[i] ?? ''}</div>`).join('')}</div>`; };
 const headLine = () => `<div class="hdl"><div class="line band${VIEW.tab === 'at' ? ' atl' : ''}" aria-hidden="true">${BANDS().map(([span, label], i) => `<div class="${i ? 'cut' : ''}" style="grid-column: span ${span}">${label}</div>`).join('')}</div>${line(COLS().map(c => VIEW.tab === 'at' ? c[1] : c[1].replace(/<br>(open|未結) \/ (filed|已開)$/, '')))}</div>`;
-// eBugs of one kind: those still open (eCL's status at the last Refresh, else the status when filed) of those filed
-const bugPair = (b, href, what) => b?.filed ? `<a href="${href}" title="${cbEsc(tx(`${b.open} still open of ${b.filed} ${what} filed`, `${what}：已開 ${b.filed} 張，${b.open} 張未結`))}"><b${b.open ? ' class="x"' : ''}>${b.open}</b><span class="dim"> / ${b.filed}</span></a>` : '';
+// eBugs of one kind: those still open (eCL's status at the last Refresh, else the status when filed) of those filed.
+// Existing tickets count too (wish, 2026-12-30): the tickets already in eCL that the table's results are linked to
+// and its runs did not file, each once by BugCode. The pair is then open / all of them, and a line under it says
+// how many are new (filed from this table's runs) and how many existing; a table with none reads as before.
+// (two short lines under the pair: the columns are too narrow for both on one, in either language; below 1060px, where
+// each figure carries its label, they follow the pair as the sum they are: 「13 new + 1 existing」)
+const bugNew = (filed, known) => `<small class="bk"><span>${tx(`${num(filed)} new`, `新開 ${num(filed)}`)}</span><span class="bp"> + </span><span>${tx(`${num(known)} existing`, `既有 ${num(known)}`)}</span></small>`;
+const bugPair = (b, href, what) => { const known = b?.known ?? 0, all = (b?.filed ?? 0) + known; if (!all) return '';
+  const open = (b.open ?? 0) + (b.known_open ?? 0);
+  const tip = known ? tx(`${open} still open of ${all} ${what}: ${b.filed} filed from this table's runs (${b.open} open), ${known} existing ${known === 1 ? 'ticket' : 'tickets'} its results are linked to (${b.known_open} open). Each ticket is counted once`, `${what}：共 ${all} 張，${open} 張未結；本表執行新開 ${b.filed} 張（${b.open} 張未結），關聯既有 ${known} 張（${b.known_open} 張未結）。同一張只計一次`)
+    : tx(`${b.open} still open of ${b.filed} ${what} filed`, `${what}：已開 ${b.filed} 張，${b.open} 張未結`);
+  return `<a href="${href}" title="${cbEsc(tip)}"><b${open ? ' class="x"' : ''}>${open}</b><span class="dim"> / ${all}</span>${known ? bugNew(b.filed, known) : ''}</a>`; };
+// several tables' eBugs of one kind as one figure, each ticket once by BugCode (lib/boards.ts sumBugs): a ticket one
+// table filed and another is linked to counts as filed
+const sumBugs = figures => { const seen = new Map();
+  for (const f of figures) for (const [code, existing, open] of f?.list ?? []) { const was = seen.get(code); seen.set(code, was ? { existing: was.existing && !!existing, open: was.open || !!open } : { existing: !!existing, open: !!open }); }
+  const all = [...seen.values()], filed = all.filter(b => !b.existing), known = all.filter(b => b.existing);
+  return { filed: filed.length, open: filed.filter(b => b.open).length, known: known.length, known_open: known.filter(b => b.open).length }; };
 // A table listed under its roadmap version but run on another build says so under the run's date; a run on the newest
 // version tested on this platform is highlighted (user, 2026-11-26).
 let NEWEST = '';
@@ -892,7 +911,8 @@ function tableLine(f, p, s) {
 function totalLine(list) {
   const t = list.map(x => x.p), sum = k => t.reduce((a, p) => a + (k(p) ?? 0), 0);
   const pass = sum(p => shown(p)?.pass), fail = sum(p => shown(p)?.fail), ui = sum(p => shown(p)?.ui), obs = sum(p => shown(p)?.obs), blocked = sum(p => shown(p)?.blocked);
-  const pair = k => { const filed = sum(p => k(p)?.filed), open = sum(p => k(p)?.open); return filed ? `<span${open ? ' class="x"' : ''}>${num(open)}</span><span class="dim"> / ${num(filed)}</span>` : ''; };
+  // a ticket two of the group's tables hold is counted once (by BugCode)
+  const pair = k => { const b = sumBugs(t.map(k)), all = b.filed + b.known, open = b.open + b.known_open; return all ? `<span${open ? ' class="x"' : ''}>${num(open)}</span><span class="dim"> / ${num(all)}</span>${b.known ? bugNew(b.filed, b.known) : ''}` : ''; };
   const qs = sum(p => (p.waiting?.questions ?? 0) + (p.waiting?.answers ?? 0) + (p.waiting?.notes ?? 0));
   const ranAny = t.some(p => shown(p)), asked = t.some(p => p.waiting?.asked);
   const cases = t.reduce((n, p) => n + (p.version ? p.cases ?? 0 : 0), 0);
@@ -901,7 +921,7 @@ function totalLine(list) {
 }
 // when the group's eBug statuses were last read from eCL, and the button that reads them again
 function refreshHtml(list) {
-  const withBugs = list.filter(x => { const b = x.p.bugs; return b && b.fn.filed + b.ui.filed + b.mui.filed; });
+  const withBugs = list.filter(x => { const b = x.p.bugs; return b && ['fn', 'ui', 'mui'].some(k => b[k].filed + (b[k].known ?? 0)); });
   if (!withBugs.length) return '';
   const at = Math.min(...withBugs.map(x => x.p.bugs.checked));
   const when = at ? tx(`eBug status read ${cbWhen(new Date(at).toISOString())}`, `eBug 狀態讀取於 ${cbWhen(new Date(at).toISOString())}`) : tx('eBug status as filed, not read from eCL yet', 'eBug 狀態為開單當時，尚未從 eCL 讀取');
@@ -1222,7 +1242,7 @@ function renderNext(PRODS) {
   const fkey = id => `next/${pair}/${id}`, shut = id => !!FOLD[fkey(id)], cardId = id => `c-${pid}-${id}`;
   const foldBtn = (id, label) => `<button type="button" class="fold" data-fold="${cbEsc(fkey(id))}" aria-expanded="${!shut(id)}" aria-controls="${cbEsc(cardId(id))}">${CHEV}${label}</button>`;
   const vCard = v => { const w = written.get(v.version), t = v.tables, sumOf = k => t.reduce((n, x) => n + x[k], 0), some = k => t.reduce((n, x) => n + (x[k] ?? 0), 0), cases = sumOf('cases'), ran = sumOf('ran');
-    const open = t.reduce((n, x) => n + x.bugs.open + x.design_bugs.open + x.mui_bugs.open, 0), name = v.version === 'none' ? tx('Not tested yet', '尚未測試') : v.version;
+    const open = t.reduce((n, x) => n + x.bugs.open + x.design_bugs.open + x.mui_bugs.open, 0) + (v.existing_bugs?.open ?? 0), name = v.version === 'none' ? tx('Not tested yet', '尚未測試') : v.version;
     // the countdown is counted here, from the reader's own date: a page left open overnight, or a summary written
     // days ago, never shows yesterday's number (2026-12-07)
     const left = v.gm ? daysUntil(v.gm) : null;
@@ -1299,7 +1319,7 @@ function renderNext(PRODS) {
     if (TODO.who && !rows.length && !atSteps.length) return '';
     const href = `?prod=${TODO_SEC}&of=${prod}&plat=${plat}${TODO.who ? `&who=${encodeURIComponent(TODO.who)}` : ''}`;
     const vRow = ({ v, w, steps }) => { const t = v.tables, sumOf = k => t.reduce((n, x) => n + x[k], 0), some = k => t.reduce((n, x) => n + (x[k] ?? 0), 0), cases = sumOf('cases'), ran = sumOf('ran');
-      const open = t.reduce((n, x) => n + x.bugs.open + x.design_bugs.open + x.mui_bugs.open, 0), name = v.version === 'none' ? tx('Not tested yet', '尚未測試') : v.version, left = v.gm ? daysUntil(v.gm) : null;
+      const open = t.reduce((n, x) => n + x.bugs.open + x.design_bugs.open + x.mui_bugs.open, 0) + (v.existing_bugs?.open ?? 0), name = v.version === 'none' ? tx('Not tested yet', '尚未測試') : v.version, left = v.gm ? daysUntil(v.gm) : null;
       // who has the steps that block the GM: a name and how many, the one with the most first
       const blocks = steps.filter(st => st.gm), by = new Map(); for (const st of blocks) for (const n of stepPeople(st)) by.set(n, (by.get(n) ?? 0) + 1);
       const has = [...by].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([n, k]) => `<span class="badge own" title="${cbEsc(tx(`${n}: ${k} of the steps that block the GM`, `${n}：會擋 GM 的待辦中有 ${k} 項`))}"><b>${cbEsc(n)}</b><span>${k}</span></span>`).join(' ');

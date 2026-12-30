@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node
 import { join } from 'node:path';
 import { readRecords } from './csv.ts';
 import { LIBRARY, PLATFORMS, platformName, tableDir, writeJson } from './library.ts';
-import { listBoards } from './boards.ts';
+import { listBoards, sumBugs } from './boards.ts';
 import { atReading } from './at-results.ts';
 import { taipeiToday } from './regression.ts';
 import { STATE_HOME } from './legacy-names.ts';
@@ -47,7 +47,11 @@ export type Comment = { id: string; at: string; by: string; text: string; on: st
 export type Mark = { mark: 'done' | 'na'; by: string; at: string };
 export type Thread = { asked: { at: string; by: string } | null; comments: Comment[]; marks_on?: string; marks?: Record<string, Mark> };
 
-type Pair = { open: number; filed: number };
+/** eBugs of one kind: `filed` from the table's runs and `open` of those; `known` existing tickets its results are
+ *  linked to and `known_open` of those (2026-12-30; lib/boards.ts bugCounts), given only when there are some, so a
+ *  table with none reads, and counts as changed, exactly as before. */
+type Pair = { open: number; filed: number; known?: number; known_open?: number };
+const figures = (b: any): Pair => ({ open: b?.open ?? 0, filed: b?.filed ?? 0, ...(b?.known ? { known: b.known, known_open: b.known_open ?? 0 } : {}) });
 export type TableFacts = {
   feature: string; title: string; cases: number; ran: number; pass: number; fail: number; blocked: number; not_run: number;
   /** Cases whose newest result is UI Difference or Observation (2026-12-30; lib/results.ts): given only when there are
@@ -63,7 +67,11 @@ export type TableFacts = {
 };
 export type VersionFacts = { version: string; gm: string; stage: 'next' | 'later' | 'past' | 'none'; ongoing: boolean; days_to_gm?: number; uncovered_items: string[];
   /** roadmap items with no table that the team skips: tested by hand, filed by hand (lib/skipped.ts). Not work for the agent, never in `uncovered_items`. */
-  skipped_items?: string[]; tables: TableFacts[] };
+  skipped_items?: string[];
+  /** The existing tickets this version's tables are linked to and none of them filed, each once by BugCode over the
+   *  tables and the three kinds (2026-12-30): how many, and how many are still open. Given only when there are some. */
+  existing_bugs?: { linked: number; open: number };
+  tables: TableFacts[] };
 export type AtTableFacts = {
   feature: string; title: string; version: string; state: 'in-at' | 'to-confirm'; linked: boolean; error: string; owners?: string[];
   build: number; build_on: string; tests: number; pass: number; fail: number; skip: number; bugs_open: number;
@@ -72,6 +80,8 @@ export type AtTableFacts = {
 };
 export type Facts = {
   product: string; product_name: string; platform: string; today?: string;
+  /** These facts count existing tickets (2026-12-30). A summary saved before they did is not out of date for that alone. */
+  existing_counted?: true;
   /** who takes a QA step no table's owner covers (user, 2026-12-22): product.json › qa_owner › <platform>. Not in the fingerprint. */
   qa_owner?: string;
   versions: VersionFacts[];
@@ -194,7 +204,7 @@ export function summaryFacts(product: string, platform: string, products: any[] 
       ...(l.ui ? { ui_difference: l.ui } : {}), ...(l.obs ? { observation: l.obs } : {}),
       last_run: p.tested?.date ?? p.last?.at?.slice(0, 10) ?? '', tested_on: p.ran ?? '', running: !!p.last?.live, drafts: p.drafts.length,
       questions_open: p.waiting?.questions ?? 0, answers_to_apply: p.waiting?.answers ?? 0, notes_open: p.waiting?.notes ?? 0,
-      bugs: p.bugs.fn, design_bugs: p.bugs.ui, mui_bugs: p.bugs.mui, mui: p.mui?.due ? 'due' : p.mui ? 'run' : 'none',
+      bugs: figures(p.bugs.fn), design_bugs: figures(p.bugs.ui), mui_bugs: figures(p.bugs.mui), mui: p.mui?.due ? 'due' : p.mui ? 'run' : 'none',
       design: p.design?.due ? 'due' : p.design ? { screens: p.design.screens, differs: p.design.differs, unreviewed: p.design.unreviewed } : 'none',
       at: awaiting(p) ? 'to-confirm' : p.at?.state === 'na' ? 'not-capable' : 'waiting', blocked_why: l.blocked ? blockedWhy(f.id, platform) : [], owners: ownersOf(f.id, platform) };
   };
@@ -213,7 +223,9 @@ export function summaryFacts(product: string, platform: string, products: any[] 
     const gm = relOf(version)?.gm ?? '', noTable: string[] = stage === 'next' || stage === 'later' ? (relOf(version)?.items ?? []).filter((it: any) => !covered.has(String(it.title).trim().toLowerCase())).map((it: any) => String(it.title)) : [];
     // skipped items (user, 2026-12-08): no table by decision, tested and filed by hand; kept out of the items to cover
     const uncovered = noTable.filter(t => !skipOf(skips, t)), skipped = noTable.filter(t => skipOf(skips, t));
-    return { version, gm, stage, ongoing: true, ...(gm && gm >= today ? { days_to_gm: Math.round((Date.parse(gm) - Date.parse(today)) / 86_400_000) } : {}), uncovered_items: uncovered, ...(skipped.length ? { skipped_items: skipped } : {}), tables: list };
+    // a ticket two of the version's tables are linked to is one ticket; one that any of them filed is not existing
+    const all = sumBugs(agentic.filter(x => vOf(x) === version).flatMap(x => [x.p.bugs?.fn, x.p.bugs?.ui, x.p.bugs?.mui]));
+    return { version, gm, stage, ongoing: true, ...(gm && gm >= today ? { days_to_gm: Math.round((Date.parse(gm) - Date.parse(today)) / 86_400_000) } : {}), uncovered_items: uncovered, ...(skipped.length ? { skipped_items: skipped } : {}), ...(all.known ? { existing_bugs: { linked: all.known, open: all.known_open } } : {}), tables: list };
   }).sort((a, b) => RANK[a.stage] - RANK[b.stage] || (a.stage === 'past' || a.stage === 'none' ? verKey(b.version).localeCompare(verKey(a.version)) : (a.gm || '9999').localeCompare(b.gm || '9999') || verKey(a.version).localeCompare(verKey(b.version))));
   // a feature with only a draft (never saved) waits for its review: listed with its version as a table of 0 cases
   for (const x of drafted) versions.find(g => g.version === vOf(x))?.tables.push({ ...tableFacts(x), cases: 0, not_run: 0 });
@@ -243,7 +255,7 @@ export function summaryFacts(product: string, platform: string, products: any[] 
   const candidates = agentic.filter(({ p }) => !p.at && !p.conversion && (p.cases ?? 0) > 0 && p.ran_cases >= p.cases && !p.last?.live)
     .map(({ f, p }) => ({ feature: f.id, title: f.title, version: p.app || '', owners: ownersOf(f.id, platform), cases: p.cases, fail: p.latest?.fail ?? 0, blocked: p.latest?.blocked ?? 0 })).sort((a, b) => a.title.localeCompare(b.title));
   const resultsOwner = atResultsOwner(product, platform), qa = qaOwner(product, platform);
-  return { product, product_name: pr.name, platform, today, ...(qa ? { qa_owner: qa } : {}), versions, at: { ...(resultsOwner ? { results_owner: resultsOwner } : {}), tables: atTables, suite, candidates } };
+  return { product, product_name: pr.name, platform, today, existing_counted: true, ...(qa ? { qa_owner: qa } : {}), versions, at: { ...(resultsOwner ? { results_owner: resultsOwner } : {}), tables: atTables, suite, candidates } };
 }
 
 /** The facts without what moves by the calendar alone (today, the days left), hashed: a summary is out of date when
@@ -252,8 +264,9 @@ export function summaryFacts(product: string, platform: string, products: any[] 
  *  when this differs: a run recorded, an eBug filed or closed, a question asked or answered, a table or draft added, a
  *  new AT build, a GM moved. What drifts by itself is left out (a run going, the day, which tests failed, titles), so
  *  「Figures changed since」 is not on the page most of the time; the figures shown are always today's either way. */
-function significant(f: Facts) {
-  const pair = (p?: Pair) => [p?.open ?? 0, p?.filed ?? 0];
+function significant(f: Facts, existing = true) {
+  // existing tickets (2026-12-30) only where there are some, and only against facts that counted them (isStale)
+  const pair = (p?: Pair) => [p?.open ?? 0, p?.filed ?? 0, ...(existing && p?.known ? [p.known_open ?? 0, p.known] : [])];
   return {
     versions: f.versions.map(v => ({ version: v.version, stage: v.stage, gm: v.gm, uncovered: v.uncovered_items.length,
       tables: v.tables.map(t => ({ feature: t.feature, cases: t.cases, ran: t.ran, pass: t.pass, fail: t.fail, blocked: t.blocked, ...(t.ui_difference ? { ui_difference: t.ui_difference } : {}), ...(t.observation ? { observation: t.observation } : {}), drafts: t.drafts, questions: t.questions_open, answers: t.answers_to_apply,
@@ -263,12 +276,12 @@ function significant(f: Facts) {
       candidates: f.at.candidates.map(c => c.feature) },
   };
 }
-export function fingerprint(f: Facts): string {
-  return createHash('sha256').update(JSON.stringify(significant(f))).digest('hex').slice(0, 16);
+export function fingerprint(f: Facts, existing = true): string {
+  return createHash('sha256').update(JSON.stringify(significant(f, existing))).digest('hex').slice(0, 16);
 }
 /** Out of date: the facts it was written from differ from today's in what matters. Both sides are fingerprinted
  *  now, so a change to what counts never makes every saved summary look out of date. */
-export const isStale = (s: Summary, facts: Facts) => fingerprint(s.facts) !== fingerprint(facts);
+export const isStale = (s: Summary, facts: Facts) => { const existing = !!s.facts.existing_counted; return fingerprint(s.facts, existing) !== fingerprint(facts, existing); };
 
 /** What changed between the facts a summary was written from and today's, one short line each (both languages). */
 export function changesSince(was: Facts, now: Facts): T[] {
@@ -289,6 +302,9 @@ export function changesSince(was: Facts, now: Facts): T[] {
     if (o.v.version !== v.version) bits.push([`moved ${o.v.version} → ${v.version}`, `由 ${o.v.version} 移至 ${v.version}`]);
     n('cases', 'cases', '案例'); n('ran', 'run', '已執行'); n('pass', 'pass', '通過'); n('fail', 'fail', '失敗'); n('blocked', 'blocked', '受阻'); n('drafts', 'drafts', '草稿'); n('questions_open', 'PM questions', 'PM 待答問題'); n('answers_to_apply', 'answers to apply', '待套用回答');
     for (const [k, en, zh] of [['bugs', 'open eBugs', '未結 eBug'], ['design_bugs', 'open Design bugs', '未結設計 bug'], ['mui_bugs', 'open MUI bugs', '未結 MUI bug']] as const) if (o.t[k].open !== t[k].open || o.t[k].filed !== t[k].filed) bits.push([`${en} ${o.t[k].open}/${o.t[k].filed} → ${t[k].open}/${t[k].filed}`, `${zh} ${o.t[k].open}/${o.t[k].filed} → ${t[k].open}/${t[k].filed}`]);
+    // existing tickets, against facts that counted them (a summary saved before 2026-12-30 did not)
+    if (was.existing_counted) for (const [k, en, zh] of [['bugs', 'existing eBugs', '既有 eBug'], ['design_bugs', 'existing Design bugs', '既有設計 bug'], ['mui_bugs', 'existing MUI bugs', '既有 MUI bug']] as const) { const a = [o.t[k].known_open ?? 0, o.t[k].known ?? 0], b = [t[k].known_open ?? 0, t[k].known ?? 0];
+      if (a[0] !== b[0] || a[1] !== b[1]) bits.push([`open ${en} ${a[0]}/${a[1]} → ${b[0]}/${b[1]}`, `未結${zh} ${a[0]}/${a[1]} → ${b[0]}/${b[1]}`]); }
     if (o.t.running !== t.running) bits.push(t.running ? ['a run is going', '執行中'] : ['its run stopped', '執行已停止']);
     if (o.t.at !== t.at) bits.push([`AT: ${o.t.at} → ${t.at}`, `AT：${o.t.at} → ${t.at}`]);
     if (bits.length) say(`${t.title}: ${bits.map(x => x[0]).join(', ')}`, `${t.title}：${bits.map(x => x[1]).join('、')}`);

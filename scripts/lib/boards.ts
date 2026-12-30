@@ -8,7 +8,7 @@ import { readSkipped } from './skipped.ts';
 import { LIBRARY, PLATFORMS, atDir, draftsDir, listFeatures, readManifest, tableDir } from './library.ts';
 import { parseQuestions, readAnswers, readSettled } from './questions.ts';
 import { bugStatus, isOpenStatus } from './ebug-status.ts';
-import { settledBy } from './closed-bugs.ts';
+import { linkedCases, settledBy } from './closed-bugs.ts';
 import { readRegression } from './regression.ts';
 import { atBugFigures, atLink, atReading, readSuites, suiteOf } from './at-results.ts';
 import { tableTr, trInfo } from './tr-info.ts';
@@ -238,17 +238,68 @@ function homeDesignBugs(feature: string, platform: string): Filed[] {
   // every eBug the design check filed is a Design bug here, as the Design tab lists it (user, 2026-12-08), whatever its type
   return filedBugs(src.feature, platform).filter(b => codes.has(b.code) && !own.has(b.code)).map(b => b.kind === 'mui' ? b : { ...b, kind: 'ui' as const });
 }
-/** Per kind: how many were filed and how many are still open; `checked` = the oldest eCL reading among them (0 = some
- *  were never refreshed and count by their status at filing). */
+/** The existing tickets a table's results are linked to and its own runs did not file (wish, 2026-12-30: a run whose
+ *  7 failures repeated 3 tickets already in eCL showed 「–」 under eBugs, because only filings were counted). One entry
+ *  per BugCode, whatever the number of cases or batches that name it, and never a ticket the table (or its design
+ *  home, for this feature's screens) filed. The kinds do not overlap, as for filed ones: a ticket only MUI rows are
+ *  linked to is `mui`; one only a Design item names (the design check's 「already filed」, lib/design-ebugs.ts) is
+ *  `ui`; every other one is `fn`. What an existing ticket's title says is not read: only its status is kept. */
+export function knownBugs(feature: string, platform: string): { code: string; kind: 'fn' | 'ui' | 'mui' }[] {
+  const up = (c: string) => c.toUpperCase(), own = new Set([...filedBugs(feature, platform), ...homeDesignBugs(feature, platform)].map(b => up(b.code)));
+  const csv = join(tableDir(feature, platform), 'cases.csv');
+  const section = byFile(csv, () => new Map<string, string>(readRecords(readFileSync(csv, 'utf8')).filter(r => r.ID).map(r => [r.ID, r.Section ?? ''])), 'sections:') ?? new Map<string, string>();
+  const out = new Map<string, 'fn' | 'ui' | 'mui'>();
+  for (const [code, ids] of linkedCases(feature, platform)) {
+    if (own.has(up(code))) continue;
+    const rows = ids.filter(id => section.has(id));
+    out.set(up(code), rows.length && rows.every(id => section.get(id) === 'MUI') ? 'mui' : 'fn');
+  }
+  const src = designSource(feature, platform);
+  if (existsSync(join(src.table, 'design', 'plan.json')) && existsSync(join(src.table, 'ebugs'))) {
+    const screens = src.home ? byFile(join(src.table, 'design', 'plan.json'), () => new Map<string, string>((json(join(src.table, 'design', 'plan.json'))?.screens ?? []).map((x: any) => [String(x.id), String(x.name ?? '')])), 'names:') ?? new Map<string, string>() : null;
+    for (const [k, list] of designEbugs(src.table)) if (!screens || src.keep(screens.get(k.split(' ')[0]) ?? '')) for (const b of list) if (b.kind === 'known' && !own.has(up(b.code)) && !out.has(up(b.code))) out.set(up(b.code), 'ui');
+  }
+  return [...out].map(([code, kind]) => ({ code, kind }));
+}
+/** Per kind: how many eBugs the table's runs filed (`filed`) and how many of those are still open (`open`); how many
+ *  existing tickets its results are linked to (`known`, above) and how many of those are still open (`known_open`:
+ *  one eCL was never asked about counts as open until 「Refresh eBugs」 reads it). `list` names them all, a line each
+ *  `[code, 1 when existing, 1 when open]`, so a total over several tables counts a ticket once (the Dashboard's total
+ *  line, the To do facts). `checked` = the oldest eCL reading among them (0 = some were never refreshed: a filed one
+ *  then counts by its status at filing). */
+export type BugList = [code: string, existing: 0 | 1, open: 0 | 1][];
+export type BugFigures = { filed: number; open: number; known: number; known_open: number; list: BugList };
 export function bugCounts(feature: string, platform: string) {
-  const out = { fn: { filed: 0, open: 0 }, ui: { filed: 0, open: 0 }, mui: { filed: 0, open: 0 }, checked: Infinity as number };
+  const none = (): BugFigures => ({ filed: 0, open: 0, known: 0, known_open: 0, list: [] });
+  const out = { fn: none(), ui: none(), mui: none(), checked: Infinity as number };
   for (const b of [...filedBugs(feature, platform), ...homeDesignBugs(feature, platform)]) {
-    const now = bugStatus(b.code);
-    out[b.kind].filed++; if (isOpenStatus(now?.status ?? b.filedStatus)) out[b.kind].open++;
+    const now = bugStatus(b.code), open = isOpenStatus(now?.status ?? b.filedStatus);
+    out[b.kind].filed++; if (open) out[b.kind].open++;
+    out[b.kind].list.push([b.code.toUpperCase(), 0, open ? 1 : 0]);
+    out.checked = Math.min(out.checked, now?.at ?? 0);
+  }
+  for (const b of knownBugs(feature, platform)) {
+    const now = bugStatus(b.code), open = isOpenStatus(now?.status ?? '');
+    out[b.kind].known++; if (open) out[b.kind].known_open++;
+    out[b.kind].list.push([b.code, 1, open ? 1 : 0]);
     out.checked = Math.min(out.checked, now?.at ?? 0);
   }
   if (out.checked === Infinity) out.checked = 0;
   return out;
+}
+/** Several tables' eBugs of one kind as one figure, each ticket once (by BugCode): a ticket one table filed and another
+ *  is linked to counts as filed; one two tables are linked to counts as one existing ticket. */
+export function sumBugs(figures: (Partial<BugFigures> | null | undefined)[]): Omit<BugFigures, 'list'> {
+  const seen = new Map<string, { existing: boolean; open: boolean }>();
+  let loose = { filed: 0, open: 0, known: 0, known_open: 0 };
+  for (const f of figures) {
+    if (!f) continue;
+    // figures saved before the lists were kept (a summary's facts) add up as they are
+    if (!f.list) { loose = { filed: loose.filed + (f.filed ?? 0), open: loose.open + (f.open ?? 0), known: loose.known + (f.known ?? 0), known_open: loose.known_open + (f.known_open ?? 0) }; continue; }
+    for (const [code, existing, open] of f.list) { const was = seen.get(code); seen.set(code, { existing: was ? was.existing && !!existing : !!existing, open: was ? was.open || !!open : !!open }); }
+  }
+  const all = [...seen.values()], filed = all.filter(b => !b.existing), known = all.filter(b => b.existing);
+  return { filed: loose.filed + filed.length, open: loose.open + filed.filter(b => b.open).length, known: loose.known + known.length, known_open: loose.known_open + known.filter(b => b.open).length };
 }
 
 /** Open questions a filed eBug already carries to its owner: Q-id → the eBug codes whose text, draft entry or dedupe
