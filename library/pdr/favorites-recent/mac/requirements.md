@@ -1,7 +1,7 @@
 # My Favorites & Recent — requirements (mac)
 Spec: PDR22_Provide Favorites Recent for Font_0922.pdf · 30 pages · PDR22 Windows PM reference · H203 · FAV-SAV2-1228 · TR261228-0073
 
-Target: PDR Mac 25.1.0.1228_365 on macbook1. English UI only. Windows labels, placement and icons are comparison points. Record Mac presentation differences separately. Revised draft only. Historical results refer to the previous 76 IDs.
+Target: PDR Mac 25.1.0.1228_365 on macbook1. English UI only. Windows labels, placement and icons are comparison points. Record Mac presentation differences separately. Revised draft only. V1 has 73 evaluated rows. TC-089 through TC-104 are not run. Original 76-row evidence remains separate.
 
 Use a new disposable project after capturing the original lists. Preserve original favorites. Share one confirmed restart across prepared lists when possible. Each restart requires verified exit and at least 8 seconds before launch. Each audio fixture is one distinct, initially unmarked, usable item per source. Reuse local items first. Total new in-app downloads are capped at 3 CyberLink tracks, 2 Meta tracks, 3 sound effects and 2 fonts. No purchase, generation, credits, resets or other downloads. Missing fixtures or unavailable editors are documented with reasons. No MUI. Other interface languages remain untested.
 
@@ -118,6 +118,26 @@ REQ-008 uses PM-RD-QA.json and matching archive. Only selected fields are decisi
 - R-076 [PM:p19, PM:p20, Req: REQ-008, Req: REQ-009] Given B is the newest test favorite and A is the next newest — 1. Switch to a different media category · 2. Return to the same board category — B and A still lead in that order ahead of unmarked boards. Compare against the order before leaving.
 - R-086 [PM:p20, Req: REQ-008, Req: REQ-009] Given Test marks B and A lead the same palette with the original order recorded — 1. Clear B without leaving · 2. Inspect the grid · 3. Clear A · 4. Compare with the baseline immediately — A immediately leads after B is cleared. · Removing both restores the original order and count immediately.
 
+## REQ-014 · Mac 365 additions from Favorites-Recent-AI-Verification.zip
+
+Use the current PM rulings. Historical runs are references only. No new download allowance. Never remove original favorites. Clear only test marks and preserve user work.
+- R-089 [PM:p6, Req: REQ-014] Given Recent reads E, D, C, B, A with local F absent — 1. Select C again and reopen · 2. Apply F and reopen — Recent reads C, E, D, B, A then F, C, E, D, B. · C appears once and A is evicted.
+- R-090 [PM:p6, Req: REQ-014] Given Regular and Bold of one family have distinct PostScript names and are selectable separately — 1. Apply Regular, Bold and Regular in turn · 2. Reopen after each selection — Regular leads first. · Bold then leads Regular. · Finally Regular leads Bold with one entry per style.
+- R-091 [PM:p6, Req: REQ-014] Given Disposable project copy, same user and installed styles, no unsaved user work — 1. Apply A · 2. Apply B and capture Recent · 3. Read Recent in a blank project · 4. Quit normally and confirm exit · 5. Wait at least 8 seconds · 6. Relaunch and reopen the copy · 7. Read Recent without applying another font — Both reads match the full captured order, starting with B then A.
+- R-092 [PM:p6, Req: REQ-014] Given A natural download failure for authorized free font C left C unavailable and absent from Recent — 1. Capture the failed state and Recent · 2. After natural recovery retry the same C once within authorization · 3. Confirm application and reopen — C is absent after failure. · After successful download C applies and appears exactly once at the front of Recent.
+- R-093 [PM:p14, Req: REQ-014] Given One authorized, undownloaded free CyberLink BGM item with remaining allowance — 1. Record name and hover before download · 2. Download that exact item if authorized · 3. Hover again and mark it · 4. Find it in My Favorites — No favorite heart before download. · Once downloaded the heart is usable and the same marked item appears once in My Favorites.
+- R-094 [PM:p15, Req: REQ-014] Given One authorized, undownloaded free Meta BGM item with remaining allowance — 1. Record name and hover before download · 2. Download that exact item if authorized · 3. Hover again and mark it · 4. Find it in My Favorites — No favorite heart before download. · Once downloaded the heart is usable and the same marked item appears once in My Favorites.
+- R-095 [PM:p16, Req: REQ-014] Given One authorized, undownloaded free Sound Effects item with remaining allowance — 1. Record name and hover before download · 2. Download that exact item if authorized · 3. Hover again and mark it · 4. Find it in My Favorites — No favorite heart before download. · Once downloaded the heart is usable and the same marked item appears once in My Favorites.
+- R-096 [PM:p17, Req: REQ-014] Given One downloaded unmarked CyberLink BGM item visible in Downloads icon view — 1. Mark at source and inspect Downloads · 2. Clear there and inspect My Favorites · 3. Mark again in Downloads and inspect My Favorites · 4. Clear at source and check Downloads — Downloads shows a filled heart first. · My Favorites loses the item then restores it once. · The Downloads heart ends empty.
+- R-097 [PM:p17, Req: REQ-014] Given One downloaded unmarked Meta BGM item visible in Downloads icon view — 1. Mark at source and inspect Downloads · 2. Clear there and inspect My Favorites · 3. Mark again in Downloads and inspect My Favorites · 4. Clear at source and check Downloads — Downloads shows a filled heart first. · My Favorites loses the item then restores it once. · The Downloads heart ends empty.
+- R-098 [PM:p17, Req: REQ-014] Given One downloaded unmarked Sound Effects item visible in Downloads icon view — 1. Mark at source and inspect Downloads · 2. Clear there and inspect My Favorites · 3. Mark again in Downloads and inspect My Favorites · 4. Clear at source and check Downloads — Downloads shows a filled heart first. · My Favorites loses the item then restores it once. · The Downloads heart ends empty.
+- R-099 [PM:p6, Req: REQ-014] Given Two English UI title objects A and B with different fonts and Recent captured — 1. Select title A, open the list and dismiss without applying · 2. Repeat on B · 3. Repeat on A — Each list opens with the current title font selected. · Recent stays unchanged across all three reads.
+- R-100 [PM:p7, Req: REQ-014] Given Only test font A is marked and visible in Favorites — 1. Clear A and inspect without closing · 2. Mark A again from All in the same panel · 3. Reopen and check Favorites — The last row disappears immediately. · A returns once with a filled heart and remains after reopen. · Record heading timing separately.
+- R-101 [PM:p20, Req: REQ-014] Given Unmarked solid colors A and B identified by RGB with baseline order and count captured — 1. Mark A · 2. Mark B · 3. Clear B · 4. Mark B again · 5. Leave and return to Solid Color · 6. Inspect after every action by color — A leads, then B leads A, then A leads, then B leads A immediately and after return. · Count and relative order of untouched colors stay unchanged.
+- R-102 [PM:p10, Req: REQ-014] Given Traditional Chinese selected with local and server-only fonts identified and both history lists recorded — 1. Turn Local on and inspect the list · 2. Turn it off and compare both history lists — Only installed fonts remain while enabled. · Server fonts return when disabled. · Traditional Chinese stays first and Recent and Favorites are unchanged.
+- R-103 [PM:p8, Req: REQ-014] Given English UI with a non-English priority, Local off and installed and server-only fonts identified — 1. Clear the language choice and reopen All · 2. Check both sample fonts and record leading names and the group boundary — All includes both installed and server-only fonts after clearing the selection.
+- R-104 [PM:p7, Req: REQ-014] Given Two installed unmarked fonts A and B, baseline captured and no unsaved user work — 1. Mark A and B in sequence · 2. Reopen Favorites and record names and order · 3. Quit normally and confirm exit · 4. Wait at least 8 seconds · 5. Relaunch and inspect Favorites for the same user · 6. Remove only the two test marks — Both marked fonts are present once each on reopening the list. · Record membership and order after relaunch as observations.
+
 ## Open questions
 - Q-6 [PM] Which default order, refresh timing, mask, close button and language icon text are mandatory for the Mac language menu (010)?
 - Q-7 [PM] Must Downloads details view show and allow toggling the favorite heart on Mac (p17, RD Q07)?
@@ -186,6 +206,22 @@ REQ-008 uses PM-RD-QA.json and matching archive. Only selected fields are decisi
 | R-073 | Default | TC-073 |
 | R-075 | Before exit | TC-075 |
 | R-076 | After return | TC-076 |
+| R-089 | ZIP 014 | TC-089 |
+| R-090 | ZIP 016 | TC-090 |
+| R-091 | ZIP 018 | TC-091 |
+| R-092 | ZIP 019 | TC-092 |
+| R-093 | ZIP 009, 021 | TC-093 |
+| R-094 | ZIP 021 | TC-094 |
+| R-095 | ZIP 021 | TC-095 |
+| R-096 | ZIP 020 | TC-096 |
+| R-097 | ZIP 020 | TC-097 |
+| R-098 | ZIP 020 | TC-098 |
+| R-099 | ZIP 023 EN | TC-099 |
+| R-100 | ZIP 024 | TC-100 |
+| R-101 | ZIP 025 | TC-101 |
+| R-102 | ZIP 011 | TC-102 |
+| R-103 | ZIP 010 | TC-103 |
+| R-104 | ZIP RD 002 | TC-104 |
 
 ### Request ledger coverage
 | Ledger entry | Requirements |
@@ -195,6 +231,7 @@ REQ-008 uses PM-RD-QA.json and matching archive. Only selected fields are decisi
 | REQ-009 | R-001, R-002, R-003, R-004, R-006, R-007, R-009, R-011, R-012, R-013, R-014, R-020, R-021, R-088, R-027, R-028, R-032, R-033, R-034, R-035, R-036, R-037, R-038, R-039, R-040, R-041, R-042, R-043, R-044, R-045, R-046, R-047, R-048, R-049, R-050, R-051, R-055, R-056, R-057, R-067, R-068, R-069, R-073, R-075, R-076, R-086 |
 | REQ-010 | R-077, R-005, R-078, R-008, R-010, R-079, R-015, R-016, R-017, R-018, R-019, R-087, R-022, R-023, R-024, R-025, R-026, R-029, R-030, R-031 |
 | REQ-011 | R-001, R-077, R-002, R-003, R-004, R-005, R-006, R-078, R-007, R-008, R-009, R-010, R-011, R-079, R-012, R-013, R-014, R-015, R-016, R-017, R-018, R-087, R-088, R-022, R-023, R-024, R-025, R-026, R-080, R-081, R-082, R-083, R-084, R-034, R-085, R-074 |
+| REQ-014 | R-089, R-090, R-091, R-092, R-093, R-094, R-095, R-096, R-097, R-098, R-099, R-100, R-101, R-102, R-103, R-104 |
 
 ### Scope limits
 No generation job, error code, price or configurable output combination is specified. Local plus English is the explicit example. Pages 1–3, 12 and 21 provide context. Exclude Create Disc (p. 30), AI Images, Stock Media and other unrelated libraries. Optional exploration is separate. Q-6 and Q-7 are observation only.

@@ -18,6 +18,11 @@ TC-005,CyberLink BGM,A downloaded CyberLink BGM item marked by this test after t
 4. Check the original source list","The test track is absent from favorites.
 Its source heart is empty.
 Original favorites are intact.",P1,R-005,Match source and item identity in the shared or source list.
+TC-093,CyberLink BGM,"One authorized, undownloaded free CyberLink BGM item with remaining allowance","1. Record name and hover before download
+2. Download that exact item if authorized
+3. Hover again and mark it
+4. Find it in My Favorites","No favorite heart before download.
+Once downloaded the heart is usable and the same marked item appears once in My Favorites.",P1,R-093,"AI Verification 009, 021 · REQ-014 Stop before any trial, payment or additional download."
 TC-006,Meta BGM,Media Room › Meta BGM open,Open Audio and locate 「My Favorites」 for Meta BGM,A favorites list for this source is accessible.,P1,R-006,A shared list is acceptable. No Recent requirement. Record layout separately.
 TC-078,Meta BGM,An undownloaded Meta BGM item in the source list,Hover over the item without downloading it,No favorite heart is displayed.,P1,R-078,
 TC-007,Meta BGM,"1. Audio › Meta BGM open
@@ -37,6 +42,11 @@ TC-010,Meta BGM,A downloaded Meta BGM item marked by this test after the sync ch
 4. Check the original source list","The test track is absent from favorites.
 Its source heart is empty.
 Original favorites are intact.",P1,R-010,Match source and item identity in the shared or source list.
+TC-094,Meta BGM,"One authorized, undownloaded free Meta BGM item with remaining allowance","1. Record name and hover before download
+2. Download that exact item if authorized
+3. Hover again and mark it
+4. Find it in My Favorites","No favorite heart before download.
+Once downloaded the heart is usable and the same marked item appears once in My Favorites.",P1,R-094,"AI Verification 021 · REQ-014 Stop before any trial, payment or additional download."
 TC-011,Sound Effects,Media Room › Sound Effects open,Open Audio and locate 「My Favorites」 for Sound Effects,A favorites list for this source is accessible.,P1,R-011,A shared list is acceptable. No Recent requirement. Record layout separately.
 TC-079,Sound Effects,An undownloaded Sound Effects item in the source list,Hover over the item without downloading it,No favorite heart is displayed.,P1,R-079,
 TC-012,Sound Effects,"1. Audio › Sound Effects open
@@ -56,6 +66,11 @@ TC-015,Sound Effects,A downloaded Sound Effects item marked by this test after t
 4. Check the original source list","The test effect is absent from favorites.
 Its source heart is empty.
 Original favorites are intact.",P1,R-015,Match source and item identity in the shared or source list.
+TC-095,Sound Effects,"One authorized, undownloaded free Sound Effects item with remaining allowance","1. Record name and hover before download
+2. Download that exact item if authorized
+3. Hover again and mark it
+4. Find it in My Favorites","No favorite heart before download.
+Once downloaded the heart is usable and the same marked item appears once in My Favorites.",P1,R-095,"AI Verification 021 · REQ-014 Stop before any trial, payment or additional download."
 TC-016,Downloads,Downloads in icon view with a downloaded CyberLink BGM item marked by this test at the source,"1. Check its heart in 「Downloads」
 2. Clear it there
 3. Check the source
@@ -83,6 +98,24 @@ TC-087,Downloads,A downloaded audio item is unmarked at the source and in Downlo
 3. Clear the test mark at the source
 4. Return to Downloads","The source heart fills and one matching favorite appears.
 Clearing at the source empties the Downloads heart.",P1,R-087,Repeat with the same three authorized source fixtures. Q-7: details view is observation only.
+TC-096,Downloads,One downloaded unmarked CyberLink BGM item visible in Downloads icon view,"1. Mark at source and inspect Downloads
+2. Clear there and inspect My Favorites
+3. Mark again in Downloads and inspect My Favorites
+4. Clear at source and check Downloads","Downloads shows a filled heart first.
+My Favorites loses the item then restores it once.
+The Downloads heart ends empty.",P1,R-096,AI Verification 020 · REQ-014
+TC-097,Downloads,One downloaded unmarked Meta BGM item visible in Downloads icon view,"1. Mark at source and inspect Downloads
+2. Clear there and inspect My Favorites
+3. Mark again in Downloads and inspect My Favorites
+4. Clear at source and check Downloads","Downloads shows a filled heart first.
+My Favorites loses the item then restores it once.
+The Downloads heart ends empty.",P1,R-097,AI Verification 020 · REQ-014
+TC-098,Downloads,One downloaded unmarked Sound Effects item visible in Downloads icon view,"1. Mark at source and inspect Downloads
+2. Clear there and inspect My Favorites
+3. Mark again in Downloads and inspect My Favorites
+4. Clear at source and check Downloads","Downloads shows a filled heart first.
+My Favorites loses the item then restores it once.
+The Downloads heart ends empty.",P1,R-098,AI Verification 020 · REQ-014
 TC-020,Font Recent,Title selected with at least one recorded style,Open the font list,"「Recent」 appears above the main font list.
 There is no collapse switch or separate filter on 「Recent」.",P1,R-020,
 TC-021,Font Recent,"1. No prior font history naturally available
@@ -126,6 +159,24 @@ Switching objects adds nothing.",P1,R-083,
 TC-084,Font Recent,No unsaved work and the same user and installed styles available,"1. Capture Recent
 2. Create a new project
 3. Open a title list without applying any font",Recent matches the captured entries and order.,P1,R-084,
+TC-089,Font Recent,"Recent reads E, D, C, B, A with local F absent","1. Select C again and reopen
+2. Apply F and reopen","Recent reads C, E, D, B, A then F, C, E, D, B.
+C appears once and A is evicted.",P1,R-089,AI Verification 014 · REQ-014
+TC-090,Font Recent,Regular and Bold of one family have distinct PostScript names and are selectable separately,"1. Apply Regular, Bold and Regular in turn
+2. Reopen after each selection","Regular leads first.
+Bold then leads Regular.
+Finally Regular leads Bold with one entry per style.",P1,R-090,AI Verification 016 · REQ-014
+TC-091,Font Recent,"Disposable project copy, same user and installed styles, no unsaved user work","1. Apply A
+2. Apply B and capture Recent
+3. Read Recent in a blank project
+4. Quit normally and confirm exit
+5. Wait at least 8 seconds
+6. Relaunch and reopen the copy
+7. Read Recent without applying another font","Both reads match the full captured order, starting with B then A.",P1,R-091,AI Verification 018 · REQ-014
+TC-099,Font Recent,Two English UI title objects A and B with different fonts and Recent captured,"1. Select title A, open the list and dismiss without applying
+2. Repeat on B
+3. Repeat on A","Each list opens with the current title font selected.
+Recent stays unchanged across all three reads.",P1,R-099,AI Verification 023 EN · REQ-014
 TC-027,Font Favorites,No original font favorites,Open the font list,There is no 「Favorites」 section.,P2,R-027,Never clear original favorites.
 TC-028,Font Favorites,Recent populated and unmarked installed A visible in All,"1. Click the heart for A in 「All」
 2. Reopen the list","「Favorites」 appears between 「Recent」 and 「All」.
@@ -133,19 +184,19 @@ A has a filled heart.
 There is no collapse switch or independent filter.",P1,R-028,
 TC-029,Font Favorites,A and B marked by this test in Favorites,Click its filled heart without closing the font list,"A remains in its original row with an empty heart.
 B stays marked.
-No blank row appears.",P1,R-029,
+No blank row appears.",P1,R-029,VDE261211P0043 1218 partial removal retest only. VDE261211P0044 No blank row on the standard Title path in the earlier retest.
 TC-030,Font Favorites,A still visible with an empty heart and B still marked in the open list,"1. Click its heart again before closing
 2. Close the font list
 3. Reopen it","A appears exactly once with a filled heart before and after reopening.
-B stays marked.",P1,R-030,
+B stays marked.",P1,R-030,VDE261211P0043 1218 partial removal retest only. VDE261211P0044 No blank row on the standard Title path in the earlier retest.
 TC-031,Font Favorites,A and B marked by this test,"1. Clear A in 「Favorites」
 2. Close the font list
 3. Reopen it","A stays hollow until closure.
-After reopening A is absent from Favorites and B is still marked.",P1,R-031,
+After reopening A is absent from Favorites and B is still marked.",P1,R-031,VDE261211P0044 No blank row on the standard Title path in the earlier retest.
 TC-032,Font Favorites,B is the sole favorite and belongs to this test,"1. Clear B in 「Favorites」
 2. Inspect before closing
 3. Close and reopen the list","B disappears immediately.
-After reopening the empty Favorites heading is hidden.",P2,R-032,A lingering hollow row fails. Do not require immediate heading removal. Block if original marks exist.
+After reopening the empty Favorites heading is hidden.",P2,R-032,A lingering hollow row fails. Do not require immediate heading removal. Block if original marks exist. VDE261218P0051 1218 last row persisted until reopen.
 TC-033,Font Favorites,Undownloaded font visible in 「All」,Hover over the uninstalled row without pressing download,There is no enabled heart for this font.,P1,R-033,Required in this release.
 TC-034,Font Favorites,An approved free CMS font absent from Recent within the original two-font allowance,"1. Select the font in the list
 2. Wait for successful download
@@ -154,6 +205,22 @@ TC-034,Font Favorites,An approved free CMS font absent from Recent within the or
 5. Reopen the list","The downloaded style applies and heads Recent on the first reopen.
 It appears in Favorites after marking.",P1,R-034,No further download if allowance is exhausted.
 TC-085,Font Favorites,An authorized CMS font absent from Recent fails to download naturally on selection,Reopen Recent without retrying,The failed style has no entry.,P1,R-085,Blocked without a natural failure. Do not force an error or repeat downloads.
+TC-092,Font Favorites,A natural download failure for authorized free font C left C unavailable and absent from Recent,"1. Capture the failed state and Recent
+2. After natural recovery retry the same C once within authorization
+3. Confirm application and reopen","C is absent after failure.
+After successful download C applies and appears exactly once at the front of Recent.",P1,R-092,AI Verification 019 · REQ-014 Blocked without a natural failure or remaining permission. Never induce a failure.
+TC-100,Font Favorites,Only test font A is marked and visible in Favorites,"1. Clear A and inspect without closing
+2. Mark A again from All in the same panel
+3. Reopen and check Favorites","The last row disappears immediately.
+A returns once with a filled heart and remains after reopen.
+Record heading timing separately.",P1,R-100,AI Verification 024 · REQ-014 VDE261218P0051 · prior removal symptom only.
+TC-104,Font Favorites,"Two installed unmarked fonts A and B, baseline captured and no unsaved user work","1. Mark A and B in sequence
+2. Reopen Favorites and record names and order
+3. Quit normally and confirm exit
+4. Wait at least 8 seconds
+5. Relaunch and inspect Favorites for the same user
+6. Remove only the two test marks","Both marked fonts are present once each on reopening the list.
+Record membership and order after relaunch as observations.",P1,R-104,AI Verification RD 002 · REQ-014 VDE261211P0045 · RD branch note only. Do not grade sort direction or infer a fix.
 TC-035,Language Filter,"1. English application UI
 2. Installed and server fonts available
 3. Local off if available","1. Open the font list with no explicit language selected
@@ -199,8 +266,14 @@ TC-043,Language Filter,Language menu open,Click outside the language menu within
 TC-044,Language Filter,"1. English filter active
 2. A server-only font and local families identified",Click 「Local」,"「Local」 replaces 「All」.
 Only installed families appear, with English first.
-「Recent」 and 「Favorites」 stay unchanged.",P2,R-044,Required by PM Q02. Fail if Local is absent in the supported picker. Observe label differences separately.
-TC-045,Language Filter,「Local」 enabled with English selected,Turn off 「Local」,「All」 again contains installed and server fonts with English first.,P2,R-045,Required on Mac. Missing functionality fails with verified prerequisites.
+「Recent」 and 「Favorites」 stay unchanged.",P2,R-044,Required by PM Q02. Fail if Local is absent in the supported picker. Observe label differences separately. VDE261218P0061 1218 Local control missing.
+TC-045,Language Filter,「Local」 enabled with English selected,Turn off 「Local」,「All」 again contains installed and server fonts with English first.,P2,R-045,Required on Mac. Missing functionality fails with verified prerequisites. VDE261218P0061 Dependency only. Local off was not tested.
+TC-102,Language Filter,Traditional Chinese selected with local and server-only fonts identified and both history lists recorded,"1. Turn Local on and inspect the list
+2. Turn it off and compare both history lists","Only installed fonts remain while enabled.
+Server fonts return when disabled.
+Traditional Chinese stays first and Recent and Favorites are unchanged.",P1,R-102,AI Verification 011 · REQ-014 VDE261218P0061 · if Local is missing record the missing control under TC-044 and block this sequence.
+TC-103,Language Filter,"English UI with a non-English priority, Local off and installed and server-only fonts identified","1. Clear the language choice and reopen All
+2. Check both sample fonts and record leading names and the group boundary",All includes both installed and server-only fonts after clearing the selection.,P2,R-103,AI Verification 010 · REQ-014 Observe English priority and alphabetical order within groups without scoring either.
 TC-046,Font Entry · Preview Window,"1. Editable text selected in Preview Window › floating text toolbar
 2. A local font previously used here","1. Open the font list
 2. Choose a different family from 「Recent」","「Recent」 lists the previously used family.
@@ -260,11 +333,18 @@ TC-075,Color Boards,Two distinct unmarked solid boards A and B outside the leadi
 3. Mark B without leaving the category
 4. Inspect immediately","A moves to the front at once with a filled heart.
 B then leads A immediately.
-Both are marked.",P1,R-075,
+Both are marked.",P1,R-075,VDE261218P0052 1218 board ordering issue.
 TC-076,Color Boards,B is the newest test favorite and A is the next newest,"1. Switch to a different media category
-2. Return to the same board category",B and A still lead in that order ahead of unmarked boards.,P1,R-076,Compare against the order before leaving.
+2. Return to the same board category",B and A still lead in that order ahead of unmarked boards.,P1,R-076,Compare against the order before leaving. VDE261218P0052 1218 board ordering issue.
 TC-086,Color Boards,Test marks B and A lead the same palette with the original order recorded,"1. Clear B without leaving
 2. Inspect the grid
 3. Clear A
 4. Compare with the baseline immediately","A immediately leads after B is cleared.
-Removing both restores the original order and count immediately.",P1,R-086,
+Removing both restores the original order and count immediately.",P1,R-086,VDE261218P0052 1218 board ordering issue.
+TC-101,Color Boards,Unmarked solid colors A and B identified by RGB with baseline order and count captured,"1. Mark A
+2. Mark B
+3. Clear B
+4. Mark B again
+5. Leave and return to Solid Color
+6. Inspect after every action by color","A leads, then B leads A, then A leads, then B leads A immediately and after return.
+Count and relative order of untouched colors stay unchanged.",P1,R-101,AI Verification 025 · REQ-014 VDE261218P0052 · historical only.
