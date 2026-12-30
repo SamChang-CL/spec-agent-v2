@@ -367,8 +367,8 @@ below). For one capability's software: `node scripts/install.ts <its id> --apply
   - One table: `node scripts/pages.ts <product>/<feature> <platform>` prints its address; its tabs are Cases,
     Progress, Results, Coverage, Design and AT.
   - For a colleague on the network, `node scripts/pages.ts --lan` prints the address they open. A passcode
-    is optional. Saving a review or marking AT requires the working host. Visitors can change their own
-    browser's appearance, language, name and remembered views.
+    is optional. They can save a table, Design decisions and the Dashboard's marks from there, under the name they
+    set once on Settings › Your name, and change their own browser's appearance, language and remembered views.
   - Stop: Ctrl+C in its terminal. The agent never stops a server you started.
 
 ## install: the software a computer lacks (`install`, `install.ts`)
@@ -418,8 +418,11 @@ below). For one capability's software: `node scripts/install.ts <its id> --apply
     Nothing to do when the hub's copies are the newer work. To put this checkout's committed versions over them
     after looking at both: `node scripts/hub.ts push [<product>[/<feature>]] --git-over-hub`.
   - Look: `node scripts/hub.ts` shows the hub, whether it answers and the last push; open the address it prints.
-  - Save table edits on the working computer and then push. The hub accepts To do comments, step marks,
-    update requests and wishes. Keep passcodes private. Older server output may include credentials.
+  - Save on the hub's pages: tables, Design decisions, the Dashboard's marks, answers, To do comments, step marks,
+    update requests and wishes all work there. Set your name first on Settings › Your name. Working computers fetch
+    the saved tables, decisions and marks by themselves; 「Hub saves <n>」 in the top bar of the Dashboard and the AT
+    pages shows who has taken each. A hub with a passcode hands no saves back.
+  - Keep passcodes private. Older server output may include credentials.
 - **The two keys** (which to pick, how to set each up):
 
   | | Repo key (the default) | Personal key |

@@ -37,10 +37,10 @@ See [sendState and mergeState](../../../../scripts/lib/hub.ts), [CS corrections]
 
 | Action | Where it works |
 |---|---|
-| Save cases, or save a Design decision or scope | Anyone who has the page open, on the hub too. A reader on another computer or on the hub types a name and the save is recorded under it. A page opened as a file from disk cannot save and offers Copy decisions. |
+| Save cases, or save a Design decision or scope | Anyone who has the page open, on the hub too. From another computer or on the hub the save is recorded under the name set on **Settings › Your name**; with none set, Save asks for it once and keeps it there, and without a name nothing is saved. A page opened as a file from disk cannot save and offers Copy decisions. |
 | Save or edit an answer to a table's question | Anyone who has the Cases page open, on the hub too. The hub keeps answers in its own state folder; working computers fetch them at `hub.ts push` and when `scripts/questions.ts` runs (not from a hub that asks for a passcode). |
-| Mark AT, confirm AT, link a job, skip a roadmap item or correct a CS issue | Anyone who has the Dashboard or the AT pages open, on the hub too, under the name typed. |
-| Tag why a bug escaped | Anyone who has the page open, on the hub too, under the name typed. |
+| Mark AT, confirm AT, link a job, skip a roadmap item or correct a CS issue | Anyone who has the Dashboard or the AT pages open, on the hub too, under the name set on Settings. These pages do not ask: with none set, the mark is recorded as someone on another computer or at the hub. |
+| Tag why a bug escaped | Anyone who has the page open, on the hub too, under the name set on Settings, as for the marks above. |
 | Comment on To do, request an update or mark a step | Readers who can open that Dashboard, including the hub. The browser that posted a comment or the server computer can delete it. |
 | Add a wish on Wishlist | Readers who can open that Dashboard, including the hub. The browser that added a wish or the server computer can delete it. |
 | Change theme, language or name | Any reader, in that browser. **Forget remembered views** clears view choices and keeps those preferences and unsaved answers. |
@@ -48,7 +48,8 @@ See [sendState and mergeState](../../../../scripts/lib/hub.ts), [CS corrections]
 **A save made on the hub** is written in the hub's own folder at once, so every reader of the hub sees it, and
 travels back: each working computer asks the hub's pages for what was saved there (before every
 `node scripts/hub.ts push`, every 2 minutes from a running pages server, or now with `node scripts/hub.ts saves`),
-applies a save whole or not at all, and tells the hub, whose pages show which computers have taken it. A computer
+applies a save whole or not at all, and tells the hub, whose pages show which computers have taken it (the top-bar
+button 「Hub saves <n>」 on the Dashboard and the AT pages). A computer
 that holds newer work of its own on the same files keeps it and applies nothing of that save; `node scripts/hub.ts`
 names the conflict, and `node scripts/hub.ts saves take <id>` (the hub's version) or `saves keep <id>` (this
 computer's) settles it. A checkout whose table is only an earlier version of the hub's is told it is behind, and

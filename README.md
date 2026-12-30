@@ -777,7 +777,7 @@ second start just prints the running server's address.
 
 | Tab | What it shows |
 | --- | --- |
-| **Cases** | The review page: every row, its change, the open and settled questions, **+ Add case** (describe it in your words). Save works from any computer that has the page open, and on the hub; a reader on another computer or on the hub types a name, and the Save is recorded under it. Anyone who has the page open can also save an answer to a question, and change a saved one with **Edit**. |
+| **Cases** | The review page: every row, its change, the open and settled questions, **+ Add case** (describe it in your words). Save works from any computer that has the page open, and on the hub; a reader on another computer or on the hub saves under the name set on Settings (asked for at Save when none is set), and the Save is recorded under it. Anyone who has the page open can also save an answer to a question, and change a saved one with **Edit**. |
 | **Progress** | The run plan: phases, segments, every case, time and token use, live during a run. |
 | **Results** | Each run case by case: what happened, screenshots (arrow keys step through), linked eBugs. Filter by result, segment or disposition. |
 | **Coverage** | Figma boards with every control and arrow marked, and tap screenshots as proof. `…/coverage/#case=TC-012` opens one case. |
@@ -846,7 +846,7 @@ straight to the hub with rsync over SSH, so the hub's Dashboard is the complete 
   `node scripts/hub.ts serve` starts the hub's pages from that folder: shared on the network (no passcode unless one is set),
   on the address's port, following `origin/main` for its code every 5 minutes. **Saving on the hub** (2026-12-29): every button that saves
   on a working computer's pages saves on the hub too (a table's Save, Design decisions and scope, AT marks, Skip,
-  Link job, CS corrections, the escaped bugs' tags), in the hub's own folder, under the name the reader types. The
+  Link job, CS corrections, the escaped bugs' tags), in the hub's own folder, under the name the reader set on Settings. The
   working computers fetch those saves from the hub's pages (before each `hub.ts push`, every 2 minutes from a
   running `pages.ts`, or now with `node scripts/hub.ts saves`) and the hub's pages show which computers have taken
   each. A computer that holds newer work of its own on the same files keeps it and applies nothing of that save:

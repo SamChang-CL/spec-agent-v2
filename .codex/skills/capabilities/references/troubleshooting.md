@@ -10,7 +10,8 @@ Leave edits, servers, devices and remote records alone. See [the question guide]
    Save is enabled. Fill in missing Action and Expected Result fields on retained rows before saving.
    **Save answers** has its own button and requires a changed answer.
 2. Save works from any computer that has the page open, and on the hub; a reader on another computer or
-   on the hub is asked for a name first. A 403 means the request came from a page of another site, a 401
+   on the hub saves under the name set on **Settings › Your name**, and is asked for it at Save when none is set
+   (「Not saved: this Save needs your name」 means it was left empty). A 403 means the request came from a page of another site, a 401
    that a passcode sign-in ended. Only a page opened as a file from disk cannot save: use **Copy decisions**.
    A working checkout that did not take a Save made on the hub says why: `node scripts/hub.ts saves`.
    `git pull` refused over files a hub save changed: one computer commits them; on the others `git stash` first.
