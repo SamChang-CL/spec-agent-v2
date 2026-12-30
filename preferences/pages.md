@@ -175,6 +175,12 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
 - **Roadmap from Kanban (2026-12-02).** GM dates, roadmap items and versions come from the Kanban sheet (the pages
   server every 6 hours, or `node scripts/roadmap.ts all fetch`); never hand-edit `releases.json`; fix a feature's
   `release.json` only where the script reports an item it cannot match (`scripts/PAGES.md`).
+- **Roadmaps of the desktop and web products; a platform with only a roadmap (user, 2026-12-29).** A product may be read
+  from several Kanban tabs (`product.json` › `roadmap.sources`): a tab gives only the platforms it names, and one
+  that cannot be read leaves them as they were. A product or platform with a roadmap and no table is offered in the
+  menus and shows its versions and items on Agentic runs, with no To do card; a release with no GM date on its
+  sheet shows its FCS date, labelled FCS; one with no version number on its sheet is left out
+  (`scripts/PAGES.md` › *The other products' Kanbans*, `lib/roadmap.ts`).
 - **Skipped roadmap items (2026-12-08).** A roadmap item that gets no table and no cases (tested by hand, filed by
   hand) is marked skipped per product and platform, on Agentic runs (「Skip」, from any computer and on the hub since 2026-12-29) or with
   `node scripts/skip.ts`; it is listed apart under its version and left out of To do: no figure counts it and no

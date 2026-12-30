@@ -451,7 +451,8 @@ below). For one capability's software: `node scripts/install.ts <its id> --apply
   should leave the To do list.
 - **Set up once**: the base set-up only (the team's sheets are read from their public exports).
 - **Use**: "Refresh the roadmap" (`node scripts/roadmap.ts all fetch`; the pages server also re-reads it every 6
-  hours). "Skip <roadmap item> on <platform>: we test it by hand" marks it skipped; `--off` undoes it.
+  hours). A product is read from every tab its `product.json` › `roadmap` names (`sources`: one per platform or
+  pair); the output names a tab that could not be read, and that tab's platforms keep their last reading. "Skip <roadmap item> on <platform>: we test it by hand" marks it skipped; `--off` undoes it.
 
 ## upkeep: disk, checks before a push, keeping the skills
 

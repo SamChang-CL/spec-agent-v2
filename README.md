@@ -10,7 +10,8 @@ tests.
 - **Runs happen on the real QA phones** (iPhone and Android, through Appium). Every case is recorded with
   screenshots, app logs and credit reads.
 - **Nothing reaches ECL without sign-off.** Failures become eBug drafts on a review page; filing waits for you.
-- **Any product with specs fits.** PowerDirector (`pdr`) and PhotoDirector (`phd`) are in the repo today.
+- **Any product with specs fits.** PowerDirector (`pdr`) and PhotoDirector (`phd`) are in the repo today; their PC and Mac
+  versions, MyEdit Web, MyEdit Biz and Promeo are on the Dashboard with their roadmap and no table yet.
 
 You drive it in plain language through an AI coding agent (**Claude Code** or **Codex**). The agent follows the skills
 in this repo; the TypeScript scripts in `scripts/` do the mechanical parts (reading specs, checking tables, serving
@@ -737,7 +738,7 @@ second start just prints the running server's address.
   plan or do now for the versions under way and for AT), under an overview across products; a card opens that one's
   full list with readers' comments, a folded list gathers what blocks a GM, a menu keeps it to one person's steps,
   and each card opens on its next GM.
-- Choose a **product**, then the **platform** (PC, Mac, Android, iOS; one with no table yet is dimmed).
+- Choose a **product**, then the **platform** (PC, Mac, Android, iOS; one with no table and no roadmap yet is dimmed).
 - Five tabs, and a 「To do」 link at the end of the row to that product's and platform's list: **Agentic runs** (tested by the
   agent, waiting for AT conversion), **Regression (AT)** (converted, with their Jenkins results), **Crashes &
   known bugs** (crash rates an agent read from iDelphiva, and the eBug report as the team's weekly report counts it,
@@ -764,7 +765,9 @@ second start just prints the running server's address.
   beside the sheet link reads the copy again: the saved copy, not the live sheet.
 - Features are grouped by the **app version** the Kanban roadmap puts them in, newest first, then 「Not tested yet」.
   Only the next GM is open; the Version menu adds the next GMs. The roadmap is re-read every few hours, or now with
-  `node scripts/roadmap.ts all fetch` (`--dry-run` to preview).
+  `node scripts/roadmap.ts all fetch` (`--dry-run` to preview). A product can be read from several Kanban tabs, one per
+  platform or pair (`product.json` › `roadmap.sources`); a product or platform with a roadmap and no table yet is
+  offered too and shows its versions and roadmap items.
 - One line per feature: cases, last run date, pass / fail / blocked, open eBugs, open questions, MUI, design check and
   AT. Every figure opens what is behind it. MUI rows and [UI] eBugs are counted only in their own columns.
 - 「Refresh eBugs」 reads current eBug status from eCL; 「Mark as AT」 (from any computer with the page open, and on the hub) moves a table into
@@ -914,8 +917,8 @@ has no Figma screenshot from its spec PDF; `--runs <folders>` limits the page to
 └── library/
     ├── knowledge/            # Facts true of every CyberLink product (KC-…)
     ├── gai/source.json       # The sheet and tab the Dashboard's GAI section is read from (gai-engines, gai.ts); not a product
-    └── <product>/            # pdr = PowerDirector, phd = PhotoDirector
-        ├── product.json      # App ids per platform, ECL names, ticket prefixes, QR template, languages, roadmap sheet
+    └── <product>/            # pdr = PowerDirector, phd = PhotoDirector; myedit-web, myedit-biz, promeo: a roadmap, no table yet
+        ├── product.json      # App ids per platform, ECL names, ticket prefixes, QR template, languages, roadmap sheets
         ├── profile/          # The product's own rules (preferences.md, <skill>.md, <skill>.<platform>.md;
         │                     #   at/<platform>/ = its AT reference, scripts/at-reference.ts)
         ├── releases.json     # GM dates and roadmap items (from Kanban, never hand-edited)
@@ -1151,7 +1154,7 @@ files by default. The internal helpers below are called by their owners.
 | `pages.ts [--lan [--passcode <code>]] [--port <n>] [--idle <min>]` | The Dashboard, every table's tabs, Settings and Rules and knowledge on one address |
 | `hub.ts [push [<product>[/<feature>]] \| saves [take <id> \| keep <id>] \| on \| serve \| key [new] \| off \| address [<url>] \| pull]` | The hub: show it, send this checkout's files to it (rsync over SSH), take what was saved on its pages, become it, start its pages |
 | `plan-page.ts`, `results-page.ts`, `coverage-page.ts`, `design-page.ts` | Single pages, built or served alone |
-| `roadmap.ts <product\|all> fetch \| show` | Reads the Kanban roadmap into `releases.json` and each `release.json` |
+| `roadmap.ts <product\|all> fetch \| links`, `roadmap.ts <product> show` | Reads the Kanban roadmap (every tab `product.json` › `roadmap` names) into `releases.json` and each `release.json`; `links` lists tables the roadmap would misplace; `show` prints the coming releases |
 | `gai.ts [due] \| show \| xlsx [--dry-run] [--by <who>] \| file ["<path>" \| --off] \| import \| receive --by <who> [--seconds <n>] \| save <grid.json> --by <who>` | Show the last reading or its age. Pipe raw workbook bytes, a Work IQ fetch_blob result or an embedded MCP file to `xlsx`. Preview with `--dry-run`. `file` names (or shows, or with `--off` forgets) the saved copy of the workbook on this computer, which the pages server imports by itself when it is newer than the reading; `import` does that by hand. Manual receiver and complete grid imports remain available. Remote hub sync can copy the reading. |
 | `skip.ts [<product> <platform> "<item title>" [--note "<why>"] [--off]]` | Marks a roadmap item as skipped (no table, tested and filed by hand): listed apart on the Dashboard, left out of To do |
 | `crash.ts [due] \| <product> <platform> show \| template \| save <draft.json> --by <who>` | Check for missing or stale readings and save an iDelphiva snapshot. Remote hub sync can copy it. |

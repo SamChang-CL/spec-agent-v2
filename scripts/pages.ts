@@ -71,7 +71,7 @@ import { markHotfixes, qualityStore, qualityView, refreshQuality, setTag } from 
 import { gaiView } from './lib/gai.ts';
 import { gaiFileFolder, gaiFileState, importGaiFile } from './lib/gai-file.ts';
 import { csPlatforms, csStatus, csView, feedbackStatus, feedbackView, refreshFeedback, refreshSuggestions, setCorrection } from './lib/cs.ts';
-import { markChecked, roadmapChecked, roadmapConfig, updateRoadmap } from './lib/roadmap.ts';
+import { errorsByPlatform, markChecked, roadmapChecked, roadmapConfig, roadmapSources, updateRoadmap } from './lib/roadmap.ts';
 import { autoLinkAll } from './lib/roadmap-links.ts';
 import { COOKIE, attempts, hasSession, passcodeMatches, safeNext, sessionOf } from './lib/passcode.ts';
 import { THEME_JS, withShared } from './lib/page-shared.ts';
@@ -255,16 +255,23 @@ clean(); setInterval(clean, 24 * 3_600_000).unref();
 // last read here is 6 hours old (1 hour after a failed read), checked every 30 minutes; GM dates, items and features'
 // versions then follow the sheet without anyone running scripts/roadmap.ts. A change to the files reaches open pages
 // like any library change.
+// A product may be read from several tabs (user, 2026-12-29: the desktop and web products' Kanbans): a tab that cannot
+// be read is logged and kept per platform, the others are read; the read failed as a whole only when every tab did,
+// and one failed tab is enough for the 1-hour retry.
+const readRoadmap = async (p: string) => { const r = await updateRoadmap(p);
+  markChecked(p, r.failed ? r.errors.map(e => `${e.tab}: ${e.error}`).join('; ') : undefined, errorsByPlatform(r.errors));
+  for (const e of r.errors) console.log(`Roadmap ${p}: tab 「${e.tab}」 (${e.platforms.join(', ')}) not read (${e.error}); its releases stay as they were`);
+  return r; };
 let roadmapBusy = false;
 const roadmaps = async () => {
   if (roadmapBusy) return; roadmapBusy = true;
   try {
-    const seen = roadmapChecked(), products = (() => { try { return readdirSync(LIBRARY, { withFileTypes: true }).filter(d => d.isDirectory() && roadmapConfig(d.name)).map(d => d.name); } catch { return []; } })();
+    const seen = roadmapChecked(), products = (() => { try { return readdirSync(LIBRARY, { withFileTypes: true }).filter(d => d.isDirectory() && !/^zz/.test(d.name) && roadmapConfig(d.name)).map(d => d.name); } catch { return []; } })();   // (never a folder the tests make for themselves)
     for (const p of products) {
-      const last = seen[p], wait = last?.error ? 3_600_000 : 6 * 3_600_000;
+      const last = seen[p], wait = last?.error || Object.keys(last?.errors ?? {}).length ? 3_600_000 : 6 * 3_600_000;
       if (last && Date.now() - Date.parse(last.at) < wait) continue;
       try {
-        const r = await updateRoadmap(p); markChecked(p);
+        const r = await readRoadmap(p);
         for (const l of autoLinkAll(p)) console.log(`Roadmap ${p}: ${l.feature} ${l.platform} linked to ${l.version}`);
         const moved = r.features.filter(f => f.to).map(f => `${f.feature} ${f.platform} → ${f.to}`);
         if (r.changed || r.features.length) console.log(`Roadmap ${p}: ${[r.changed ? 'releases updated' : '', ...r.added.map(x => `+ ${x}`), ...r.moved, ...moved].filter(Boolean).join('; ')}`);
@@ -311,7 +318,9 @@ if (!hubMode.on && !inHubFolder && hubAddress()) {
 }
 // The Dashboard's reload button beside the Kanban link (user, 2026-12-03): read one product's sheet now, from any
 // computer that reached the page (the sheet is read without a sign-in); a second click joins the read under way.
-const roadmapReading = new Map<string, Promise<unknown>>();
+// The page names the platform it shows (2026-12-29): the answer is a failure when that platform's tab could not be
+// read (with no platform, any tab), with the list as the tabs that were read left it.
+const roadmapReading = new Map<string, ReturnType<typeof readRoadmap>>();
 // The GAI engines' saved copy of the workbook (user, 2026-12-28; lib/gai-file.ts): another app with the Microsoft 365
 // connector saves the original .xlsx into a folder of this computer, and this server imports it by itself: when the
 // file changes, every 5 minutes, and when a reader presses the refresh button beside the sheet link (any computer
@@ -340,16 +349,19 @@ async function reloadRoadmap(req: import('node:http').IncomingMessage, res: impo
   const json = (status: number, body: unknown) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
   let raw = ''; for await (const c of req) { raw += c; if (raw.length > 1024) break; }
   try {
-    const product = String(JSON.parse(raw).product ?? '');
+    const body = JSON.parse(raw), product = String(body.product ?? ''), platform = String(body.platform ?? '');
     if (!/^[a-z0-9-]+$/.test(product) || !roadmapConfig(product)) { json(400, { error: `No Kanban roadmap for ${product}` }); return; }
     let run = roadmapReading.get(product);
     if (!run) {
-      run = updateRoadmap(product).then(r => { markChecked(product); autoLinkAll(product); return r; }, e => { markChecked(product, String((e as Error).message)); throw e; })
+      run = readRoadmap(product).then(r => { autoLinkAll(product); return r; }, e => { markChecked(product, String((e as Error).message)); throw e; })
         .finally(() => roadmapReading.delete(product));
       roadmapReading.set(product, run);
     }
-    try { await run; } catch (e) { json(502, { ...boardsData(req), error: (e as Error).message }); return; }
-    json(200, boardsData(req));
+    // (a platform no tab gives is shown with the product's first tab, so it is answered like no platform)
+    const asked = roadmapSources(product).some(s => s.platforms.includes(platform)) ? platform : '';
+    let failed: string;
+    try { failed = (await run).errors.filter(e => !asked || e.platforms.includes(asked)).map(e => `${e.tab}: ${e.error}`).join('; '); } catch (e) { failed = (e as Error).message || 'not read'; }
+    json(failed ? 502 : 200, { ...boardsData(req), ...(failed ? { error: failed } : {}) });
   } catch (e: any) { json(400, { error: e?.message ?? String(e) }); }
 }
 
@@ -730,7 +742,11 @@ const savedFeatures = (): string[] => [...new Set((hubMode.on ? savesView({ limi
 // `local`: the asker is at this computer. `edit`: the library's marks may be set from this page: always, now (kept
 // for the page script, which offers its buttons by it). `remote`: the asker is on another computer, so a write asks
 // for a name. `hub` / `saves`: hubState.
-const boardsData = (req: Asking) => { const { products, summaries, overview, wishes } = boardsLists(); return { products, gai: { ...gaiView(), file: gaiFileState() }, cs: csPlatforms(), summaries, overview, wishes, local: here(req), edit: true, remote: !here(req), hub: hubMode.on, saves: hubState({ limit: 30 }), refreshing: [...refreshing.keys()], atRefreshing: [...atRefreshing.keys()], trPending: trPending(), live: live().length, idleMinutes: IDLE_MS / 60_000 }; };
+// The page lists roadmap items only under versions still before their date, so the items of a release already past it
+// stay on the server (2026-12-29: the desktop and web roadmaps made the list three times its size).
+const forPage = (products: ReturnType<typeof listBoards>) => { const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
+  return products.map(pr => ({ ...pr, releases: (pr.releases as any[]).map(r => r.items && r.gm < today ? { ...r, items: undefined } : r) })); };
+const boardsData = (req: Asking) => { const { products: all, summaries, overview, wishes } = boardsLists(), products = forPage(all); return { products, gai: { ...gaiView(), file: gaiFileState() }, cs: csPlatforms(), summaries, overview, wishes, local: here(req), edit: true, remote: !here(req), hub: hubMode.on, saves: hubState({ limit: 30 }), refreshing: [...refreshing.keys()], atRefreshing: [...atRefreshing.keys()], trPending: trPending(), live: live().length, idleMinutes: IDLE_MS / 60_000 }; };
 // what the Dashboard starts from: the version of the list it was drawn with and the stamps of that moment
 const boardsJson = (req: Asking) => { const body = JSON.stringify(boardsData(req)); return { body, v: versionOf(body) }; };
 const loginPage = (next: string, error = '') => withShared(readFileSync(script('login-page.tpl'), 'utf8')).replace('__NEXT__', () => esc(next)).replace('__HIDE__', error ? '' : ' hidden').replace('__ERROR__', () => esc(error));

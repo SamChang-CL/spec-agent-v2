@@ -415,8 +415,11 @@ When a goal could belong to two capabilities, this is how they divide. The full 
 - Stays yours: what the rule is. Say: "From now on, <rule>." or "Add <product> as a product."
 
 **Roadmap and entry points** (`scripts/roadmap.ts`, `scripts/entry-points.ts`, `scripts/skip.ts`)
-- GM dates, versions and roadmap items come from the team's Kanban sheet; the pages server re-reads it every 6 hours.
-  `node scripts/roadmap.ts all fetch` reads it now (`--dry-run` previews). A product's toolbar entry points:
+- GM dates, versions and roadmap items come from the team's Kanban sheets; the pages server re-reads them every 6 hours.
+  A product may name several tabs, one per platform or pair (`product.json` › `roadmap.sources`); a tab that cannot
+  be read is named and leaves its platforms as they were. A product or platform with a roadmap and no table still
+  shows its versions on the Dashboard.
+  `node scripts/roadmap.ts all fetch` reads them now (`--dry-run` previews). A product's toolbar entry points:
   `node scripts/entry-points.ts <product> fetch`. Access: none (public sheet exports). Never edited by hand.
 - A roadmap item that gets no table (tested by hand, filed by hand) is marked skipped so the Dashboard lists it apart
   and To do leaves it out: 「Skip」 on Agentic runs (this computer), or `node scripts/skip.ts <product> <platform>

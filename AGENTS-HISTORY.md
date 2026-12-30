@@ -913,3 +913,39 @@ belongs to no skill.
   REQ-009 and REQ-010, Reel Creator Opus's REQ-056 to REQ-064 became REQ-057 to REQ-065, and the PowerDirector
   knowledge inbox's I-419 to I-427 became I-421 to I-429. The PowerDirector Android summary was written again for
   the 15 design eBugs the update brought in, then the overview.
+- **Roadmaps of the desktop and web products on the Dashboard (user, 2026-12-29).** 「for the dashboard for the other
+  features」, with three Kanban workbooks pasted and labelled 「PDR / PHD　PC」, 「MyEdit / BIz」 and 「Promeo PC」. Until
+  then only PowerDirector and PhotoDirector on iOS and Android had a roadmap; every other product and platform of
+  the menus was dimmed or showed customer support only. Built as: a product's roadmap may name several tabs
+  (`product.json` › `roadmap.sources`), each giving only its own platforms into the one `releases.json`; the reader
+  (`lib/roadmap.ts`) takes the four layouts those workbooks use beside the mobile one; a product or platform with a
+  roadmap and no table is offered in the menus and shows its versions and items; Promeo and MyEdit Biz are new
+  product folders holding only that setting. The two mobile tabs read byte for byte as before (checked against the
+  live sheets, old reader against new), and every new tab was checked row by row against a count made apart from
+  the reader.
+  The agent's calls, not the user's, each a line of `product.json` or of the reader to change: **Mac too**
+  (the PC workbook holds 「PDR Mac」, and PhotoDirector's one tab is 「PhD PC_Mac」), though the message said PC;
+  **MyEdit Web and MyEdit Biz under PC and Mac**, the same releases on both, since the repo has no web platform and
+  the product's support data already calls it 「web on PC and Mac」; **MyEdit Biz as a product of its own**, not a
+  platform of MyEdit Web (its own tab and version line); **not read**: MyEdit App Kanban (its 2027 rows repeat old
+  version numbers, so the next iOS release cannot be told from a past one) and Promeo's iOS and Android Kanbans (no
+  version on any row since 2025); **a dated row with no version number is left out with its items**, as on mobile,
+  which drops the server-side model and content updates of the desktop tabs and PowerDirector Mac's 「Dec.」 content
+  release (GM 2026-12-29); **an FCS date where the sheet has no GM date**, labelled FCS on the page (all of Promeo);
+  **two-part versions padded to three** (Promeo 「8.26」 shows as 8.26.0), as mobile versions always were, and a
+  four-part one kept as written; **no To do card** for a platform with a roadmap and no table (under way needs a
+  table or a draft, 2026-12-07).
+  **Built apart from the checkout.** The checkout had another session's uncommitted edits in the same Dashboard
+  files and was three commits behind main (the To do section), so this was built in a worktree on a branch cut from
+  main (`roadmap-other-products`), its servers and reads run with a scratch state folder so nothing was pushed to
+  the hub and the shared `roadmap-checked.json` was not touched. Main moved seven commits on while it was built
+  (the saves from any computer); the branch was moved onto it before hand-over, with two small conflicts.
+  **Two reviewers, apart from the builder, found what the builder had not:** a search on a platform with no table
+  looked only in the version shown; a product without the reader's platform changed the reader's choice for good
+  (PowerDirector opened on its PC roadmap after a visit to Promeo); a tab shared by two platforms could lose one
+  of them without a word. All three were fixed; the last two are pinned by tests, the search by driving the page's
+  own script over every view. A third pass, on the finished branch, found the platform choice lost again after a
+  reload or Back (the address now carries it), and four ways a sheet one edit away from today's would be misread
+  with no error (a dated row with no OS joining the release above once a broken head cell is mended; an item naming
+  a release with no date yet filed under the one above; a half-filled row ending a release; a stop word matching
+  the start of a title): each fixed with its test, the eight live tabs reading the same before and after.

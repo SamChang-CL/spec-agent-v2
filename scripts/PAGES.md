@@ -293,7 +293,8 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   (`library/<product>/escapes.<platform>.json`, also `scripts/quality.ts … tag`); the server never guesses a
   reason. **Then one line chart**: the open bugs on each Monday of the last 26 weeks, all and S1+S2, rebuilt from
   create and close times, with a note that it is not the eBug report's count. Notes under it state the definitions
-  and what is not available: FCS days and a hotfix record (the roadmap has GM days only), and fatal crashes apart
+  and what is not available: FCS days and a hotfix record (the reader keeps one day per release: its GM day, else,
+  since 2026-12-29, its FCS day, marked as that), and fatal crashes apart
   from ANRs (GA4 has no such field; Crashlytics and Play Console are not connected).
   **What escaped, by source and by fix (user, 2026-12-16:** how many critical CS / VIP issues each version had
   after it went out, those a hotfix fixed and those a later version fixed listed apart, read automatically where
@@ -454,10 +455,12 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   fix users have are told apart. **Period:** the ranking's first chips are 「Newest week (WK50)」, 「Last 4 weeks」 and
   「Last 12 weeks」; a period sums the weeks read in it per concern, says which weeks those are (「WK48, WK50 (2 of
   4)」) and how many of them each concern appeared in, and shows a platform's own share of a combined item only when
-  every week gave it. **PC, Mac and a product with no table:** on this tab alone the platform menu also offers the
+  every week gave it. **PC, Mac and a product with no table:** on this tab the platform menu also offers the
   platforms the product has customer-support data for (`product.json` › `cs`; the Dashboard's data carries them as
-  `cs`), so PowerDirector and PhotoDirector on PC and Mac and MyEdit can be opened; with no eCL product name the
-  card says no eBugs are read and shows the two blocks only; leaving the tab goes back to a platform with tables.
+  `cs`); with no eCL product name the card says no eBugs are read and shows the two blocks only. Until 2026-12-29
+  this tab alone opened PowerDirector and PhotoDirector on PC and Mac and MyEdit; since then a platform whose
+  Kanban is read is offered on every tab (below), so only a platform with support data and no roadmap (MyEdit Web
+  on Android and iOS) is this tab's alone, and leaving the tab goes back to a platform with tables or a roadmap.
   **Corrections:** under each issue of the newest week, from any computer that has the page open and on the hub
   (user, 2026-12-29; `cs-corrections.json` keeps `by`), two menus: 「Version」 (as the report
   says / tied to no version / a version) and 「Category」; the first choice says what the report says and takes the
@@ -498,7 +501,7 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   the page of every product and platform, for everyone).
 - **Dashboard (user, 2026-11-25).** The pages server's first page is the Dashboard: To do (2026-12-07, above), then two tabs, Agentic runs (tables
   waiting for their conversion to AT) and Regression (AT) (converted), then Crashes & known bugs (2026-12-10, above) and CS issues (2026-12-23, above), above them the product switch and then its platform switch (user, 2026-11-26: product first, then platform;
-  PowerDirector, PhotoDirector, Promeo, MyEdit Web · PC, Mac, Android, iOS, one without a table dimmed; platforms are
+  PowerDirector, PhotoDirector, Promeo, MyEdit Web, MyEdit Biz (2026-12-29) · PC, Mac, Android, iOS, one with neither a table nor a roadmap dimmed (2026-12-29; one without a table until then); platforms are
   never listed together, except on To do, which lists every product and platform since 2026-12-29, above), one toolbar (Version, Sort, Search), then per product and app version
   (16.9.0, never the build or the TR, and no build number anywhere on the page) one aligned line per feature: Cases,
   Last run, Pass, Fail, Blocked (a column each), eBugs open / filed, Questions, MUI, Design, AT, and a total line.
@@ -557,7 +560,7 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   the harsher red and lemon amber; green is the Signal accent (above), blue only the Running badge and focus ring.
 - **Every dropdown opens on hover (user, 2026-12-02; first the product and platform switches, then every page).**
   With a mouse, resting the pointer on any dropdown opens its list at once (option groups as headings, the chosen one
-  marked, unavailable ones dimmed, e.g. a platform with no table) and one click chooses. One shared script does it for
+  marked, unavailable ones dimmed, e.g. a platform with no table and no roadmap) and one click chooses. One shared script does it for
   every native `<select>` on every page, drawn later too: `scripts/hover-menu.js.tpl`, added by `lib/page-shared.ts`
   and inlined by `ebug-review.ts`; its look uses each page's own tokens. The select stays for keyboard, touch and
   screen readers. No page builds its own hover list (`page-checks.md`).
@@ -675,6 +678,66 @@ Dashboard sets Signal's values on the same tokens (`page-lint.ts`).
   2026-12-03):** a sheet row with only an OS (「iOS」, no GM date, no version) starts a block of that OS not scheduled
   yet, whose items are left out instead of joining the release above it; an item with its own OS goes only to that OS's
   release; a version listed again with no items keeps its GM date (`lib/roadmap.ts`, `scripts/test/roadmap.test.ts`).
+  **The other products' Kanbans (user, 2026-12-29:** 「for the dashboard for the other features」, with the workbooks
+  of 「PDR / PHD PC」, 「MyEdit / BIz」 and 「Promeo PC」**).** The roadmap of PowerDirector and PhotoDirector on PC and
+  Mac, of MyEdit Web, of MyEdit Biz (a product of its own, `myedit-biz`) and of Promeo on PC is read the same way as
+  the mobile one, each from its own tab. **Several tabs for one product:** `product.json` › `roadmap.sources` lists
+  more tabs, each `{ sheet_id, tab, gid, platforms, stop? }`; a tab gives only the platforms it names and the first
+  tab (the `roadmap` object itself) the ones no other tab names, so PowerDirector is PDRM Roadmap for iOS and
+  Android, 「PDR PC」 for PC and 「PDR Mac」 for Mac, and PhotoDirector's one 「PhD PC_Mac」 tab gives PC and Mac by its
+  OS column. All of them are written into the product's one `releases.json` (it lists the tabs under `sources`). A
+  tab that cannot be read, or that gives no release at all, changes nothing for its platforms: their rows stay as
+  stored, the note under the toolbar says 「not read」 on those platforms only, and the read is tried again after an
+  hour. **A web product** has no OS column: every release is listed under each platform its tab names (MyEdit Web
+  and MyEdit Biz: PC and Mac, where the web is used; a line of `product.json` to change). For a product read from
+  one tab, `platforms` on the `roadmap` object itself says so (without it a lone tab is every platform's). The two
+  lists are the same rows twice, and Skip is per platform: an item skipped on PC stays listed on Mac. **How the other layouts
+  are read** (`lib/roadmap.ts`): heads by their names (「GM」, 「FCS」, 「Ver. Effort」, 「Type」, 「Pr.」, 「Features/Tasks」
+  beside the mobile ones); a day as m/d/yy or yyyy/m/d; a version beside its month (「Jul. (25.0.7)」), two parts
+  padded to three as on mobile (Promeo 「8.26」 is 8.26.0, MyEdit 「v6.1」 is 6.1.0), a fourth part kept (25.0.10.4);
+  a release row may carry its first item; an item that names its own OS and version goes to that release (PC rows
+  listed under a Mac release at the end of the PhotoDirector tab) or, when no dated row gives that release, nowhere;
+  in a tab with no OS column a row with no description and no category that has text where a release's date goes,
+  or in a first column the reader does not read (「Backlog」, 「2027 Q3」, 「TBD … Q4~」), ends the scheduled part, as a
+  stop label does; a stop label is the whole cell as on mobile, and one written with a closing `*` in
+  `product.json` also ends at a label that goes on (「這是分隔線 ----> …」 on the PowerDirector desktop tabs).
+  **Left out, as on mobile:** a dated row with no version number, with the items under it (the desktop tabs'
+  server-side model and content updates, which name no OS either; 「Aug.」, 「Dec.」 on PDR Mac; MyEdit's drops
+  between two monthly versions and 「v5.5.x」); nothing is guessed for them, and they never join the release above.
+  No page shows them: `roadmap.ts … fetch` names the ones dated today or later (「left out, no version number on
+  the sheet」). A version listed twice is one release with the later day (Promeo
+  「8.29」 on two days). **FCS where there is no GM date:** a release whose sheet gives no GM day takes its FCS day,
+  `releases.json` marks it `gm_from: "fcs"`, and the page labels that date 「FCS」 instead of 「GM」 (every Promeo
+  release: its tab has FCS dates only; a desktop patch whose GM cell is 「-」). The To do cards still say 「GM」: no
+  platform with a summary has such a release. **Not read:** the workbooks'
+  other tabs (MyEdit App Kanban, whose 2027 rows repeat old version numbers; Promeo's iOS and Android Kanbans,
+  which give no version since 2025; AIPC, AudioDirector, the engine and SEO lists).
+  A tab that still gives one of its platforms and no longer any release of the other counts as not read for that
+  one (`no release of mac in the tab any more`), so stored rows are never dropped unsaid.
+  **A product or platform with only a roadmap (the same day):** it has no table, so it was dimmed; it is now
+  offered in both menus whenever `releases.json` has rows for it (the server lists a product with a roadmap and no
+  feature folder after the others, `listBoards`); the tab stays the one the reader is on, and Agentic runs shows
+  the next GM open with its roadmap items listed 「No table yet」 (Skip works). The toolbar there has the search and the Version menu, no Sort: 「Next N
+  GMs」 opens N versions, 「All versions」 lists every version still before its date, the next one open and the later
+  ones folded, and a search looks in all of them whatever the menu shows. The line under the toolbar says 「No
+  Promeo PC table yet: 1 roadmap version listed」; with nothing to list the box says 「No roadmap item matches.」 or
+  「… and no coming version on its roadmap.」, never that tables are converted or waiting. Regression (AT) says 「No
+  … table yet: its roadmap is under Agentic runs.」; Crashes & known bugs and CS issues say what is not set up (no crash reading, no eCL product name)
+  and show what there is, CS issues as before; Wishlist works. **No To do card:** under way still needs a table or
+  a draft, so a roadmap-only platform has no summary, no card and is never due. **The platform chosen stays the
+  reader's:** a product that lacks it shows the platform it has (Promeo from Android: PC) without changing the
+  choice, so the next product is on Android again and not on its PC roadmap; a platform picked in the menu, named
+  by a link or by the address is a choice, and while the page shows a platform it fell to the address carries the
+  choice as `want=`, so a reload, Back or a copied link keeps it (`PICK` in `boards-page.tpl`). **FCS on the page:** the date beside a
+  version on Agentic runs and Regression, the CS issues picker, brief and 「Next GM」 chip and the eBug report's
+  「current」 line say 「FCS」 for such a release, with the tooltip 「FCS date on the Kanban roadmap: the sheet gives
+  this release no GM date」 (`gmWord`); the 「Next GM」 badge and menu keep their words. **The note under the
+  toolbar** links the tab of the platform shown and says 「not read」 only where that platform's tab failed
+  (`roadmap.by`, `roadmap-checked.json` › `errors`); its button posts the product and the platform, the server
+  reads every tab of the product and answers 502 with the tab's reason when that platform's tab could not be read.
+  The page's data leaves out the items of releases already past their date, which no tab lists (`forPage` in
+  `pages.ts`). (`lib/roadmap.ts` `sourcesOf`, `readSources`, `updateRoadmap`; `lib/boards.ts` `roadmapInfo`,
+  `listBoards`; `scripts/test/roadmap.test.ts`, `scripts/test/pages.test.ts`).
   **Links checked (user, 2026-12-09):** every table with a `cases.csv` needs its platform's entry in `release.json`
   (each platform its own: its own roadmap's titles, never the other platform's), and `node scripts/roadmap.ts
   <product|all> links` (`lib/roadmap-links.ts`) lists what would misplace one: no entry (with the item of that

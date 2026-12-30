@@ -309,12 +309,15 @@
     ]
   },
   "roadmap": {
-    "_note": "The Kanban roadmap tab this product's releases and items are read from (user, 2026-12-02): scripts/roadmap.ts and the pages server read its CSV export (no sign-in). stop = labels that end the last release's items.",
+    "_note": "The Kanban roadmap tab this product's releases and items are read from (user, 2026-12-02): scripts/roadmap.ts and the pages server read its CSV export (no sign-in). stop = labels that end the last release's items. Desktop (user, 2026-12-29): sources = the tab of the Kanban PC Roadmap workbook that PC and Mac are read from (one tab for both, its OS column says which). Each tab gives only the platforms it names, and the tab above gives the rest (iOS, Android); a tab with no OS column gives every release to its platforms; a tab that cannot be read leaves its platforms as they were (lib/roadmap.ts says how each layout is read).",
     "sheet_id": "17ohWkcbvz9qhg-ZoYImtGWFcAxti4myKib4ePd1b74Q",
     "tab": "PhDM Roadmap",
     "gid": "337027165",
     "stop": [
       "TBD"
+    ],
+    "sources": [
+      { "sheet_id": "1mU3Py2uR3scQZ9k2vvJm-QKIQy-NA5BnRqAElIU4J7E", "tab": "PhD PC_Mac", "gid": "1652885173", "platforms": ["pc", "mac"] }
     ]
   },
   "cs": {

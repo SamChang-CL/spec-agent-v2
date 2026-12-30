@@ -26,7 +26,7 @@ confirm the most recent successful refresh.
 
 | Task | When it runs | What to check |
 |---|---|---|
-| Roadmap | Checks shortly after startup and every 30 minutes. A successful read is due again after six hours, a failed one after one hour. | A read can update release files and link tables with a clear match. |
+| Roadmap | Checks shortly after startup and every 30 minutes. A successful read is due again after six hours, a failed one after one hour (also when only one of a product's tabs failed). | A read can update release files and link tables with a clear match. A tab that failed leaves its platforms as they were; the Dashboard's note says so on those platforms only. |
 | Weekly eCL snapshot | Due from Monday 08:00 Taipei. Checks shortly after startup and every ten minutes with an eCL token. | A late start catches up that week. The point uses the actual day of the reading. |
 | CS suggestion sheets | Checks shortly after startup and hourly. Refreshes a missing or week-old copy. | A failed read keeps the previous copy for the next retry. Weekly support emails are processed separately. |
 | Working checkout with a hub | Requests light transfers for recently active features every ten minutes and across the checkout after one minute and hourly. | Check the last successful push. Requests can be throttled or skipped while busy. |

@@ -5,7 +5,10 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utime
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { listBoards } from '../lib/boards.ts';
+import { listBoards, planned, roadmapInfo } from '../lib/boards.ts';
+import { LIBRARY } from '../lib/library.ts';
+import { products as productFolders } from '../lib/profile.ts';
+import { roadmapConfig, roadmapSources } from '../lib/roadmap.ts';
 import { housekeeping } from '../lib/housekeeping.ts';
 import { attempts, hasSession, passcodeMatches, safeNext, sessionOf } from '../lib/passcode.ts';
 import { cloneGroup, duplicates, logPulls, removeUnzipped, unpack } from '../lib/runs-storage.ts';
@@ -200,12 +203,13 @@ test('To do is a section of the first menu, not a tab, and an address from when 
   // what an address opens, with the section, product and tab the browser was on before it
   const decl = /const TODO_SEC = 'todo', TABS = \[[^\]]+\];/.exec(tpl)![0];
   const src = tpl.slice(tpl.indexOf('const fromUrl ='), tpl.indexOf('\nfromUrl();'));
-  const open = (search: string, was: { prod: string; tab: string } = { prod: 'pdr', tab: 'runs' }) => new Function('location', `
+  const open = (search: string, was: { prod: string; tab: string } = { prod: 'pdr', tab: 'runs' }, more = '') => new Function('location', `
     ${decl} const GAI = 'gai', TODO = { prod: '', plat: '', who: '' }, VIEW = { tab: ${JSON.stringify(was.tab)}, ver: '', prod: ${JSON.stringify(was.prod)}, plat: 'android' };
+    const PLATS = ['pc', 'mac', 'android', 'ios'], PICK = { plat: 'ios', fell: 'mac' };
     const inTodo = () => VIEW.prod === TODO_SEC, KB = {}, REL_VIEWS = new Map(), readRelease = () => ({}), SORTS = [['recent']], $ = () => ({ value: '' }), setVer = v => { VIEW.ver = v; };
     let GAI_ST = '', CR = 'm', VER_OF = '', SORT = 'recent';
     ${src}
-    fromUrl(); return [VIEW.prod, VIEW.plat, VIEW.tab, TODO.prod, TODO.plat, TODO.who].join(' ');`)({ search }) as string;
+    fromUrl(); return [VIEW.prod, VIEW.plat, VIEW.tab, TODO.prod, TODO.plat, TODO.who${more}].join(' ');`)({ search }) as string;
   assert.equal(open('?prod=todo'), 'todo android runs   ');
   assert.equal(open('?prod=todo&of=phd&plat=ios&who=Willy'), 'todo android runs phd ios Willy');
   assert.equal(open('?prod=todo&of=phd'), 'todo android runs   ', 'a full list needs its product and its platform');
@@ -221,4 +225,124 @@ test('To do is a section of the first menu, not a tab, and an address from when 
   assert.equal(open('?prod=phd&plat=ios', onTodo), 'phd ios runs   ');
   assert.equal(open('?prod=gai', onTodo), 'gai android runs   ');
   assert.equal(open('', onTodo), 'todo android runs   ', 'no address: where the browser was');
+  // The platform an address names is the reader's choice, whatever the page fell to before; while the page shows a
+  // platform it fell to, the address carries the choice as want= (a reload, Back or a copied link keeps it).
+  const pick = ', PICK.plat, PICK.fell';
+  assert.equal(open('?prod=pdr&plat=mac&tab=runs', undefined, pick), 'pdr mac runs    ios ', 'a platform named is chosen: nothing fallen to');
+  assert.equal(open('?prod=promeo&plat=pc&want=android&tab=runs', undefined, pick), 'promeo pc runs    android pc');
+  assert.equal(open('?prod=promeo&plat=pc&want=web&tab=runs', undefined, pick), 'promeo pc runs    ios ', 'an unknown want is no choice');
+  assert.equal(open('?prod=todo&of=phd&plat=ios', undefined, pick), 'todo android runs phd ios  ios mac', 'To do leaves the choice alone');
+});
+
+// The roadmap of a product with no table (user, 2026-12-29: the desktop and web products' Kanbans). A product of the
+// test's own, library/zzboards/ (removed afterwards), stands for one read from two tabs.
+test('a product with a roadmap and no table is listed after the ones with features; its roadmap note names each platform\'s tab (2026-12-29)', t => {
+  const ZZ = join(LIBRARY, 'zzboards');
+  t.after(() => rmSync(ZZ, { recursive: true, force: true }));
+  rmSync(ZZ, { recursive: true, force: true }); mkdirSync(join(ZZ, 'some-feature'), { recursive: true });
+  writeFileSync(join(ZZ, 'product.json'), JSON.stringify({ name: 'Board test', roadmap: { sheet_id: 'sheetA', tab: 'mobile', gid: '11', sources: [{ sheet_id: 'sheetB', tab: 'desk', gid: '22', platforms: ['pc', 'mac'] }] } }));
+  writeFileSync(join(ZZ, 'releases.json'), JSON.stringify({ read: '2026-12-29', releases: [{ platform: 'pc', version: '3.1.0', gm: '2027-02-01', gm_from: 'fcs' }] }));
+  writeFileSync(join(ZZ, 'some-feature', 'release.json'), JSON.stringify({ pc: { version: '25.0.10.4', items: ['An item'] }, mac: '17.2', ios: { version: 'v17.2.0' }, android: { version: 'soon' } }));
+  // the note: the product's own keys are its first tab's, `by` the tab that gives each platform
+  const info = roadmapInfo('zzboards')!;
+  assert.equal(info.tab, 'mobile'); assert.equal(info.read, '2026-12-29');
+  assert.equal(info.url, 'https://docs.google.com/spreadsheets/d/sheetA/edit?gid=11#gid=11');
+  assert.deepEqual(Object.keys(info.by).sort(), ['android', 'ios', 'mac', 'pc']);
+  assert.deepEqual([info.by.ios, info.by.android].map(x => x.tab), ['mobile', 'mobile']);
+  assert.deepEqual(info.by.pc, { tab: 'desk', url: 'https://docs.google.com/spreadsheets/d/sheetB/edit?gid=22#gid=22' });
+  assert.deepEqual(info.by.mac, info.by.pc);
+  // a table is placed by the roadmap's own reading of a version: two parts padded, a fourth part kept
+  assert.deepEqual(planned('zzboards/some-feature', 'pc'), { version: '25.0.10.4', items: ['An item'] });
+  assert.deepEqual(['mac', 'ios', 'android'].map(p => planned('zzboards/some-feature', p)?.version ?? null), ['17.2.0', '17.2.0', null]);
+  // why a tab was not read is kept on this computer per platform: read back in a process with a state folder of its own
+  const home = mkdtempSync(join(tmpdir(), 'pages-roadmap-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const probe = `
+    import { markChecked } from './scripts/lib/roadmap.ts';
+    import { roadmapInfo } from './scripts/lib/boards.ts';
+    markChecked('zzboards', undefined, { pc: 'desk: HTTP 404', mac: 'desk: HTTP 404' });
+    const one = roadmapInfo('zzboards');
+    markChecked('zzboards', 'mobile: no header row; desk: HTTP 404', { ios: 'mobile: no header row', android: 'mobile: no header row', pc: 'desk: HTTP 404', mac: 'desk: HTTP 404' });
+    console.log(JSON.stringify({ one, all: roadmapInfo('zzboards') }));`;
+  const ran = spawnSync(process.execPath, ['--input-type=module', '-e', probe], { cwd: join(import.meta.dirname, '..', '..'), encoding: 'utf8', timeout: 20_000, env: { ...process.env, HOME: home, USERPROFILE: home } });
+  assert.equal(ran.status, 0, ran.stderr);
+  const { one, all } = JSON.parse(ran.stdout.trim().split('\n').at(-1)!);
+  assert.equal(one.error, '', 'one tab failed: the read as a whole did not');
+  assert.equal(one.by.pc.error, 'desk: HTTP 404'); assert.equal(one.by.mac.error, 'desk: HTTP 404');
+  assert.ok(!('error' in one.by.ios) && !('error' in one.by.android), 'the tab that was read has no error');
+  assert.match(one.checked, /^\d{4}-\d\d-\d\dT/);
+  assert.equal(all.error, 'mobile: no header row; desk: HTTP 404');
+  assert.deepEqual([all.by.ios.error, all.by.pc.error], ['mobile: no header row', 'desk: HTTP 404']);
+  // the list: every product folder with a roadmap is there, the ones with no table or draft after the others and
+  // with no feature (so no To do summary is made of them); never a folder a test made for itself
+  const boards = listBoards() as any[], ids = boards.map(p => p.id);
+  assert.ok(!ids.includes('zzboards'), 'a test\'s own folder is not a product of the Dashboard');
+  for (const id of productFolders().filter(id => !/^zz/.test(id) && roadmapConfig(id))) assert.ok(ids.includes(id), `${id} has a roadmap and is listed`);
+  const bare = boards.findIndex(p => !p.features.length);
+  if (bare >= 0) assert.ok(boards.slice(bare).every(p => !p.features.length), 'the products with no table come last');
+  for (const p of boards) {
+    assert.ok(p.features.length || p.roadmap, `${p.id} is listed for its tables or its roadmap`);
+    assert.ok(Array.isArray(p.releases) && Array.isArray(p.at_suites));
+    for (const s of roadmapSources(p.id)) for (const pl of s.platforms) assert.equal(p.roadmap.by[pl].tab, s.tab, `${p.id} ${pl}`);
+  }
+});
+
+// The platform menu (user, 2026-12-29): a platform is offered for a table, for roadmap rows, or on CS issues for
+// customer-support data; the lines are the page's own, cut out of render().
+test('the platform menu offers a platform with roadmap rows and no table, and a product with only a roadmap opens on it (2026-12-29)', () => {
+  const tpl = readFileSync(join(import.meta.dirname, '..', 'boards-page.tpl'), 'utf8');
+  const a = tpl.indexOf('  const nPlat = pl =>'), b = tpl.indexOf('\n  landVer();', a), plats = /PLATS = (\[[^\]]+\])/.exec(tpl)![1];
+  assert.ok(a >= 0 && b > a);
+  type Pick = { plat: string; fell: string | null };
+  const run = new Function('D', 'VIEW', 'mine', 'PICK', `const PLATS = ${plats}; ${tpl.slice(a, b)}; return { plat: VIEW.plat, offered: PLATS.filter(okPlat) };`) as
+    (D: object, VIEW: { prod: string; plat: string; tab: string }, mine: { p: { platform: string } }[], PICK: Pick) => { plat: string; offered: string[] };
+  // one draw of a page just opened (nothing chosen or fallen to before)
+  const gate = (D: object, VIEW: { prod: string; plat: string; tab: string }, mine: { p: { platform: string } }[]) => run(D, VIEW, mine, { plat: '', fell: null });
+  const rows = (...pl: string[]) => pl.map(platform => ({ platform, version: '1.0.0', gm: '2027-01-01' })), tables = (...pl: string[]) => pl.map(platform => ({ p: { platform } }));
+  const TABS = ['runs', 'at', 'live', 'rel', 'wish'];
+  // tables on two platforms, roadmap rows on a third: all three offered on every tab, and the third stays chosen
+  const mixed = { products: [{ id: 'zed', releases: rows('pc', 'android') }], cs: {} };
+  for (const tab of TABS) assert.deepEqual(gate(mixed, { prod: 'zed', plat: 'pc', tab }, tables('android', 'android', 'ios')), { plat: 'pc', offered: ['pc', 'android', 'ios'] }, tab);
+  assert.equal(gate(mixed, { prod: 'zed', plat: 'mac', tab: 'runs' }, tables('android', 'android', 'ios')).plat, 'android', 'nothing on Mac: the platform with the most tables');
+  // no table at all: the first platform of the menu with roadmap rows, on every tab
+  const bare = { products: [{ id: 'zed', releases: rows('mac', 'pc') }], cs: { zed: ['ios', 'android'] } };
+  for (const tab of TABS) assert.equal(gate(bare, { prod: 'zed', plat: 'android', tab }, []).plat, tab === 'rel' ? 'android' : 'pc', tab);
+  assert.deepEqual(gate(bare, { prod: 'zed', plat: 'mac', tab: 'at' }, []), { plat: 'mac', offered: ['pc', 'mac'] });
+  assert.deepEqual(gate(bare, { prod: 'zed', plat: 'mac', tab: 'rel' }, []).offered, ['pc', 'mac', 'android', 'ios'], 'CS issues adds the platforms with customer-support data');
+  // neither a table nor a roadmap row: customer-support data on CS issues, else no platform
+  const cs = { products: [], cs: { zed: ['ios', 'mac'] } };
+  assert.deepEqual(gate(cs, { prod: 'zed', plat: 'android', tab: 'rel' }, []), { plat: 'ios', offered: ['mac', 'ios'] });
+  assert.deepEqual(gate(cs, { prod: 'zed', plat: 'android', tab: 'runs' }, []), { plat: '', offered: [] });
+  // roadmap rows come before customer-support data when nothing is chosen
+  assert.equal(gate(bare, { prod: 'zed', plat: '', tab: 'rel' }, []).plat, 'pc');
+  // The reader's own choice survives a product that lacks it: Android, then a product with only a PC roadmap (shown on
+  // PC, on every tab), then a product with tables on Android and a roadmap on PC: Android again, not the PC roadmap.
+  const PICK: Pick = { plat: '', fell: null }, VIEW = { prod: 'zed', plat: 'android', tab: 'runs' }, onlyPc = { products: [{ id: 'zed', releases: rows('pc') }], cs: {} };
+  assert.equal(run(mixed, VIEW, tables('android', 'ios'), PICK).plat, 'android');
+  assert.equal(run(onlyPc, VIEW, [], PICK).plat, 'pc');
+  VIEW.tab = 'at'; assert.equal(run(onlyPc, VIEW, [], PICK).plat, 'pc');
+  assert.equal(run(mixed, VIEW, tables('android', 'ios'), PICK).plat, 'android');
+  // a platform chosen while on the fallen-to product is a choice like any other
+  assert.equal(run(onlyPc, VIEW, [], PICK).plat, 'pc');
+  VIEW.plat = 'pc'; PICK.fell = null;   // as an address naming PC does on a fresh page
+  assert.equal(run(mixed, VIEW, tables('android', 'ios'), PICK).plat, 'pc');
+});
+
+test('a release its sheet gives no GM date shows its date as FCS (2026-12-29)', () => {
+  const tpl = readFileSync(join(import.meta.dirname, '..', 'boards-page.tpl'), 'utf8');
+  const line = (name: string) => tpl.split('\n').find(l => l.trimStart().startsWith(`const ${name} = `))!;
+  assert.ok(line('gmWord') && line('gmHtml'));
+  const D = { products: [{ id: 'zed', releases: [{ platform: 'pc', version: '8.27.0', gm: '2027-01-21', gm_from: 'fcs' }, { platform: 'pc', version: '8.26.0', gm: '2026-12-24' }, { platform: 'mac', version: '8.27.0', gm: '2027-02-01' }] }] };
+  const page = (plat: string, lang = 'en') => new Function('D', 'VIEW', 'L', `${line('gmWord')}
+    const tx = (en, zh) => L === 'zh' ? zh : en, cbEsc = s => s, relOf = v => D.products[0].releases.find(r => r.platform === VIEW.plat && r.version === v);
+    ${line('gmHtml')}
+    return { gmWord, gmHtml };`)(D, { prod: 'zed', plat }, lang) as { gmWord(v: string): string; gmHtml(v: string): string };
+  assert.deepEqual(['8.27.0', '8.26.0', '9.9.9'].map(page('pc').gmWord), ['FCS', 'GM', 'GM']);
+  assert.equal(page('mac').gmWord('8.27.0'), 'GM', 'each platform by its own rows');
+  assert.equal(page('pc').gmHtml('8.27.0'), '<span title="FCS date on the Kanban roadmap: the sheet gives this release no GM date">FCS <b>2027-01-21</b></span>');
+  assert.equal(page('pc', 'zh').gmHtml('8.27.0'), '<span title="Kanban 路線圖上的 FCS 日期：表單未提供此版本的 GM 日期">FCS <b>2027-01-21</b></span>');
+  assert.equal(page('pc').gmHtml('8.26.0'), '<span title="GM date on the Kanban roadmap">GM <b>2026-12-24</b></span>');
+  assert.equal(page('pc').gmHtml('9.9.9'), '');
+  // a page with no product list yet (the first draw of another page's helpers) still says GM
+  assert.equal(new Function('D', 'VIEW', `${line('gmWord')} return gmWord('1.0.0');`)({}, {}), 'GM');
 });
