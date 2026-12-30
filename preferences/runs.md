@@ -108,7 +108,7 @@ Pointers: *overlay* = `ebug-tr-filer/references/spec-agent-v2-overlay.md`; `conf
   *What a segment does* step 1, run step 3).
 - **Codex usage in the run folder (2026-12-15).** A run made with Codex keeps its AI usage in
   `<run dir>/tokens-codex.jsonl`, written by `run-log.ts <run dir> usage --write` on the computer that ran it and
-  committed with the run; `usage` prints both ledgers per segment, each weighed by its own model's price ratios
+  committed with the run; `usage` prints both ledgers per segment, each weighed by its own vendor's fixed weights
   (`run.md` › *Time and token summary*).
 - **To do after every test on a device (2026-12-10).** The last step of every run on a phone or computer (a full
   run, a recheck, an MUI run, a design check's captures, a TR's bug verification), finished, stopped or blocked, is

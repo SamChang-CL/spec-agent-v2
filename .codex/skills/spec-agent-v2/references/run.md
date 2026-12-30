@@ -415,8 +415,9 @@ list in `carry-dry.json`)
   (`~/.codex/sessions/`) and adds the run's responses to `<run dir>/tokens-codex.jsonl`: every response of a
   worker thread that worked on the run, of its approval reviewer, and the orchestrator's inside the run's active
   spans. Run it on the computer that ran the run and commit the file with it. `run-log.ts <run dir> usage` prints
-  both ledgers per segment, each message weighed by its own model's price ratios (`scripts/lib/codex-usage.ts`
-  `MODEL_WEIGHTS`; Codex's are an assumption until the team sets them), and `run-compare.ts … --ledger` compares
+  both ledgers per segment, each message weighed by its own vendor's fixed weights (`scripts/lib/codex-usage.ts`
+  `MODEL_WEIGHTS`; Claude's are the units of the seat calibration, not the current prices; Codex's are an assumption
+  until the team sets them), and `run-compare.ts … --ledger` compares
   two runs on those figures. The Progress page shows a Codex run's tokens beside Claude's (「AI tokens」, a Codex
   line in each row) and tops up the ledger of a run active in the last 36 hours; a run made mostly with Codex shows its share of
   the Codex plan where a Claude run shows its share of the seat. Codex logs the account's limit reading with every

@@ -364,7 +364,7 @@ export function block(run: Run, name: Block): string {
     if (!u.rows.length) body.push('## AI usage', '', `No AI usage is recorded for this run: neither \`tokens.jsonl\` (Claude, kept by the pages server) nor \`${CODEX_LEDGER}\` (Codex, \`run-log.ts <run dir> usage --write\`) holds a message of it.`);
     else body.push('## AI usage', '', table(['Segment', 'Made with', 'Model', 'AI steps', 'Uncached input', 'Cache write', 'Cache read', 'Output', 'Raw tokens', 'Weighted'],
       [...u.rows.map(r => sum([r], r.segment, r.vendor)), ...vendors.map(v => sum(u.rows.filter(r => r.vendor === v), '**Total**', v))]), '',
-      `Weighted: input-token equivalents by each model's own price ratios (${MODEL_WEIGHTS.map(w => `${w.vendor} input ${w.input}, cache write ${w.cacheWrite}, cache read ${w.cacheRead}, output ${w.output}`).join('; ')}). A message counts for the segment of the next case recorded after it.${u.assumed.length ? ` Assumed, not set by the team: ${u.assumed.join('; ')}.` : ''}`);
+      `Weighted: input-token equivalents by each vendor's fixed weights (${MODEL_WEIGHTS.map(w => `${w.vendor} input ${w.input}, cache write ${w.cacheWrite}, cache read ${w.cacheRead}, output ${w.output}`).join('; ')}). Claude's are the units of the seat calibration, not the current prices. A message counts for the segment of the next case recorded after it.${u.assumed.length ? ` Assumed, not set by the team: ${u.assumed.join('; ')}.` : ''}`);
   } else if (name === 'time') {
     const t = run.time;
     if (!t) body.push('## Time', '', 'Not enough activity recorded.');
