@@ -518,6 +518,7 @@ For machine readiness, name a workflow or request a full setup check.
 | Run a table | "Run the AI Mini Drama Android table on the phone, phase by phase" |
 | Continue a run | "Continue the run" (resumes from the last checkpoint) |
 | Estimate app credits (`credits`) | "How many credits will the remaining cases need, including a margin for retries?" |
+| Forecast a run (`effort`) | "How many tokens and phone hours will this table take, and how much of a seat's week is that?" |
 | Inspect a run (`run-analysis`) | "Show raw tokens, estimated usage, account-wide percentages and time for this run. Compare segment A with the last round." |
 | Check repeat runs (`replay`) | "From past runs, which routes could we replay and what could carrying known failures forward miss?" |
 | Compare completed runs | "Compare the original and new test processes for managers" ([report format](.claude/skills/spec-agent-v2/references/run-comparison.md)) |
@@ -1061,6 +1062,7 @@ current list.
 | `crash-rate` | Crash rates from the connected iDelphiva account and open eBugs from eCL on Crashes & known bugs. CS issues shows the D+7 and D+30 readings by version and checks S1 CS eBugs and D+7 crash-free users. Hub sync can include these readings. |
 | `cs-report` | CS summary opens ticket groups by default. Browse store reviews, linked issues, CS eBugs, unassigned issues and cumulative feature requests. Hub sync can include these readings. |
 | `gai-engines` | Microsoft 365 MCP supplies the original SharePoint workbook. The script extracts engine names, status, schedules and report links without opening a browser or registering a Graph app. Hub sync can include the reading. |
+| `test-effort` | Forecasts a run's AI tokens, share of a seat's week and phone time from its table, and checks the forecast after the run |
 | `capabilities` | [Ask anything about the repo](#what-to-ask-for), diagnose a problem, choose a workflow or check this computer. See the [guides](.claude/skills/capabilities/references/guides.md) for actions, phone setup and access. |
 | `install` | `/install`: installs the software this computer lacks (macOS and Windows), everything the repo can use on this OS or only what a named part needs; plan first, only what is missing, licences and anything with a password stay yours (`scripts/install.ts`) |
 
@@ -1133,6 +1135,7 @@ files by default. The internal helpers below are called by their owners.
 | `device-android.ts <run dir> <command>` | The same on Android, plus `back`, `wifi`, `build`, `logcat`, `pull-logs` |
 | `app-setup.ts <run dir> <command>` | Build check, reinstall, first launch, developer server, log pulls, sandbox credit top-up (`topup --need auto --confirm`) |
 | `credits.ts <run dir> [--segment <id>] [--balance <N>]` | Estimate credits for remaining cases. `--balance` also records the balance check. |
+| `effort.ts <product>/<feature> <platform> [--csv <cases.csv>] [--cases IDs] [--heavy IDs] [--light IDs] [--list] [--json]` \| `effort.ts check <run dir> [--json]` | Forecast a run's AI tokens and phone time from its table, or set the forecast against a finished run. The figures are in `library/effort-model.json`. |
 | `phone-settings.ts <command> <serial> …` | Android notifications, permissions and gallery contents a row needs |
 | `run-log.ts <run dir> <command>` | Record results, dispositions, phases, gates, checkpoints and observations. Inspect `retest`, `time --cases` and `usage` (Claude and Codex by segment). `wait <ID> start\|end` records generation waits. At wrap-up use `wrapup`, `report-tables --write` and `finish` to check completeness. |
 | `run-log.ts <run dir> import <results.csv\|json> [--shots <folder>] [--map "<word>=<Result>[:<disposition>]"] [--table <csv>] [--dry]` | Bring in results recorded outside the run log (a desktop run, another tool): records each case, copies its evidence into the run's `screenshots/`, and stops on a result word it does not know until `--map` says what it means. |

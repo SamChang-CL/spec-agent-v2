@@ -230,6 +230,16 @@ below). For one capability's software: `node scripts/install.ts <its id> --apply
   used a default cost. Compare with a supplied balance in chat. Omit `--balance` for a preview because it
   records a check. Leave purchases and balance changes to a requested run under the product's rules.
 
+## effort: a run's tokens and phone time before it starts (`test-effort`)
+
+- **Pick it when** you plan a run or a seat's week and need the AI tokens and phone hours in advance.
+  - What a finished run used → `run-analysis`. In-app credits → `credits`.
+- **Set up once** with Node. Nothing else is needed for a forecast from a table.
+- **Use** "How many tokens and hours will this table take?" Run
+  `node scripts/effort.ts <product>/<feature> <platform>`, with `--csv` for a draft's table. It prints the cases,
+  the heavy ones, tokens, share of the week and phone time, each with its range, and the last full run's real figures.
+- After the run, `node scripts/effort.ts check <run dir>` sets the forecast against what the run used.
+
 ## run-comparison: completed runs compared for managers (`spec-agent-v2`)
 
 - **Pick it when** managers ask how two ways of testing, two agents or two runs compare in time, cost and findings.
