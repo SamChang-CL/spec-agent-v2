@@ -388,7 +388,7 @@ The built-in Try with inspirations section still shows 「AI-generated content�
 Individual thumbnails have no additional AI tags.",P1,"R-002, R-003, R-005",REQ-006 · Figma 87:7364 · Figma 38:13693
 TC-017,Video Edit by Chat,Video Edit by Chat is open with a personal video available.,Inspect 「Try with inspirations」 below the prompt.,"One 「AI-generated content」 line sits 2 units below the title.
 No thumbnail carries an AI tag.",P1,"R-003, R-005",Figma 38:13693
-TC-018,Video Edit by Chat,Video Edit by Chat is open with a personal video available.,Compare 「More」 with the section title and the disclosure.,「More」 aligns with the title row above the disclosure.,P2,R-015,Figma 38:13693
+TC-018,Video Edit by Chat,Video Edit by Chat is open with a personal video available.,Compare 「More」 with the section title and the disclosure.,"「More」 is on the same row as the 「AI-generated content」 line, below the title row.",P2,R-015,PM ruling KC #aae05d9bdb0a. · Figma 38:13693
 TC-019,Video Edit by Chat,Video Edit by Chat is open with a personal video available.,Tap 「More」 beside 「Try with inspirations」.,"One 「AI-generated content」 line sits 2 units below the title.
 No thumbnail carries an AI tag.",P1,"R-003, R-005",Inspect the expanded inspiration sheet. · Figma 38:13693
 TC-020,Video Edit by Chat,The expanded inspiration sheet is open over the imported video.,Close the sheet using its X.,"The inspiration row has a single disclosure.
@@ -409,6 +409,7 @@ TC-025,AI creation tools,Image to Video › Custom shows a titled inspiration co
 No thumbnail carries an AI tag.",P1,"R-001, R-003, R-005",Figma 49:19759
 TC-026,AI creation tools,Image to Video › Template shows a titled template collection.,Inspect the title and all visible template thumbnails in Image to Video › Template.,"One 「AI-generated content」 line sits 2 units below the title.
 No thumbnail carries an AI tag.",P1,"R-001, R-003, R-005",Figma 49:19759
+TC-175,AI creation tools,Image to Video › Template shows a titled template collection.,Compare 「View more」 with the 「Select a Template」 title and the disclosure.,"「View more」 is on the same row as the 「AI-generated content」 line, below the title row.",P2,R-015,PM ruling KC #aae05d9bdb0a. · Figma 49:19759
 TC-165,AI creation tools,"The Image to Video template list is open with the All, Female and Male tabs and the category chips.","1. Inspect the area between the category chips and the first row of templates.
 2. Switch from All to Female.","On both tabs, one 「AI-generated content」 line sits below the chips, 8 units above the content.
 No thumbnail carries an AI tag.",P1,"R-001, R-003, R-016",Confirm the route to this list on the device. The titled strip is TC-026. · Figma 49:21230
@@ -452,7 +453,7 @@ TC-038,Templates and previews,An Image to Video template is available in the Tem
 The same block has no disclosure text.",P1,"R-004, R-006",Template preview only. See the separate Image to Video Demo page case. · Figma 38:12998
 TC-039,AI Mini Drama,AI Mini Drama is on the assistant landing page.,Inspect 「Start from a template」.,"One 「AI-generated content」 line sits 2 units below the title.
 No thumbnail carries an AI tag.",P1,"R-003, R-005",Figma 76:12097
-TC-040,AI Mini Drama,AI Mini Drama is on the assistant landing page.,Compare the More action with the heading.,"More shares the heading row, above the disclosure.",P2,R-015,Figma 76:12097
+TC-040,AI Mini Drama,AI Mini Drama is on the assistant landing page.,Compare 「More」 with the section title and the disclosure.,"「More」 is on the same row as the 「AI-generated content」 line, below the title row.",P2,R-015,PM ruling KC #aae05d9bdb0a. · Figma 76:12097
 TC-041,AI Mini Drama,AI Mini Drama › Start from a template › More is open.,Locate the 「Office Romance」 row.,"One 「AI-generated content」 line sits 2 units below the title.
 No thumbnail carries an AI tag.",P2,"R-003, R-005",Figma 76:12097
 TC-042,AI Mini Drama,AI Mini Drama › Start from a template › More is open.,Locate the 「Fantasy World」 row.,"One 「AI-generated content」 line sits 2 units below the title.
@@ -473,7 +474,7 @@ TC-049,AI Mini Drama,An AI character has an enlarged preview in the library.,Ope
 No text disclosure is repeated in this block.",P1,"R-004, R-006, R-009",Figma 76:12097
 TC-050,AI Mini Drama,An existing conversation contains a multi-scene Storyboard Result.,Inspect the scene list under 「Storyboard Result」.,"One 「AI-generated content」 line sits 2 units below the title.
 No thumbnail carries an AI tag.",P1,"R-003, R-005",Figma 76:12097
-TC-051,AI Mini Drama,An existing conversation contains a multi-scene Storyboard Result.,Compare 「View more」 with 「Storyboard Result」.,"「View more」 aligns with the heading, above the disclosure.",P2,R-015,Figma 76:12097
+TC-051,AI Mini Drama,An existing conversation contains a multi-scene Storyboard Result.,Compare 「View more」 with the 「Storyboard Result」 title and the disclosure.,"「View more」 is on the same row as the 「AI-generated content」 line, below the title row.",P2,R-015,PM ruling KC #aae05d9bdb0a: the Figma frame draws it between the title and the disclosure and is to be corrected. · Figma 76:12097
 TC-052,AI Mini Drama,An existing conversation contains a multi-scene Storyboard Result.,Open Scene 1 with two storyboard images.,"One 「AI-generated content」 line sits 2 units below the title.
 No thumbnail carries an AI tag.",P1,"R-003, R-005",Figma 76:12097
 TC-053,AI Mini Drama,Scene 1 is open with a next-scene arrow.,Tap the right arrow to display Scene 2.,"The disclosure appears once under Scene 2.

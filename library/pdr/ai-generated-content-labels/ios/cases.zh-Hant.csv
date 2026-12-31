@@ -62,7 +62,7 @@ TC-081,AI Magic 示範頁,"AI Magic 有此捷徑。
 標籤距左上角兩邊各 8。
 受遮擋時依序改用左下角、右上角。
 同一預覽不另加「AI-generated content」文字。
-標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · 暫用路徑。請先在 iPhone 核對入口名稱及實際畫面，再檢查標籤。 · Figma 87:7364,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · 暫用路徑。請先在 iPhone 核對入口名稱及實際畫面，再檢查標籤。 · Figma 87:7364,未變更,
 TC-079,AI Magic 示範頁,"AI Magic 有此捷徑。
 「Don't show again」維持未勾選。","1. 開啟 AI Magic › Video Edit by Chat。
 2. 觀看「Try It Now」上方的「Video Edit by Chat」示範。
@@ -195,7 +195,7 @@ TC-167,AI Magic 示範頁,"AI Magic 有此捷徑。
 標籤距左上角兩邊各 8。
 受遮擋時依序改用左下角、右上角。
 同一預覽不另加「AI-generated content」文字。
-標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,新增,REQ-021 · 實機檢查發現此示範頁，原本沒有專屬測項。
+標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,未變更,
 TC-168,AI Magic 示範頁,"AI Magic 有此捷徑。
 「Don't show again」維持未勾選。","1. 開啟 AI Magic › Video Object Removal。
 2. 觀看「Try it now」上方的「Video Object Removal」示範。
@@ -203,7 +203,7 @@ TC-168,AI Magic 示範頁,"AI Magic 有此捷徑。
 標籤距左上角兩邊各 8。
 受遮擋時依序改用左下角、右上角。
 同一預覽不另加「AI-generated content」文字。
-標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,新增,REQ-021 · 實機檢查發現此示範頁，原本沒有專屬測項。
+標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,未變更,
 TC-147,首頁捷徑示範頁,"Home 第一頁 有此捷徑。
 「Don't show again」維持未勾選。","1. 開啟 Home › Video Edit by Chat。
 2. 觀看「Try It Now」上方的「Video Edit by Chat」示範。
@@ -243,7 +243,7 @@ TC-151,首頁捷徑示範頁,"Home 第一頁 有此捷徑。
 標籤距左上角兩邊各 8。
 受遮擋時依序改用左下角、右上角。
 同一預覽不另加「AI-generated content」文字。
-標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · 暫用路徑。請先在 iPhone 核對入口名稱及實際畫面，再檢查標籤。 · Figma 87:7364,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · 暫用路徑。請先在 iPhone 核對入口名稱及實際畫面，再檢查標籤。 · Figma 87:7364,未變更,
 TC-108,首頁捷徑示範頁,"Home 第一頁 有此捷徑。
 「Don't show again」維持未勾選。","1. 開啟 Home › AI Video Upscaler。
 2. 觀看「Try It Now」上方的「AI Video Upscaler」示範。
@@ -332,22 +332,22 @@ TC-159,首頁捷徑示範頁,"Home › AI-Powered Creation 有此捷徑。
 受遮擋時依序改用左下角、右上角。
 同一預覽不另加「AI-generated content」文字。
 標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",暫用路徑。請先在 iPhone 核對入口名稱及實際畫面，再檢查標籤。 · Figma 87:7364,未變更,
-TC-169,首頁捷徑示範頁,"Home 第一頁有此捷徑。
+TC-169,首頁捷徑示範頁,"Home 第一頁 有此捷徑。
 「Don't show again」維持未勾選。","1. 開啟 Home › Video Object Removal。
 2. 觀看「Try it now」上方的「Video Object Removal」示範。
 3. 不選取媒體，直接返回。","「Video Object Removal」主預覽在播放期間持續顯示一個 24 × 16 的「AI」標籤。
 標籤距左上角兩邊各 8。
 受遮擋時依序改用左下角、右上角。
 同一預覽不另加「AI-generated content」文字。
-標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,新增,REQ-021 · 實機檢查發現此示範頁，原本沒有專屬測項。
-TC-170,首頁捷徑示範頁,"Home 第二頁有此捷徑。
+標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,未變更,
+TC-170,首頁捷徑示範頁,"Home 第二頁 有此捷徑。
 「Don't show again」維持未勾選。","1. 開啟 Home › Video Quick Actions。
 2. 觀看「Try it now」上方的「Video Quick Actions」示範。
 3. 不選取媒體，直接返回。","「Video Quick Actions」主預覽在播放期間持續顯示一個 24 × 16 的「AI」標籤。
 標籤距左上角兩邊各 8。
 受遮擋時依序改用左下角、右上角。
 同一預覽不另加「AI-generated content」文字。
-標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,新增,REQ-021 · 實機檢查發現此示範頁，原本沒有專屬測項。
+標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,未變更,
 TC-164,問號教學影片,先清除 App 資料，讓 Reel Creator 回到從未開啟過的狀態。,"1. 第一次開啟 Home › Reel Creator。
 2. 關閉前，查看「What is Reel Creator?」。","不必點問號，就會自動出現「What is Reel Creator?」。
 預覽左上角只有一個 24 × 16 的「AI」標籤，距預覽上緣和左緣各 8。
@@ -391,7 +391,7 @@ TC-171,Timeline 示範頁,"已在編輯器開啟專案，時間軸上未選取�
 標籤距左上角兩邊各 8。
 受遮擋時依序改用左下角、右上角。
 同一預覽不另加「AI-generated content」文字。
-標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,新增,REQ-023 · 實機檢查發現從 Timeline 進入會出現此示範頁，原本沒有測項。
+標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,未變更,
 TC-172,Timeline 示範頁,"已在編輯器開啟專案，時間軸上未選取任何項目。
 「Don't show again」維持未勾選。","1. 從編輯器工具列開啟 AI Magic › Image to Video。
 2. 觀看「Try it now」上方的「Image to Video」示範。
@@ -399,7 +399,7 @@ TC-172,Timeline 示範頁,"已在編輯器開啟專案，時間軸上未選取�
 標籤距左上角兩邊各 8。
 受遮擋時依序改用左下角、右上角。
 同一預覽不另加「AI-generated content」文字。
-標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,新增,REQ-023 · 實機檢查發現從 Timeline 進入會出現此示範頁，原本沒有測項。
+標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,未變更,
 TC-173,Timeline 示範頁,"已在編輯器開啟專案，時間軸上未選取任何項目。
 「Don't show again」維持未勾選。","1. 從編輯器工具列開啟 AI Magic › AI Art。
 2. 觀看「Try it now」上方的「AI Art」示範。
@@ -407,12 +407,12 @@ TC-173,Timeline 示範頁,"已在編輯器開啟專案，時間軸上未選取�
 標籤距左上角兩邊各 8。
 受遮擋時依序改用左下角、右上角。
 同一預覽不另加「AI-generated content」文字。
-標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,新增,REQ-023 · 實機檢查發現從 Timeline 進入會出現此示範頁，原本沒有測項。
+標籤不遮擋控制項，返回後不殘留。",P1,"R-001, R-004, R-006, R-007, R-009, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認會出現此示範頁。 · Figma 87:7364,未變更,
 TC-077,直接進入工具,"先登入 App。
 未登入時，Text to Image 會要求登入。","1. 進入 AI Magic › Text to Image。
 2. 檢查「Model」上是否殘留示範標籤。
 3. 不生成或匯出，直接返回。","進入工具前沒有示範頁。
-「Model」上不殘留示範標籤。",P2,"R-004, R-019, R-021",暫用路徑。請先在 iPhone 核對入口名稱及實際畫面，再檢查標籤。 · Figma 87:7364,修改,REQ-022 · iOS 的 Text to Image 沒有示範頁。
+「Model」上不殘留示範標籤。",P2,"R-004, R-019, R-021",暫用路徑。請先在 iPhone 核對入口名稱及實際畫面，再檢查標籤。 · Figma 87:7364,未變更,
 TC-089,直接進入工具,沿用 iOS 目前的使用狀態，確認捷徑可見。,"1. 進入 Home 第二頁 › Photo Enhance。
 2. 檢查「Add Media」上是否殘留示範標籤。
 3. 不生成或匯出，直接返回。","「Add Media」上不殘留示範標籤。
@@ -422,7 +422,7 @@ TC-160,直接進入工具,"Home › AI-Powered Creation 顯示「Create with Veo
 將圖卡往左滑即可找到。","1. 開啟 Home › AI-Powered Creation › Create with Veo3.1。
 2. 檢查「Add Media」上是否殘留示範標籤。
 3. 不選取媒體，直接返回。","直接開啟「Add Media」，之前沒有示範頁。
-「Add Media」上不殘留示範標籤。",P2,"R-004, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認。從 Image to Video 捷徑進入則有示範頁，見 TC-149。 · Figma 87:7364,修改,REQ-022 · 此圖卡在 iPhone 上直接開啟「Add Media」，不應有示範頁。
+「Add Media」上不殘留示範標籤。",P2,"R-004, R-019, R-021",已在 iPhone 16.9.0 (190090) 確認。從 Image to Video 捷徑進入則有示範頁，見 TC-149。 · Figma 87:7364,未變更,
 TC-007,首頁,首頁主視覺是下方帶文案的 AI 橫幅。,查看首頁捷徑上方的橫幅。,"「AI」標籤只出現在左下角，距圖片左緣 12。
 標籤底部距下方文案上緣 12。",P1,"R-004, R-006, R-013, R-014",Figma 44:7372,未變更,
 TC-008,首頁,首頁主視覺是下方帶文案的 AI 橫幅。,往下捲動至「What’s Trending」。,列表不顯示「AI-generated content」，縮圖也不加 AI 標籤。,P1,R-014,Figma 44:7372,未變更,
@@ -445,7 +445,7 @@ TC-016,聊天編輯影片,Video Edit by Chat 支援選取自有影片，同畫�
 各縮圖不重複加上 AI 標籤。",P1,"R-002, R-003, R-005",使用者釐清的標註原則 REQ-006 · Figma 87:7364 · Figma 38:13693,未變更,
 TC-017,聊天編輯影片,已開啟 Video Edit by Chat，備有使用者自有影片。,查看提示詞下方的「Try with inspirations」。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
 各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",Figma 38:13693,未變更,
-TC-018,聊天編輯影片,已開啟 Video Edit by Chat，備有使用者自有影片。,比對「More」、區塊標題和標註文字的位置。,「More」與標題同一行，位於標註文字上方。,P2,R-015,Figma 38:13693,未變更,
+TC-018,聊天編輯影片,已開啟 Video Edit by Chat，備有使用者自有影片。,比對「More」、區塊標題和標註文字的位置。,「More」與「AI-generated content」標註文字同一行，位於標題列下方。,P2,R-015,PM 裁定 KC #aae05d9bdb0a。 · Figma 38:13693,修改,REQ-027 · PM 已回覆 Q-3：所有區塊的按鈕都放在標註文字那一行。
 TC-019,聊天編輯影片,已開啟 Video Edit by Chat，備有使用者自有影片。,點選「Try with inspirations」右側的「More」。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
 各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",檢查展開的靈感面板。 · Figma 38:13693,未變更,
 TC-020,聊天編輯影片,已在匯入影片的畫面上開啟靈感面板。,點選 X 關閉面板。,"靈感橫列只有一行標註。
@@ -466,6 +466,7 @@ TC-025,AI 創作工具,Image to Video › Custom 顯示有標題的範例區。,
 各縮圖都沒有 AI 標籤。",P1,"R-001, R-003, R-005",Figma 49:19759,未變更,
 TC-026,AI 創作工具,Image to Video › Template 顯示有標題的範例區。,查看 Image to Video › Template 的區塊標題及所有可見縮圖。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
 各縮圖都沒有 AI 標籤。",P1,"R-001, R-003, R-005",Figma 49:19759,未變更,
+TC-175,AI 創作工具,Image to Video › Template 顯示有標題的範例區。,比對「View more」、「Select a Template」標題和標註文字的位置。,「View more」與「AI-generated content」標註文字同一行，位於標題列下方。,P2,R-015,PM 裁定 KC #aae05d9bdb0a。 · Figma 49:19759,新增,REQ-028 · PM 的答案也適用此區塊，原本沒有測項檢查按鈕位置。
 TC-165,AI 創作工具,已開啟 Image to Video 範本清單，上方有 All、Female、Male 分頁和分類選項。,"1. 查看分類選項和第一列範本之間的區域。
 2. 從 All 切換到 Female。","兩個分頁都只在分類選項下方顯示一行「AI-generated content」，與內容間隔 8。
 縮圖都沒有 AI 標籤。",P1,"R-001, R-003, R-016",請在裝置上確認這個清單的入口。有標題的橫列見 TC-026。 · Figma 49:21230,未變更,
@@ -508,35 +509,35 @@ TC-163,範本與預覽,已開啟 Reel Creator 的範本清單。,開啟任一範
 TC-038,範本與預覽,範本動態中有 Image to Video 範本。,開啟所選 Image to Video 範本的預覽。,"只顯示一個 24 × 16 的「AI」標籤。
 同一區塊不再顯示標註文字。",P1,"R-004, R-006",此列只檢查範本預覽。首次使用示範另見 Image to Video 的 Demo page 測項。· Figma 38:12998,未變更,
 TC-039,AI 迷你劇,AI Mini Drama 已顯示助理首頁。,查看「Start from a template」。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
-各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
-TC-040,AI 迷你劇,AI Mini Drama 已顯示助理首頁。,比對 More 按鈕與標題的位置。,More 與標題同一行，位於標註文字上方。,P2,R-015,iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
+TC-040,AI 迷你劇,AI Mini Drama 已顯示助理首頁。,比對「More」、區塊標題和標註文字的位置。,「More」與「AI-generated content」標註文字同一行，位於標題列下方。,P2,R-015,PM 裁定 KC #aae05d9bdb0a。 · iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-027 · PM 已回覆 Q-3：所有區塊的按鈕都放在標註文字那一行。
 TC-041,AI 迷你劇,已從 AI Mini Drama 的 Start from a template 點選 More，並展開範本分類清單。,找到「Office Romance」橫列。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
-各縮圖都沒有 AI 標籤。",P2,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+各縮圖都沒有 AI 標籤。",P2,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
 TC-042,AI 迷你劇,已從 AI Mini Drama 的 Start from a template 點選 More，並展開範本分類清單。,找到「Fantasy World」橫列。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
-各縮圖都沒有 AI 標籤。",P2,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+各縮圖都沒有 AI 標籤。",P2,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
 TC-043,AI 迷你劇,已從 AI Mini Drama 的 Start from a template 點選 More，並展開範本分類清單。,找到「Urban Romance」橫列。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
-各縮圖都沒有 AI 標籤。",P2,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+各縮圖都沒有 AI 標籤。",P2,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
 TC-044,AI 迷你劇,已從 AI Mini Drama 的 Start from a template 點選 More，並展開範本分類清單。,找到「Family & Life」橫列。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
-各縮圖都沒有 AI 標籤。",P2,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+各縮圖都沒有 AI 標籤。",P2,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
 TC-045,AI 迷你劇,範本清單已顯示 Office Romance。,開啟「Forbidden Office Romance」。,"圖片左上角只有一個 24 × 16 的「AI」標籤，距圖片上緣和左緣各 8。
-同區不重複顯示標註文字。",P1,"R-004, R-006, R-009",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+同區不重複顯示標註文字。",P1,"R-004, R-006, R-009",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
 TC-046,AI 迷你劇,既有對話已顯示 Characters Result 橫列。,查看「Characters Result」下方的人物縮圖。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
-各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
 TC-047,AI 迷你劇,既有迷你劇有可編輯的角色。,從角色卡開啟「Choose Character」。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
-各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
 TC-048,AI 迷你劇,Choose Character 已開啟 AI 角色格狀清單。,切換至另一位角色。,"只有頁面標題下方顯示一行標註。
-勾選圖示和篩選按鈕都沒有被標籤遮住。",P2,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+勾選圖示和篩選按鈕都沒有被標籤遮住。",P2,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
 TC-049,AI 迷你劇,角色庫中有可放大預覽的 AI 角色。,開啟角色大圖。,"圖片左上角只有一個 24 × 16 的「AI」標籤，距圖片上緣和左緣各 8。
-同區不重複顯示標註文字。",P1,"R-004, R-006, R-009",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+同區不重複顯示標註文字。",P1,"R-004, R-006, R-009",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
 TC-050,AI 迷你劇,既有對話含多個場景的 Storyboard Result。,查看「Storyboard Result」下方的場景清單。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
-各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
-TC-051,AI 迷你劇,既有對話含多個場景的 Storyboard Result。,比對「View more」與「Storyboard Result」的位置。,「View more」與標題同一行，位於標註文字上方。,P2,R-015,iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
+TC-051,AI 迷你劇,既有對話含多個場景的 Storyboard Result。,比對「View more」、「Storyboard Result」標題和標註文字的位置。,「View more」與「AI-generated content」標註文字同一行，位於標題列下方。,P2,R-015,PM 裁定 KC #aae05d9bdb0a：Figma 畫在標題和標註文字之間，之後會修正。 · iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-027 · PM 已回覆 Q-3：所有區塊的按鈕都放在標註文字那一行。
 TC-052,AI 迷你劇,既有對話含多個場景的 Storyboard Result。,開啟含兩張分鏡的 Scene 1。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
-各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
 TC-053,AI 迷你劇,Scene 1 可使用下一幕箭頭。,點右箭頭查看 Scene 2。,"Scene 2 下方只顯示一次標註。
-兩張分鏡都不另加標籤。",P2,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+兩張分鏡都不另加標籤。",P2,"R-003, R-005",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
 TC-054,AI 迷你劇,既有對話中有已完成的迷你劇影片。,播放導覽列下方左右貼齊螢幕的影片預覽。,"圖片左上角只有一個 24 × 16 的「AI」標籤，距圖片上緣和左緣各 12。
-同區不重複顯示標註文字。",P1,"R-004, R-006, R-008",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,修改,REQ-022 · iOS 16.9.5 尚不支援 AI Mini Drama，保留供之後版本使用。
+同區不重複顯示標註文字。",P1,"R-004, R-006, R-008",iOS 16.9.5 尚不支援 AI Mini Drama，該版本不適用。 · Figma 76:12097,未變更,
 TC-055,我的頁面與 VIP,非美區 VIP 帳號有 Your VIP Features 清單。,開啟 Mine，找到「Your VIP Features」。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
 各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",Figma 46:17519,未變更,
 TC-056,我的頁面與 VIP,美區 VIP 帳號有含 AI 圖片的 VIP 卡。,開啟 Mine，查看左側有文案的 VIP 圖片。,"右上角只顯示一個 24 × 16 的「AI」標籤，距圖卡上緣和右緣各 8，避開 VIP 標題與點數餘額。

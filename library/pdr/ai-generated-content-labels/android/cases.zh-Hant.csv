@@ -388,7 +388,7 @@ TC-016,聊天編輯影片,Video Edit by Chat 支援選取自有影片，同畫�
 各縮圖不重複加上 AI 標籤。",P1,"R-002, R-003, R-005",使用者釐清的標註原則 REQ-006 · Figma 87:7364 · Figma 38:13693,未變更,
 TC-017,聊天編輯影片,已開啟 Video Edit by Chat，備有使用者自有影片。,查看提示詞下方的「Try with inspirations」。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
 各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",Figma 38:13693,未變更,
-TC-018,聊天編輯影片,已開啟 Video Edit by Chat，備有使用者自有影片。,比對「More」、區塊標題和標註文字的位置。,「More」與標題同一行，位於標註文字上方。,P2,R-015,Figma 38:13693,未變更,
+TC-018,聊天編輯影片,已開啟 Video Edit by Chat，備有使用者自有影片。,比對「More」、區塊標題和標註文字的位置。,「More」與「AI-generated content」標註文字同一行，位於標題列下方。,P2,R-015,PM 裁定 KC #aae05d9bdb0a。 · Figma 38:13693,修改,REQ-027 · PM 已回覆 Q-3：所有區塊的按鈕都放在標註文字那一行。
 TC-019,聊天編輯影片,已開啟 Video Edit by Chat，備有使用者自有影片。,點選「Try with inspirations」右側的「More」。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
 各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",檢查展開的靈感面板。 · Figma 38:13693,未變更,
 TC-020,聊天編輯影片,已在匯入影片的畫面上開啟靈感面板。,點選 X 關閉面板。,"靈感橫列只有一行標註。
@@ -409,6 +409,7 @@ TC-025,AI 創作工具,Image to Video › Custom 顯示有標題的範例區。,
 各縮圖都沒有 AI 標籤。",P1,"R-001, R-003, R-005",Figma 49:19759,未變更,
 TC-026,AI 創作工具,Image to Video › Template 顯示有標題的範例區。,查看 Image to Video › Template 的區塊標題及所有可見縮圖。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
 各縮圖都沒有 AI 標籤。",P1,"R-001, R-003, R-005",Figma 49:19759,未變更,
+TC-175,AI 創作工具,Image to Video › Template 顯示有標題的範例區。,比對「View more」、「Select a Template」標題和標註文字的位置。,「View more」與「AI-generated content」標註文字同一行，位於標題列下方。,P2,R-015,PM 裁定 KC #aae05d9bdb0a。 · Figma 49:19759,新增,REQ-028 · PM 的答案也適用此區塊，原本沒有測項檢查按鈕位置。
 TC-165,AI 創作工具,已開啟 Image to Video 範本清單，上方有 All、Female、Male 分頁和分類選項。,"1. 查看分類選項和第一列範本之間的區域。
 2. 從 All 切換到 Female。","兩個分頁都只在分類選項下方顯示一行「AI-generated content」，與內容間隔 8。
 縮圖都沒有 AI 標籤。",P1,"R-001, R-003, R-016",請在裝置上確認這個清單的入口。有標題的橫列見 TC-026。 · Figma 49:21230,未變更,
@@ -452,7 +453,7 @@ TC-038,範本與預覽,範本動態中有 Image to Video 範本。,開啟所選 
 同一區塊不再顯示標註文字。",P1,"R-004, R-006",此列只檢查範本預覽。首次使用示範另見 Image to Video 的 Demo page 測項。· Figma 38:12998,未變更,
 TC-039,AI 迷你劇,AI Mini Drama 已顯示助理首頁。,查看「Start from a template」。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
 各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",Figma 76:12097,未變更,
-TC-040,AI 迷你劇,AI Mini Drama 已顯示助理首頁。,比對 More 按鈕與標題的位置。,More 與標題同一行，位於標註文字上方。,P2,R-015,Figma 76:12097,未變更,
+TC-040,AI 迷你劇,AI Mini Drama 已顯示助理首頁。,比對「More」、區塊標題和標註文字的位置。,「More」與「AI-generated content」標註文字同一行，位於標題列下方。,P2,R-015,PM 裁定 KC #aae05d9bdb0a。 · Figma 76:12097,修改,REQ-027 · PM 已回覆 Q-3：所有區塊的按鈕都放在標註文字那一行。
 TC-041,AI 迷你劇,已從 AI Mini Drama 的 Start from a template 點選 More，並展開範本分類清單。,找到「Office Romance」橫列。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
 各縮圖都沒有 AI 標籤。",P2,"R-003, R-005",Figma 76:12097,未變更,
 TC-042,AI 迷你劇,已從 AI Mini Drama 的 Start from a template 點選 More，並展開範本分類清單。,找到「Fantasy World」橫列。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
@@ -473,7 +474,7 @@ TC-049,AI 迷你劇,角色庫中有可放大預覽的 AI 角色。,開啟角色�
 同區不重複顯示標註文字。",P1,"R-004, R-006, R-009",Figma 76:12097,未變更,
 TC-050,AI 迷你劇,既有對話含多個場景的 Storyboard Result。,查看「Storyboard Result」下方的場景清單。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
 各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",Figma 76:12097,未變更,
-TC-051,AI 迷你劇,既有對話含多個場景的 Storyboard Result。,比對「View more」與「Storyboard Result」的位置。,「View more」與標題同一行，位於標註文字上方。,P2,R-015,Figma 76:12097,未變更,
+TC-051,AI 迷你劇,既有對話含多個場景的 Storyboard Result。,比對「View more」、「Storyboard Result」標題和標註文字的位置。,「View more」與「AI-generated content」標註文字同一行，位於標題列下方。,P2,R-015,PM 裁定 KC #aae05d9bdb0a：Figma 畫在標題和標註文字之間，之後會修正。 · Figma 76:12097,修改,REQ-027 · PM 已回覆 Q-3：所有區塊的按鈕都放在標註文字那一行。
 TC-052,AI 迷你劇,既有對話含多個場景的 Storyboard Result。,開啟含兩張分鏡的 Scene 1。,"標題正下方間隔 2，只顯示一行「AI-generated content」。
 各縮圖都沒有 AI 標籤。",P1,"R-003, R-005",Figma 76:12097,未變更,
 TC-053,AI 迷你劇,Scene 1 可使用下一幕箭頭。,點右箭頭查看 Scene 2。,"Scene 2 下方只顯示一次標註。
@@ -485,12 +486,12 @@ TC-055,我的頁面與 VIP,非美區 VIP 帳號有 Your VIP Features 清單。,�
 TC-056,我的頁面與 VIP,美區 VIP 帳號有含 AI 圖片的 VIP 卡。,開啟 Mine，查看左側有文案的 VIP 圖片。,"右上角只顯示一個 24 × 16 的「AI」標籤，距圖卡上緣和右緣各 8，避開 VIP 標題與點數餘額。
 下方權益圖示沒有重複標籤。",P1,"R-004, R-006, R-007, R-009",Figma 46:17519 · Figma 11:3936,未變更,
 TC-057,訂閱方案,Android 的 PowerDirector Pro 主圖延伸至狀態列後方。,開啟訂閱方案頁，查看頂端圖片。,"24 × 16 的「AI」標籤距圖片左緣 12、距導覽區底部 4。
-標籤不遮住上方控制項。",P1,"R-004, R-006, R-012",Figma 的 Android 畫面沒有畫這個標籤，但仍必須要有（REQ-025）。 · 檢查完畫面即停止，不購買或啟用試用。 · Figma 46:11735 · Figma 11:5728,修改,REQ-025 · Android 主圖和 iOS 一樣必須有標籤，Q-4 已有答案。
+標籤不遮住上方控制項。",P1,"R-004, R-006, R-012",Figma 的 Android 畫面沒有畫這個標籤，但仍必須要有（REQ-025）。 · 檢查完畫面即停止，不購買或啟用試用。 · Figma 46:11735 · Figma 11:5728,未變更,
 TC-058,訂閱方案,Android 權益輪播每列至少有三張 AI 圖卡。,將權益輪播滑到下一張圖卡。,"圖片左上角只有一個 24 × 16 的「AI」標籤，距圖片上緣和左緣各 4。
 同區不重複顯示標註文字。",P1,"R-004, R-006, R-011",檢查完畫面即停止，不購買或啟用試用。 · Figma 46:11735,未變更,
 TC-174,訂閱方案,Android 訂閱方案頁顯示「Video Enhancer」和「Auto Caption」權益圖卡。,"1. 將權益輪播滑到「Video Enhancer」，查看圖片。
 2. 滑到「Auto Caption」，查看圖片。","兩張圖卡各有一個 24 × 16 的「AI」標籤，距圖片上緣和左緣各 4。
-同區不重複顯示標註文字。",P1,"R-004, R-006, R-011",Figma 沒有畫這兩個標籤，但仍必須要有（REQ-025）。 · 檢查完畫面即停止，不購買或啟用試用。 · Figma 46:11735 · Figma 11:5728,新增,REQ-025 · 兩張圖卡都必須有標籤，原本沒有測項指名檢查。
+同區不重複顯示標註文字。",P1,"R-004, R-006, R-011",Figma 沒有畫這兩個標籤，但仍必須要有（REQ-025）。 · 檢查完畫面即停止，不購買或啟用試用。 · Figma 46:11735 · Figma 11:5728,未變更,
 TC-059,點數方案,免費帳號可看到左右留白的 Join the Pro+ 推廣卡,開啟 My Credits，查看推廣圖片。,"圖片左上角只有一個 24 × 16 的「AI」標籤，距圖片上緣和左緣各 8。
 同區不重複顯示標註文字。",P1,"R-004, R-006, R-009",檢查完畫面即停止，不購買或啟用試用。 · Figma 46:15960,未變更,
 TC-060,點數方案,免費點數頁顯示 Subscribe Now。,開啟 Android 點數訂閱方案頁，不啟用試用。,"拼貼圖左上角只有一個 24 × 16 的「AI」標籤，距拼貼圖左緣 12、距導覽列底部 4。

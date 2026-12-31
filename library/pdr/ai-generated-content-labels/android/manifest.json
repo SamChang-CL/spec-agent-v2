@@ -2,10 +2,10 @@
   "feature": "pdr/ai-generated-content-labels",
   "platform": "android",
   "title": "AI-Generated Content Labels",
-  "version": 3,
-  "approved_at": "2026-12-30T09:37:46.298Z",
-  "draft": "20261230-165953",
-  "draft_src": "91269cceecd8a704",
+  "version": 4,
+  "approved_at": "2026-12-31T05:41:11.469Z",
+  "draft": "20261231-122113",
+  "draft_src": "23d5ebfd8d48e28c",
   "spec_folder": "specs/2026-12-30",
   "spec_files": [
     {
@@ -15,7 +15,7 @@
     }
   ],
   "spec_set_sha256": "b850efe453e139574a89ca3e96342b7948148496486c7aefe076e087d522c6ac",
-  "cases": 121,
+  "cases": 122,
   "history": [
     {
       "version": 1,
@@ -41,6 +41,15 @@
       "spec_set_sha256": "b850efe453e139574a89ca3e96342b7948148496486c7aefe076e087d522c6ac",
       "draft": "20261230-165953",
       "cases": 121,
+      "csv": "history/v3.csv",
+      "requirements": "history/v3-requirements.md"
+    },
+    {
+      "version": 4,
+      "approved_at": "2026-12-31T05:41:11.469Z",
+      "spec_set_sha256": "b850efe453e139574a89ca3e96342b7948148496486c7aefe076e087d522c6ac",
+      "draft": "20261231-122113",
+      "cases": 122,
       "csv": "cases.csv",
       "requirements": "requirements.md"
     }

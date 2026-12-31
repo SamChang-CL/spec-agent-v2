@@ -20,7 +20,7 @@ REQ-015 uses Android v1 as a provisional iOS checklist. Device-specific results 
 - R-012 [PM:pm-labels] On a full-bleed visual behind navigation or status UI, place the tag 12 from the left edge and 4 below the nav block.
 - R-013 [PM:pm-labels] On a hero banner, align the tag lower left with left inset 12 and its bottom 12 above the caption.
 - R-014 [PM:pm-labels] Label only the hero on Launcher. Leave every lower list unlabeled.
-- R-015 [PM:pm-labels] Align More and View more with the title on the same row.
+- R-015 [PM:pm-labels] [Req: REQ-027] [Req: REQ-028] Place More and View more on the same row as the 「AI-generated content」 line, in every section that shows that line. PM ruling of 2026-12-31 (KC #aae05d9bdb0a); it replaces the written rule that put them on the title row.
 - R-016 [PM:pm-labels] When only category tabs or chips precede the collection, place the disclosure below them and 8 above the content.
 - R-017 [PM:pm-labels] Use 「AI-generated content」 in Label/Large_01_R with Text/Secondary_2.
 
@@ -32,7 +32,6 @@ REQ-015 uses Android v1 as a provisional iOS checklist. Device-specific results 
 ## Open questions
 - Q-1 [PM] If all three candidate corners are obstructed in a single AI preview, should the artwork be replaced or is there another approved placement?
 - Q-2 [PM] For a non-Launcher list mixing personal uploads and generated examples, should AI items be grouped separately or should the app use a different disclosure?
-- Q-3 [PM] (iOS and Android) The text rule puts 「More / View more」 on the same row as the section title, but Figma draws it beside the 「AI-generated content」 line in Video Edit by Chat (「Try with inspirations」, also the example on the rules page), Image to Video (「Select a Template」) and AI Mini Drama (「Start from a template」), and between the title and that line in AI Mini Drama (「Storyboard Result」). Which position is correct, and does it apply to every section or is 「Storyboard Result」 an exception? Figma: https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=0-1
 
 ### Request ledger coverage
 | Ledger entry | Requirements |
@@ -47,6 +46,8 @@ REQ-015 uses Android v1 as a provisional iOS checklist. Device-specific results 
 | REQ-021 | R-019, R-020 |
 | REQ-022 | R-020, R-021 |
 | REQ-023 | R-019, R-020 |
+| REQ-027 | R-015 |
+| REQ-028 | R-015 |
 
 ### Rule coverage
 | Requirement | Cases |
@@ -65,7 +66,7 @@ REQ-015 uses Android v1 as a provisional iOS checklist. Device-specific results 
 | R-012 | TC-002, TC-072, TC-161, TC-057, TC-060, TC-061 |
 | R-013 | TC-007, TC-011 |
 | R-014 | TC-007, TC-008, TC-009, TC-010, TC-011 |
-| R-015 | TC-018, TC-040, TC-051 |
+| R-015 | TC-018, TC-175, TC-040, TC-051 |
 | R-016 | TC-024, TC-165, TC-028, TC-032, TC-033, TC-034, TC-036 |
 | R-017 | TC-070, TC-071 |
 | R-018 | TC-001, TC-002, TC-003, TC-166, TC-072, TC-074 |
@@ -83,7 +84,7 @@ REQ-015 uses Android v1 as a provisional iOS checklist. Device-specific results 
 | R-012 | On a full-bleed visual behind navigation or status UI, place the tag 12 from the left edge and 4 below the nav block. | Visible label and layout | TC-002, TC-072, TC-161, TC-057, TC-060, TC-061 |
 | R-013 | On a hero banner, align the tag lower left with left inset 12 and its bottom 12 above the caption. | Visible label and layout | TC-007, TC-011 |
 | R-014 | Label only the hero on Launcher. Leave every lower list unlabeled. | Visible label and layout | TC-007, TC-008, TC-009, TC-010, TC-011 |
-| R-015 | Align More and View more with the title on the same row. | Visible label and layout | TC-018, TC-040, TC-051 |
+| R-015 | Place More and View more on the same row as the 「AI-generated content」 line, in every section that shows that line. | Visible label and layout | TC-018, TC-175, TC-040, TC-051 |
 | R-016 | When only category tabs or chips precede the collection, place the disclosure below them and 8 above the content. | Visible label and layout | TC-024, TC-165, TC-028, TC-032, TC-033, TC-034, TC-036 |
 
 ### Variants
@@ -167,6 +168,7 @@ REQ-015 uses Android v1 as a provisional iOS checklist. Device-specific results 
 | R-001, R-003, R-016 | AI creation tools — 1. Inspect the tabs, the disclosure and all visible style thumbnails in AI Art. 2. Switch from Female to Male. | TC-024 |
 | R-001, R-003, R-005 | AI creation tools — Inspect the title and all visible inspiration thumbnails in Image to Video › Custom. | TC-025 |
 | R-001, R-003, R-005 | AI creation tools — Inspect the title and all visible template thumbnails in Image to Video › Template. | TC-026 |
+| R-015 | AI creation tools — Compare 「View more」 with the 「Select a Template」 title and the disclosure. | TC-175 |
 | R-001, R-003, R-005 | AI creation tools — Inspect the title and all visible avatar thumbnails in Talking Avatar. | TC-027 |
 | R-002, R-003, R-016 | AI creation tools — 1. Select a personal photo as the source in AI Art. 2. Compare the unmodified input preview with the built-in style templates below it. | TC-028 |
 | R-002, R-003, R-005 | AI creation tools — 1. Select a personal photo as the source in Image to Video › Custom. 2. Compare the unmodified input preview with the built-in inspirations below it. | TC-029 |
@@ -180,7 +182,7 @@ REQ-015 uses Android v1 as a provisional iOS checklist. Device-specific results 
 | R-003, R-005 | Templates and previews — Inspect 「AI Creation」 and every other titled group of generated examples on AI Magic. | TC-037 |
 | R-004, R-006 | Templates and previews — Open the selected Image to Video template preview. | TC-038 |
 | R-003, R-005 | AI Mini Drama — Inspect 「Start from a template」. | TC-039 |
-| R-015 | AI Mini Drama — Compare the More action with the heading. | TC-040 |
+| R-015 | AI Mini Drama — Compare 「More」 with the section title and the disclosure. | TC-040 |
 | R-003, R-005 | AI Mini Drama — Locate the 「Office Romance」 row. | TC-041 |
 | R-003, R-005 | AI Mini Drama — Locate the 「Fantasy World」 row. | TC-042 |
 | R-003, R-005 | AI Mini Drama — Locate the 「Urban Romance」 row. | TC-043 |
@@ -191,7 +193,7 @@ REQ-015 uses Android v1 as a provisional iOS checklist. Device-specific results 
 | R-003, R-005 | AI Mini Drama — Switch to another cast member. | TC-048 |
 | R-004, R-006, R-009 | AI Mini Drama — Open the enlarged character image. | TC-049 |
 | R-003, R-005 | AI Mini Drama — Inspect the scene list under 「Storyboard Result」. | TC-050 |
-| R-015 | AI Mini Drama — Compare 「View more」 with 「Storyboard Result」. | TC-051 |
+| R-015 | AI Mini Drama — Compare 「View more」 with the 「Storyboard Result」 title and the disclosure. | TC-051 |
 | R-003, R-005 | AI Mini Drama — Open Scene 1 with two storyboard images. | TC-052 |
 | R-003, R-005 | AI Mini Drama — Tap the right arrow to display Scene 2. | TC-053 |
 | R-004, R-006, R-008 | AI Mini Drama — Play its full-width video preview below the navigation bar. | TC-054 |
@@ -240,7 +242,7 @@ No user-configurable label settings. The card count, layout and obstruction case
 | [38:12609](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=38-12609) | TC-012, TC-013, TC-014, TC-015 |
 | [38:13693](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=38-13693) | TC-016, TC-017, TC-018, TC-019, TC-020 |
 | [44:7090](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=44-7090) | TC-021, TC-022, TC-023 |
-| [49:19759](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=49-19759) | TC-024, TC-025, TC-026, TC-027, TC-028, TC-029, TC-030, TC-031 |
+| [49:19759](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=49-19759) | TC-024, TC-025, TC-026, TC-175, TC-027, TC-028, TC-029, TC-030, TC-031 |
 | [38:12998](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=38-12998) | TC-032, TC-033, TC-034, TC-035, TC-036, TC-037, TC-038, TC-161, TC-162, TC-163, TC-164, TC-165 |
 | [76:12097](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=76-12097) | TC-039, TC-040, TC-041, TC-042, TC-043, TC-044, TC-045, TC-046, TC-047, TC-048, TC-049, TC-050, TC-051, TC-052, TC-053, TC-054 |
 | [46:17519](https://www.figma.com/design/7UkHNI0vefNhNLuwyGhy0G/AI-Generated-Content-Labels?node-id=46-17519) | TC-055, TC-056 |
