@@ -11,14 +11,8 @@
    "tab": "Promeo PC Kanban"
   }
  ],
- "read": "2026-12-30",
+ "read": "2026-12-31",
  "releases": [
-  {
-   "platform": "pc",
-   "version": "8.17.0",
-   "gm": "2025-12-30",
-   "gm_from": "fcs"
-  },
   {
    "platform": "pc",
    "version": "8.18.0",

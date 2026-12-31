@@ -12,7 +12,7 @@
    "tab": "MyEdit Web Kanban"
   }
  ],
- "read": "2026-12-30",
+ "read": "2026-12-31",
  "releases": [
   {
    "platform": "mac",
@@ -672,7 +672,7 @@
      "title": "Video Editor: Speech to Text change to Elevenlabs"
     },
     {
-     "category": "VOL",
+     "category": "Agent",
      "title": "AI Agent: Add Seedance 2.0, Seedance 2.5 Video Edit Capability"
     },
     {
@@ -936,7 +936,7 @@
    "items": [
     {
      "category": "Agent",
-     "title": "Agent Skill: Support URL input"
+     "title": "Agent Skill: Story to Video Support URL input"
     },
     {
      "category": "Agent",
@@ -952,11 +952,23 @@
     },
     {
      "category": "Agent",
-     "title": "Agent Skills: Add “View Tutorial & Examples” Link to the Skill Guide"
+     "title": "Agent Skills: Add 'View Tutorial & Examples' Link to the Skill Guide"
     },
     {
      "category": "Agent",
      "title": "Agent Skills: Dropdown menu UI Revamp"
+    },
+    {
+     "category": "POL",
+     "title": "AI Image Generator: PNG support alpha"
+    },
+    {
+     "category": "POL",
+     "title": "AI Image Generator: GPT Image models support quality option"
+    },
+    {
+     "category": "POL",
+     "title": "Photo Editor V2: AI Image Generator GPT Image models support quality option"
     },
     {
      "category": "UX",
@@ -987,24 +999,12 @@
      "title": "Creations, Uploads: Enable multi-select and batch download"
     },
     {
-     "category": "Cloud",
-     "title": "Import source from 'Creations' & 'Uploads' to all tools"
-    },
-    {
-     "category": "POL",
-     "title": "AI Image Generator: PNG support alpha"
-    },
-    {
-     "category": "POL",
-     "title": "AI Image Generator: GPT Image models support quality option"
-    },
-    {
-     "category": "POL",
-     "title": "Photo Editor V2: AI Image Generator GPT Image models support quality option"
-    },
-    {
      "category": "UX",
      "title": "EU AI Act: Add AI labels to CL-provided content (templates, examples, banners)"
+    },
+    {
+     "category": "Cloud",
+     "title": "Import source from 'Creations' & 'Uploads' to all tools"
     },
     {
      "category": "Agent",
@@ -1021,6 +1021,10 @@
     {
      "category": "VOL",
      "title": "AI Mini Drama: Upgrade to IRIS 6.3"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Restoration: Upgrade to V3"
     },
     {
      "category": "AOL",
@@ -1043,16 +1047,24 @@
      "title": "Monetization Update v6.1"
     },
     {
-     "category": "MX",
-     "title": "MyEdit x D-Link Plan"
-    },
-    {
      "category": "SEO",
      "title": "Pricing Page: Update Offer Metadata"
     },
     {
+     "category": "MX",
+     "title": "MyEdit x D-Link Plan"
+    },
+    {
      "category": "VOL",
-     "title": "Video Restoration: Upgrade to V3"
+     "title": "Video Editor: Integrate Video Enhancer V2"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: Video Effect"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: Add opacity setting for text"
     },
     {
      "category": "UX",
@@ -1071,24 +1083,20 @@
      "title": "Video Editor: Add 'Upload' UI on editing page left panel"
     },
     {
-     "category": "VOL",
-     "title": "Video Editor: Integrate Video Enhancer V2"
-    },
-    {
-     "category": "VOL",
-     "title": "Video Editor: Video Effect"
-    },
-    {
      "category": "UX",
      "title": "Video Editor: Grey out muted audio clip in timeline UI"
     },
     {
      "category": "VOL",
-     "title": "Video Editor: Add opacity setting for text"
+     "title": "Video Editor: Timeline Transitions - Advanced Transition Phase 6"
     },
     {
      "category": "VOL",
-     "title": "Video Editor: Timeline Transitions - Advanced Transition Phase 6"
+     "title": "Character Motion Swap: Add new model Kling 3.0 Motion Control, SCAIL-2"
+    },
+    {
+     "category": "VOL",
+     "title": "Image to Video: Support Motion Path for Seedance 2.5"
     },
     {
      "category": "POL",
@@ -1105,14 +1113,6 @@
     {
      "category": "AOL",
      "title": "Podcast Studio: Filler Word Removal"
-    },
-    {
-     "category": "VOL",
-     "title": "Character Motion Swap: Add new model Kling 3.0 Motion Control, SCAIL-2"
-    },
-    {
-     "category": "VOL",
-     "title": "Image to Video: Support Motion Path for Seedance 2.5"
     },
     {
      "category": "UX",
@@ -1167,12 +1167,12 @@
      "title": "Photo Editor V2: AI Replace support cropping the reference image"
     },
     {
-     "category": "MX",
-     "title": "Photo Editor V2: Premium content and feature change to 'Try with watermark before buy'"
-    },
-    {
      "category": "UX",
      "title": "Background Removal: Cutout engine update from AP"
+    },
+    {
+     "category": "MX",
+     "title": "Photo Editor V2: Premium content and feature change to 'Try with watermark before buy'"
     },
     {
      "category": "Dev",
@@ -1352,7 +1352,11 @@
     },
     {
      "category": "MX",
-     "title": "Vocal Remover, Vocal Isolator: Export limitation from 10 mins to 3 mins"
+     "title": "Vocal Remover, Vocal Isolator: Free user export limitation change from 10 mins to 3 mins"
+    },
+    {
+     "category": "MX",
+     "title": "Video Trimmer: Free user add 1 download per day limitation"
     },
     {
      "category": "MX",
@@ -1363,12 +1367,16 @@
      "title": "Launcher: output noindex in server response and remove robots.txt Disallow"
     },
     {
-     "category": "MX",
-     "title": "Credit Pack: Adjust Credit Pack Pricing (lower down Free Credit Pack)"
-    },
-    {
      "category": "UX",
      "title": "Top Menu: Tool name intergrate Strapi API"
+    },
+    {
+     "category": "Agent",
+     "title": "Agent Skills: Add 'See All' Popup to the Skills Dropdown"
+    },
+    {
+     "category": "Agent",
+     "title": "Launcher: Add 'Skills' Section to Sidebar"
     }
    ]
   },
@@ -1383,10 +1391,6 @@
     },
     {
      "category": "POL",
-     "title": "NonGAI Image Tools & Photo Editor: Export format support WEBP & PNG"
-    },
-    {
-     "category": "POL",
      "title": "Photo Edit by Chat: Support reference images"
     },
     {
@@ -1395,15 +1399,11 @@
     },
     {
      "category": "POL",
+     "title": "NonGAI Image Tools & Photo Editor: Export format support WEBP & PNG"
+    },
+    {
+     "category": "POL",
      "title": "Photo Edit by Chat: Add 'Resolution' settings option"
-    },
-    {
-     "category": "Agent",
-     "title": "Agent Skills: Add “View More” Popup to the Skills Dropdown"
-    },
-    {
-     "category": "Agent",
-     "title": "Launcher: Add “Skills” Section to Sidebar"
     },
     {
      "category": "AOL",
@@ -1424,10 +1424,6 @@
     {
      "category": "VOL",
      "title": "Video Object Removal"
-    },
-    {
-     "category": "VOL",
-     "title": "AI Video Highlight"
     },
     {
      "category": "VOL",
@@ -1459,10 +1455,6 @@
     },
     {
      "category": "VOL",
-     "title": "Video Editor: Filter"
-    },
-    {
-     "category": "VOL",
      "title": "Video Editor: Video as PiP"
     },
     {
@@ -1471,15 +1463,15 @@
     },
     {
      "category": "VOL",
-     "title": "Update to new structure HIC for Skill/AI generated video features"
-    },
-    {
-     "category": "VOL",
-     "title": "Video Editor: Cover Designer"
-    },
-    {
-     "category": "VOL",
      "title": "Video Editor: Animated Title Template"
+    },
+    {
+     "category": "VOL",
+     "title": "AI Video Highlight (new HIC architecture)"
+    },
+    {
+     "category": "VOL",
+     "title": "Support new HIC architecture for future Skill/AI-generated video features"
     },
     {
      "category": "UX",
@@ -1555,6 +1547,10 @@
     },
     {
      "category": "UX",
+     "title": "Audio Tools: Support replacing imported file on editing page"
+    },
+    {
+     "category": "UX",
      "title": "Support Mobile Media Import via QR Code"
     },
     {
@@ -1564,6 +1560,10 @@
     {
      "category": "MX",
      "title": "Audio Tools: Set import file length as premium feature"
+    },
+    {
+     "category": "MX",
+     "title": "Credit Pack: Adjust Credit Pack Pricing (lower down Free Credit Pack)"
     }
    ]
   },
@@ -1626,6 +1626,22 @@
     },
     {
      "category": "VOL",
+     "title": "Video Editor: Filter"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: Video Background Removal"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: Text to Speech"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: Cover Designer"
+    },
+    {
+     "category": "VOL",
      "title": "Video Editor V2: Text Underline"
     },
     {
@@ -1639,10 +1655,6 @@
     {
      "category": "AOL",
      "title": "Voice/Caption to Video (Remotion)"
-    },
-    {
-     "category": "VOL",
-     "title": "Video Editor: Video Background Removal"
     },
     {
      "category": "VOL",
@@ -2352,7 +2364,7 @@
      "title": "Video Editor: Speech to Text change to Elevenlabs"
     },
     {
-     "category": "VOL",
+     "category": "Agent",
      "title": "AI Agent: Add Seedance 2.0, Seedance 2.5 Video Edit Capability"
     },
     {
@@ -2616,7 +2628,7 @@
    "items": [
     {
      "category": "Agent",
-     "title": "Agent Skill: Support URL input"
+     "title": "Agent Skill: Story to Video Support URL input"
     },
     {
      "category": "Agent",
@@ -2632,11 +2644,23 @@
     },
     {
      "category": "Agent",
-     "title": "Agent Skills: Add “View Tutorial & Examples” Link to the Skill Guide"
+     "title": "Agent Skills: Add 'View Tutorial & Examples' Link to the Skill Guide"
     },
     {
      "category": "Agent",
      "title": "Agent Skills: Dropdown menu UI Revamp"
+    },
+    {
+     "category": "POL",
+     "title": "AI Image Generator: PNG support alpha"
+    },
+    {
+     "category": "POL",
+     "title": "AI Image Generator: GPT Image models support quality option"
+    },
+    {
+     "category": "POL",
+     "title": "Photo Editor V2: AI Image Generator GPT Image models support quality option"
     },
     {
      "category": "UX",
@@ -2667,24 +2691,12 @@
      "title": "Creations, Uploads: Enable multi-select and batch download"
     },
     {
-     "category": "Cloud",
-     "title": "Import source from 'Creations' & 'Uploads' to all tools"
-    },
-    {
-     "category": "POL",
-     "title": "AI Image Generator: PNG support alpha"
-    },
-    {
-     "category": "POL",
-     "title": "AI Image Generator: GPT Image models support quality option"
-    },
-    {
-     "category": "POL",
-     "title": "Photo Editor V2: AI Image Generator GPT Image models support quality option"
-    },
-    {
      "category": "UX",
      "title": "EU AI Act: Add AI labels to CL-provided content (templates, examples, banners)"
+    },
+    {
+     "category": "Cloud",
+     "title": "Import source from 'Creations' & 'Uploads' to all tools"
     },
     {
      "category": "Agent",
@@ -2701,6 +2713,10 @@
     {
      "category": "VOL",
      "title": "AI Mini Drama: Upgrade to IRIS 6.3"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Restoration: Upgrade to V3"
     },
     {
      "category": "AOL",
@@ -2723,16 +2739,24 @@
      "title": "Monetization Update v6.1"
     },
     {
-     "category": "MX",
-     "title": "MyEdit x D-Link Plan"
-    },
-    {
      "category": "SEO",
      "title": "Pricing Page: Update Offer Metadata"
     },
     {
+     "category": "MX",
+     "title": "MyEdit x D-Link Plan"
+    },
+    {
      "category": "VOL",
-     "title": "Video Restoration: Upgrade to V3"
+     "title": "Video Editor: Integrate Video Enhancer V2"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: Video Effect"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: Add opacity setting for text"
     },
     {
      "category": "UX",
@@ -2751,24 +2775,20 @@
      "title": "Video Editor: Add 'Upload' UI on editing page left panel"
     },
     {
-     "category": "VOL",
-     "title": "Video Editor: Integrate Video Enhancer V2"
-    },
-    {
-     "category": "VOL",
-     "title": "Video Editor: Video Effect"
-    },
-    {
      "category": "UX",
      "title": "Video Editor: Grey out muted audio clip in timeline UI"
     },
     {
      "category": "VOL",
-     "title": "Video Editor: Add opacity setting for text"
+     "title": "Video Editor: Timeline Transitions - Advanced Transition Phase 6"
     },
     {
      "category": "VOL",
-     "title": "Video Editor: Timeline Transitions - Advanced Transition Phase 6"
+     "title": "Character Motion Swap: Add new model Kling 3.0 Motion Control, SCAIL-2"
+    },
+    {
+     "category": "VOL",
+     "title": "Image to Video: Support Motion Path for Seedance 2.5"
     },
     {
      "category": "POL",
@@ -2785,14 +2805,6 @@
     {
      "category": "AOL",
      "title": "Podcast Studio: Filler Word Removal"
-    },
-    {
-     "category": "VOL",
-     "title": "Character Motion Swap: Add new model Kling 3.0 Motion Control, SCAIL-2"
-    },
-    {
-     "category": "VOL",
-     "title": "Image to Video: Support Motion Path for Seedance 2.5"
     },
     {
      "category": "UX",
@@ -2847,12 +2859,12 @@
      "title": "Photo Editor V2: AI Replace support cropping the reference image"
     },
     {
-     "category": "MX",
-     "title": "Photo Editor V2: Premium content and feature change to 'Try with watermark before buy'"
-    },
-    {
      "category": "UX",
      "title": "Background Removal: Cutout engine update from AP"
+    },
+    {
+     "category": "MX",
+     "title": "Photo Editor V2: Premium content and feature change to 'Try with watermark before buy'"
     },
     {
      "category": "Dev",
@@ -3032,7 +3044,11 @@
     },
     {
      "category": "MX",
-     "title": "Vocal Remover, Vocal Isolator: Export limitation from 10 mins to 3 mins"
+     "title": "Vocal Remover, Vocal Isolator: Free user export limitation change from 10 mins to 3 mins"
+    },
+    {
+     "category": "MX",
+     "title": "Video Trimmer: Free user add 1 download per day limitation"
     },
     {
      "category": "MX",
@@ -3043,12 +3059,16 @@
      "title": "Launcher: output noindex in server response and remove robots.txt Disallow"
     },
     {
-     "category": "MX",
-     "title": "Credit Pack: Adjust Credit Pack Pricing (lower down Free Credit Pack)"
-    },
-    {
      "category": "UX",
      "title": "Top Menu: Tool name intergrate Strapi API"
+    },
+    {
+     "category": "Agent",
+     "title": "Agent Skills: Add 'See All' Popup to the Skills Dropdown"
+    },
+    {
+     "category": "Agent",
+     "title": "Launcher: Add 'Skills' Section to Sidebar"
     }
    ]
   },
@@ -3063,10 +3083,6 @@
     },
     {
      "category": "POL",
-     "title": "NonGAI Image Tools & Photo Editor: Export format support WEBP & PNG"
-    },
-    {
-     "category": "POL",
      "title": "Photo Edit by Chat: Support reference images"
     },
     {
@@ -3075,15 +3091,11 @@
     },
     {
      "category": "POL",
+     "title": "NonGAI Image Tools & Photo Editor: Export format support WEBP & PNG"
+    },
+    {
+     "category": "POL",
      "title": "Photo Edit by Chat: Add 'Resolution' settings option"
-    },
-    {
-     "category": "Agent",
-     "title": "Agent Skills: Add “View More” Popup to the Skills Dropdown"
-    },
-    {
-     "category": "Agent",
-     "title": "Launcher: Add “Skills” Section to Sidebar"
     },
     {
      "category": "AOL",
@@ -3104,10 +3116,6 @@
     {
      "category": "VOL",
      "title": "Video Object Removal"
-    },
-    {
-     "category": "VOL",
-     "title": "AI Video Highlight"
     },
     {
      "category": "VOL",
@@ -3139,10 +3147,6 @@
     },
     {
      "category": "VOL",
-     "title": "Video Editor: Filter"
-    },
-    {
-     "category": "VOL",
      "title": "Video Editor: Video as PiP"
     },
     {
@@ -3151,15 +3155,15 @@
     },
     {
      "category": "VOL",
-     "title": "Update to new structure HIC for Skill/AI generated video features"
-    },
-    {
-     "category": "VOL",
-     "title": "Video Editor: Cover Designer"
-    },
-    {
-     "category": "VOL",
      "title": "Video Editor: Animated Title Template"
+    },
+    {
+     "category": "VOL",
+     "title": "AI Video Highlight (new HIC architecture)"
+    },
+    {
+     "category": "VOL",
+     "title": "Support new HIC architecture for future Skill/AI-generated video features"
     },
     {
      "category": "UX",
@@ -3235,6 +3239,10 @@
     },
     {
      "category": "UX",
+     "title": "Audio Tools: Support replacing imported file on editing page"
+    },
+    {
+     "category": "UX",
      "title": "Support Mobile Media Import via QR Code"
     },
     {
@@ -3244,6 +3252,10 @@
     {
      "category": "MX",
      "title": "Audio Tools: Set import file length as premium feature"
+    },
+    {
+     "category": "MX",
+     "title": "Credit Pack: Adjust Credit Pack Pricing (lower down Free Credit Pack)"
     }
    ]
   },
@@ -3306,6 +3318,22 @@
     },
     {
      "category": "VOL",
+     "title": "Video Editor: Filter"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: Video Background Removal"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: Text to Speech"
+    },
+    {
+     "category": "VOL",
+     "title": "Video Editor: Cover Designer"
+    },
+    {
+     "category": "VOL",
      "title": "Video Editor V2: Text Underline"
     },
     {
@@ -3319,10 +3347,6 @@
     {
      "category": "AOL",
      "title": "Voice/Caption to Video (Remotion)"
-    },
-    {
-     "category": "VOL",
-     "title": "Video Editor: Video Background Removal"
     },
     {
      "category": "VOL",
